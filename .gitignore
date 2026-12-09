@@ -1,0 +1,7 @@
+node_modules/
+# Raw eval trial records stay local: transcripts can hold machine details.
+# Published results are summaries written by the report step.
+evals/results/
+*.log
+.DS_Store
+Thumbs.db

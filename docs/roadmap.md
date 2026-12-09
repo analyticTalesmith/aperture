@@ -1,0 +1,34 @@
+# Roadmap
+
+Each milestone is an evidence gate. It has exit criteria, and its close records one of three outcomes: persevere, pivot or stop. At each close I also review the RAID log and the parking lot, and note what to change in how I work. That way the plan can change for a reason, at a known moment, instead of drifting.
+
+| Milestone | Goal | Exit criteria | State |
+|---|---|---|---|
+| M0, skeleton and method | The method is visible before any product | Records 0001 to 0010 written; eval-lab design doc; diagrams; the lab's dry run passes; one smoke trial passes the isolation proof | Closed 2026-12-09 |
+| M1, calibrate | The tasks and scorers measure what they claim | At most 40 sessions, rung 0 only, stories S1 and S2; every transcript read; codebook and failure modes published; scorers frozen; no story at ceiling or floor | Next |
+| M2, baseline | Where plain Claude Code stands | Three story families at rung 0, plus the hold-out fixture; first results page | Planned |
+| M3, rung 1 | Do written instructions help? | CLAUDE.md variants measured story by story, paired against rung 0 | Planned |
+| M4, board as files | Does a file board help a fresh session resume? | Board at rungs 1 and 2; where short-lived records live is decided | Planned |
+| M5, rung 2 | Do skills help? | Skills added one at a time, then leave-one-out runs | Planned |
+| M6, rungs 3 to 5 | Code or agents, only where judgment still fails | Only stories still failing; hooks or a program for deterministic failures, a workflow or an agent team for judgment | Planned |
+| M7, model release | Do the results hold on a new model? | Re-run every story; step a story down a rung when the lower one proves equivalent | Planned |
+
+## Milestone closes
+
+### M0, closed 2026-12-09: persevere (proposed, awaiting my review)
+
+**Exit criteria:** all met.
+- Records 0001 to 0010, the eval-lab design doc and five diagrams are written.
+- `npm run ci:local` passes: the scan, types, lint, dead code, 46 tests, the docs check and the dry run.
+- The smoke trial used 2 sessions from M1's 4 spare. The first was refused by the isolation proof. The second passed it and produced a complete record: transcript, diff and metadata, with model, version, tokens, turns and time.
+
+**What I learned:**
+- Plain Claude Code ships its own plugins and skills. The proof now checks them against a reviewed list per version ([0010](decisions/0010-eval-isolation.md)).
+- Claude prefixes test commands with `cd` and reaches for PowerShell on Windows, so the allow-list needed both.
+- The trial setup isn't a sandbox. Edit and Write can reach outside the workspace (RAID I1).
+- One unscored observation: on the ambiguous request "Make slugify handle more languages", Claude edited the code without asking. It is one trial, refused by the proof, so it is a hint for M1, not a result.
+- One clear trial passed and cost about $0.12 at list prices (shadow cost), in 13 seconds and 10 turns.
+
+**Before M1 runs:** close RAID issue I2 (I1 is closed: file tools are confined to the workspace, confirmed by a live probe). M0 used 4 sessions (2 smoke, 2 probe); with the 36 planned M1 sessions that is exactly the cap of 40, leaving no spare.
+
+**Improvement to how I work:** run one real session as early as possible. The smoke trial found three design gaps that no amount of offline testing would have shown.

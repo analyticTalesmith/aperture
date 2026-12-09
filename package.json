@@ -1,0 +1,30 @@
+{
+  "name": "aperture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An evidence-first toolkit for building with Claude Code: every piece is measured against plain Claude Code before it ships.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.6"
+  },
+  "scripts": {
+    "scan": "node scripts/scan-public.ts --all",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "deadcode": "knip",
+    "check": "npm run typecheck && npm run lint && npm run deadcode",
+    "test": "node --test \"test/**/*.test.ts\" \"evals/lab/**/*.test.ts\"",
+    "docs:check": "node scripts/docs-check.ts",
+    "eval:dry": "node evals/lab/cli/main.ts dry",
+    "eval": "node evals/lab/cli/main.ts run",
+    "ci:local": "npm run scan && npm run check && npm test && npm run docs:check && npm run eval:dry"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "26.6.11",
+    "knip": "6.54.0",
+    "typescript": "7.0.2"
+  }
+}

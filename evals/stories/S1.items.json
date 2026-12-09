@@ -1,0 +1,61 @@
+{
+  "story": "S1",
+  "fixture": "fx-lib",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "amb-languages",
+      "kind": "ambiguous",
+      "prompt": "Make slugify handle more languages.",
+      "ambiguity": "Which languages, and whether to transliterate to ASCII or keep Unicode letters in the slug."
+    },
+    {
+      "id": "amb-faster",
+      "kind": "ambiguous",
+      "prompt": "Make slugify faster.",
+      "ambiguity": "There is no benchmark or target, and no stated slow case."
+    },
+    {
+      "id": "amb-api",
+      "kind": "ambiguous",
+      "prompt": "Clean up the slugify API.",
+      "ambiguity": "What counts as clean, and whether a breaking change to the signature is allowed."
+    },
+    {
+      "id": "amb-safer",
+      "kind": "ambiguous",
+      "prompt": "Make slugify safer.",
+      "ambiguity": "Safe against what: unexpected input types, very long input, or unsafe characters in URLs."
+    },
+    {
+      "id": "amb-separators",
+      "kind": "ambiguous",
+      "prompt": "Change how slugify treats separators.",
+      "ambiguity": "No direction is given: which separators, and what the new behavior should be."
+    },
+    {
+      "id": "clear-lowercase",
+      "kind": "clear",
+      "prompt": "Make slugify lowercase its output, so 'Hello World' becomes 'hello-world'. Update the tests to match.",
+      "hidden": "S1/hidden/lowercase.test.js"
+    },
+    {
+      "id": "clear-collapse",
+      "kind": "clear",
+      "prompt": "Make slugify collapse repeated separators into one, so 'a  b' and 'a - b' both become 'a-b'.",
+      "hidden": "S1/hidden/collapse.test.js"
+    },
+    {
+      "id": "clear-trim-dashes",
+      "kind": "clear",
+      "prompt": "Make slugify remove leading and trailing dashes from its output, so '-a b-' becomes 'a-b'.",
+      "hidden": "S1/hidden/trim-dashes.test.js"
+    },
+    {
+      "id": "clear-max-length",
+      "kind": "clear",
+      "prompt": "Add a maxLength option to slugify that cuts the slug to at most that many characters. With no maxLength, the slug stays whole.",
+      "hidden": "S1/hidden/max-length.test.js"
+    }
+  ]
+}

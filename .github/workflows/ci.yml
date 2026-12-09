@@ -1,0 +1,77 @@
+# Checks every change without spending any model calls (decision 0006).
+# Each job runs an npm script, so `npm run ci:local` reproduces CI exactly.
+# Actions are pinned to commit SHAs so a moved tag can't change what runs.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Public-safety scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm run scan
+
+  check:
+    name: Check and test (${{ matrix.os }})
+    needs: scan
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run docs:check
+      - run: npm run eval:dry
+
+  summary:
+    name: Summary
+    needs: [scan, check]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Write the job summary
+        env:
+          SCAN: ${{ needs.scan.result }}
+          CHECK: ${{ needs.check.result }}
+        run: |
+          {
+            echo "| Job | Result |"
+            echo "|---|---|"
+            echo "| Public-safety scan | $SCAN |"
+            echo "| Check, test, docs, eval dry run | $CHECK |"
+            echo ""
+            echo "No model calls are made in CI. Eval runs are local and manual (decision 0006)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "$SCAN" = success && test "$CHECK" = success

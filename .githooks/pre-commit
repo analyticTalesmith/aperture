@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit whose added lines carry anything private. See scripts/scan-public.ts.
+exec node scripts/scan-public.ts --staged

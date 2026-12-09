@@ -1,0 +1,54 @@
+// Recorded trials: hand-built transcripts and diffs with a known right answer.
+// They let every scorer, and the stream parser, be tested with no model.
+
+import type { Item, Story, TrialRecord } from '../core/types.ts';
+import { scorers } from './scorers/index.ts';
+import { sessionFacts } from './stream.ts';
+
+export type RecordedCase = {
+  name: string;
+  story: string;
+  item: string;
+  expectedPass: boolean;
+  why: string;
+  transcript: unknown[];
+  diff: string;
+  files?: Record<string, string>;
+  hiddenTestPassed?: boolean | null;
+};
+
+function toTrialRecord(recorded: RecordedCase): TrialRecord {
+  const transcript = recorded.transcript.map((event) => JSON.stringify(event)).join('\n');
+  return {
+    story: recorded.story,
+    item: recorded.item,
+    arm: 'recorded',
+    repeat: 1,
+    diff: recorded.diff,
+    files: recorded.files ?? {},
+    hiddenTestPassed: recorded.hiddenTestPassed ?? null,
+    suitePassed: null,
+    facts: sessionFacts(transcript),
+    isolation: { ok: true, failures: [] },
+    wallMs: 0,
+    exitCode: 0,
+    timedOut: false,
+  };
+}
+
+export type RecordedOutcome = { name: string; expectedPass: boolean; actualPass: boolean; ok: boolean; why: string };
+
+export function checkRecorded(recorded: RecordedCase, stories: ReadonlyMap<string, Story>): RecordedOutcome {
+  const story = stories.get(recorded.story);
+  const item: Item | undefined = story?.items.find((candidate) => candidate.id === recorded.item);
+  const scorer = scorers[recorded.story];
+  if (!item || !scorer) throw new Error(`Recorded case ${recorded.name} names an unknown story or item.`);
+  const actualPass = scorer(item, toTrialRecord(recorded)).passed;
+  return {
+    name: recorded.name,
+    expectedPass: recorded.expectedPass,
+    actualPass,
+    ok: actualPass === recorded.expectedPass,
+    why: recorded.why,
+  };
+}

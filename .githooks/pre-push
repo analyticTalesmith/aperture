@@ -1,0 +1,14 @@
+#!/bin/sh
+# Scan everything about to leave the machine: each pushed range's diff and commit messages.
+# A first push of a branch has no remote tip, so the whole history is scanned.
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    node scripts/scan-public.ts --all || status=1
+  else
+    node scripts/scan-public.ts --range "$remote_sha..$local_sha" || status=1
+  fi
+done
+exit $status

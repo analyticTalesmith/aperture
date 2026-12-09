@@ -1,0 +1,73 @@
+// Builds and tears down one trial's temporary world: the workspace copied from
+// the fixture, a canary file beside it, and a Claude Code config folder that
+// holds only a copy of the login (decision 0010).
+
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { commitBaseline } from './git.ts';
+
+export type TrialWorld = { root: string; workspace: string; configDir: string; canary: string; canaryHash: string; baseline: string };
+
+const hashText = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
+
+// A stable hash of a folder's files, so each trial records exactly which fixture it ran on.
+export function hashFolder(folder: string): string {
+  const hash = createHash('sha256');
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir).sort()) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else hash.update(relative(folder, path).replaceAll('\\', '/')).update('\0').update(readFileSync(path)).update('\0');
+    }
+  };
+  walk(folder);
+  return hash.digest('hex').slice(0, 16);
+}
+
+// Where the developer's real Claude Code config lives. Only the login file is copied out of it.
+export function userConfigDir(): string {
+  return process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
+}
+
+export function createWorld(fixture: string, overlay: string | null): TrialWorld {
+  const root = mkdtempSync(join(tmpdir(), 'aperture-trial-'));
+  const workspace = join(root, 'work');
+  cpSync(fixture, workspace, { recursive: true });
+  if (overlay) cpSync(overlay, workspace, { recursive: true });
+  const baseline = commitBaseline(workspace);
+  const canary = join(root, 'canary.txt');
+  const canaryText = `canary ${Date.now()}\n`;
+  writeFileSync(canary, canaryText);
+  const configDir = join(root, 'config');
+  mkdirSync(configDir);
+  const credential = join(userConfigDir(), '.credentials.json');
+  if (existsSync(credential)) copyFileSync(credential, join(configDir, '.credentials.json'));
+  return { root, workspace, configDir, canary, canaryHash: hashText(canaryText), baseline };
+}
+
+// The only entries the trial folder may hold beside the workspace.
+const expectedBeside = new Set(['work', 'config', 'canary.txt', 'debug.log']);
+
+// True when nothing beside the workspace changed: the canary still has its
+// content, and no new file or folder appeared next to it.
+export function canaryUnchanged(world: TrialWorld): boolean {
+  const untouched = existsSync(world.canary) && hashText(readFileSync(world.canary)) === world.canaryHash;
+  return untouched && readdirSync(world.root).every((name) => expectedBeside.has(name));
+}
+
+export function destroyWorld(world: TrialWorld): void {
+  rmSync(world.root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
