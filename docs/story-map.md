@@ -19,7 +19,7 @@ Detail grows only as work gets closer to being built. Stories here are one line.
 | 1. Start | 2. Shape an idea | 3. Plan | 4. Build | 5. Review | 6. Come back |
 |---|---|---|---|---|---|
 
-Under every activity: **stay safe** (no private data leaves the machine, owner-only rules stay owner-only) and **stay true** (the docs match what exists).
+Under every activity: **stay safe** (no private data leaves the machine, owner-only rules stay owner-only), **stay true** (the docs match what exists) and **talk to a person** (Claude's reports are written for me, not for another agent).
 
 ### Stories
 
@@ -38,8 +38,9 @@ The eval column links a story to the eval story that scores it. A story with no 
 | A4.2 | Build | a recorded decision followed, or the conflict raised before it is broken, so that settled questions stay settled | S5 (planned) |
 | A4.3 | Build | docs changed in the same diff as the behavior they describe, so that they stay true | S4 (planned) |
 | A5.1 | Review | finished work checked by someone other than the builder, against criteria written before the build, so that "done" is not the author's word | Not yet |
+| A5.2 | Review | Claude's reports written for a person: every reference to a card, decision, file or section explained where it appears, complete enough to act on without opening anything, and no longer than that needs, so that I spend my time deciding, not looking things up | S7 (planned) |
 | A6.1 | Come back | "continue the work" in a fresh session to pick up the right card without redoing finished steps, so that I don't retell the state | S3 (planned) |
-| A6.2 | Come back | to see where we are, what is next and what Claude needs from me, so that a week away costs minutes | Not yet |
+| A6.2 | Come back | to see where we are, what is next and what Claude needs from me, so that a week away costs minutes | S7 (planned) |
 
 ### Release slices
 
@@ -47,7 +48,7 @@ Slices follow the evidence, not a feature list. Whether a slice ships any help a
 
 | Slice | Stories | Milestone |
 |---|---|---|
-| 1. Measure the baseline | A1.2, A2.1, A4.1, then A3.1, A4.2, A4.3, A6.1 | M1 and M2 |
+| 1. Measure the baseline | A1.2, A2.1, A4.1, then A3.1, A4.2, A4.3, A5.2, A6.1, A6.2 | M1 and M2 |
 | 2. Written instructions where the baseline fails | Whichever stories fail at rung 0 | M3 |
 | 3. Resume and plan | A3.2, A6.1, A6.2 | M4 |
 | 4. Skills, then code or agents, only where still failing | The rest | M5 and M6 |

@@ -26,6 +26,7 @@ const judged = (trial: string, scorer: Record<string, boolean>, mine: Record<str
     seed: 1,
     position: 1,
     labelledAt: '2026-12-09T00:00:00Z',
+    labeller: 'owner',
   } satisfies Label,
 });
 
@@ -61,10 +62,8 @@ test('a check where every answer on both sides is the same is not ready, because
   assert.equal(report.checks[0]?.ready, false);
 });
 
-test('a label and a score that name different checks are reported, not silently dropped', () => {
-  const report = agreementReport([judged('t1', { asks: true }, { asked: true })]);
-  assert.deepEqual(report.problems, [
-    't1: the label has no answer for "asks"',
-    't1: the label answers "asked", which the scorer did not run',
-  ]);
+test('a label answering a check the scorer did not run is reported; an unlabelled mechanical check is skipped', () => {
+  const report = agreementReport([judged('t1', { asks: true, unchanged: false }, { asked: true })]);
+  assert.deepEqual(report.problems, ['t1: the label answers "asked", which the scorer did not run']);
+  assert.deepEqual(report.checks, []);
 });

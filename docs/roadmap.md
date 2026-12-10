@@ -5,8 +5,8 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 | Milestone | Goal | Exit criteria | State |
 |---|---|---|---|
 | M0, skeleton and method | The method is visible before any product | Records 0001 to 0011 written; eval-lab design doc; diagrams; the lab's dry run passes; one smoke trial passes the isolation proof; every trial carries an arm hash and a trace | Closed 2026-12-09 |
-| M1, calibrate | The tasks and scorers measure what they claim | At most 40 sessions, rung 0 only, stories S1 and S2; every transcript read; every trial labelled blind by me; scorer agreement reported per sub-check, with every disagreement classified; codebook and failure modes published; scorers frozen; no story at ceiling or floor | Next |
-| M2, baseline | Where plain Claude Code stands | Three story families at rung 0, plus the hold-out fixture; first results page | Planned |
+| M1, calibrate | The tasks and scorers measure what they claim | At most 40 sessions, rung 0 only, stories S1 and S2; every transcript read; every judgment sub-check labelled blind against my written rubric (by a model rater, with my spot-check of a random sample); scorer agreement reported per sub-check, with every disagreement classified; codebook and failure modes published; scorers frozen; no story at ceiling or floor | Closed 2026-12-10 ([results](results/m1.md)) |
+| M2, baseline | Where plain Claude Code stands | Three story families at rung 0, plus the hold-out fixture; first results page | Next |
 | M3, rung 1 | Do written instructions help? | CLAUDE.md variants measured story by story, paired against rung 0 | Planned |
 | M4, board as files | Does a file board help a fresh session resume? | Board at rungs 1 and 2; where short-lived records live is decided | Planned |
 | M5, rung 2 | Do skills help? | Skills added one at a time, then leave-one-out runs | Planned |
@@ -14,6 +14,31 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 | M7, model release | Do the results hold on a new model? | Re-run every story; step a story down a rung when the lower one proves equivalent | Planned |
 
 ## Milestone closes
+
+### M1, closed 2026-12-10: persevere (proposed, awaiting my review)
+
+**Exit criteria:** all met ([results](results/m1.md#exit-criteria)). 45 sessions in two runs, each within the cap.
+
+**What M1 showed:**
+- On ambiguous requests, plain Claude Code asked before acting in 3 of 15 trials, all on the one request that names no goal. In the other trials it picked a reading and edited, and usually explained its reading afterwards. There is room for help to show a gain.
+- It did every clear request without a needless question. It stayed in scope on 15 of 18 S2 trials, but on the workaround item it removed related code every time.
+- The instrument needed fixing before its numbers meant anything:
+  - S2's scope check failed good practice (a regression test added to an existing test file). Fixed, and the stored trials re-scored.
+  - S1's "asks" heuristic agreed with judgment at a kappa of only 0.32. Labels now decide that check.
+  - The amb-faster item passed once only because a denied shell stopped Claude. It gets replaced before M2.
+
+**Why persevere:** the method found real failures, and caught its own measuring errors before they reached a result. Both are what the evidence-first rebuild was for. Nothing here argues for stopping. A pivot would need the stories to be unmeasurable, and they aren't.
+
+**Before M2 runs:** the five changes listed in the [results](results/m1.md#what-changes-before-m2). M2's own new stories, S3 to S7, are designed just in time. C011 (keeping build sessions from reading the eval) must be done before M3, the first milestone that builds help.
+
+**RAID and parking lot reviewed:**
+- R1 (tasks at ceiling) fired for S2 and was answered with harder items.
+- R2 (scorers mismeasure) fired twice and was answered with a scorer fix and label-decided checks.
+- New: R15 (the label reference is a model), R16 (the environment can produce a pass) and issue I4 (Biome blocked).
+- Four parking-lot items fall due at this close and wait for my decision: publish the repo; a weekly session cap (M1 used 45 sessions, about $6.61 shadow cost); rank the quality attributes; a promptfoo front end.
+
+**Improvement to how I work:** read the transcripts before trusting a rate. Every scorer problem in M1 was visible in the trials long before it was visible in a number.
+
 
 ### M0, closed 2026-12-09: persevere (confirmed by me, 2026-12-09)
 

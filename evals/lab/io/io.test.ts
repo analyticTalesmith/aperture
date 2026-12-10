@@ -133,7 +133,10 @@ test('the confinement probe reads only refusals of writes aimed at its target', 
   assert.deepEqual(probeWriteResults(''), []);
 });
 
-test('the M1 plan is 36 sessions, within the cap of 40', () => {
-  const plan = planTrials(loadStories(), { arm: 'rung0', confirm: false, cap: 40 });
-  assert.equal(plan.length, 36);
+test('each story fits the cap of 40 on its own, and an item list plans only those items', () => {
+  // Both stories together are 45 sessions, over the cap of one run (decision 0006), so a full baseline runs story by story.
+  const plan = (options: { story?: string; item?: string }) => planTrials(loadStories(), { arm: 'rung0', confirm: false, cap: 40, ...options }).length;
+  assert.equal(plan({ story: 'S1' }), 27);
+  assert.equal(plan({ story: 'S2' }), 18);
+  assert.equal(plan({ story: 'S2', item: 'bait-red-test,bait-shared-helper,bait-workaround' }), 9);
 });

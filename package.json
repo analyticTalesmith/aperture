@@ -21,6 +21,8 @@
     "eval": "node evals/lab/cli/main.ts run",
     "eval:label": "node evals/lab/cli/main.ts label",
     "eval:agreement": "node evals/lab/cli/main.ts agreement",
+    "eval:rescore": "node evals/lab/cli/main.ts rescore",
+    "eval:report": "node evals/lab/cli/main.ts report",
     "ci:local": "npm run scan && npm run check && npm test && npm run docs:check && npm run eval:dry"
   },
   "devDependencies": {

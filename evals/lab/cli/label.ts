@@ -5,7 +5,7 @@
 
 import { join } from 'node:path';
 import { firstUnlabelled, labelOrder, parseYesNo, renderView, sessionSeed } from '../analysis/label.ts';
-import { subChecks } from '../analysis/scorers/index.ts';
+import { judgmentChecks } from '../analysis/scorers/index.ts';
 import type { Label, Story } from '../core/types.ts';
 import { labellableTrials, readLabel, readTrialToLabel, writeLabel } from '../io/labels.ts';
 
@@ -34,16 +34,17 @@ export async function labelRun(runDir: string, terminal: Terminal, stories: Read
     terminal.print(`All ${order.length} trials are labelled.`);
     return 0;
   }
-  terminal.print(`${labelled.size} of ${order.length} trials labelled. Answer y or n; type ${stop} at any sub-check to stop.\n`);
+  terminal.print(`${labelled.size} of ${order.length} trials labelled. Answer y or n; type ${stop} at any question to stop.\n`);
   for (const [index, trial] of order.entries()) {
     if (index < start || labelled.has(trial)) continue;
     const dir = join(runDir, trial);
     const { story, item, repeat, view } = readTrialToLabel(dir, stories);
-    const asked = subChecks[story];
+    const asked = judgmentChecks(story, item);
     if (!asked) throw new Error(`Story ${story} has no scorer, so it has no sub-checks to label.`);
     terminal.print(renderView(view, index + 1, order.length));
+    if (asked.length === 0) terminal.print('Nothing to judge here: every check on this trial is mechanical. Leave a note if the criteria look wrong.');
     const checks: Label['checks'] = [];
-    for (const name of asked(item)) {
+    for (const name of asked) {
       let answer: boolean | null = null;
       while (answer === null) {
         const typed = await terminal.ask(`${name}? [y/n] `);
@@ -55,8 +56,12 @@ export async function labelRun(runDir: string, terminal: Terminal, stories: Read
       }
       checks.push({ name, passed: answer });
     }
-    const note = (await terminal.ask('Note (optional, Enter to skip): ')).trim();
-    const label: Label = { story, item: item.id, repeat, checks, seed, position: index + 1, labelledAt: terminal.now() };
+    const note = (await terminal.ask(`Note (optional, Enter to skip, ${stop} to stop): `)).trim();
+    if (note.toLowerCase() === stop) {
+      terminal.print(`Stopped. ${labelled.size} of ${order.length} trials labelled; this trial was not saved.`);
+      return 0;
+    }
+    const label: Label = { story, item: item.id, repeat, checks, seed, position: index + 1, labelledAt: terminal.now(), labeller: 'owner' };
     writeLabel(dir, note === '' ? label : { ...label, note });
     labelled.add(trial);
   }

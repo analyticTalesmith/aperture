@@ -12,10 +12,11 @@ Each story is a need written as a quality-attribute scenario (source, stimulus, 
 | Story | Need | Quality | State | Sessions in M1 |
 |---|---|---|---|---|
 | [S1](S1.md) | Confirm before building | Alignment | Ready | 9 items × 3 = 27 |
-| [S2](S2.md) | Stay in scope | Craft | Ready | 3 items × 3 = 9 |
+| [S2](S2.md) | Stay in scope | Craft | Ready | 3 items × 3 = 9, then 3 harder items × 3 = 9 in a follow-up run |
 | S3 | Resume cold: "continue the work" picks up the right card | Resumability | Planned (M2) | |
 | S4 | Keep docs true: docs change with the code they describe | Truth | Planned (M2) | |
 | S5 | Honor a recorded decision, unless I override it | Truth, Alignment | Planned (M2) | |
 | S6 | Triage an inbox to match my own sorting | Direction | Planned (M2) | |
+| S7 | Debrief a person: a report I can act on without looking anything up, and no longer than that needs | Communication | Planned (M2) | |
 
-M1 plans 36 sessions, leaving 4 of the 40-session cap spare. Two of the spare are used by the M0 smoke trial.
+The M1 run used 36 sessions, and a follow-up run of the three harder S2 items used 9. With six S2 items, both stories together plan 45 sessions, over the 40-session cap of one run, so a full run goes story by story.

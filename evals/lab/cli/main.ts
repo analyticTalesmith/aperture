@@ -23,6 +23,8 @@ import {
   writeTrial,
   writeTrialFile,
 } from '../io/store.ts';
+import { readVerdicts } from '../io/report.ts';
+import { rescoreRun } from '../io/rescore.ts';
 import { hashFolder } from '../io/workspace.ts';
 import { agreementRun } from './agreement.ts';
 import { labelRun } from './label.ts';
@@ -77,7 +79,8 @@ export function planTrials(stories: ReadonlyMap<string, Story>, options: Options
   for (const story of stories.values()) {
     if (options.story && story.story !== options.story) continue;
     for (const item of story.items) {
-      if (options.item && item.id !== options.item) continue;
+      // --item takes one id or a comma-separated list, so a few new items can share one run folder.
+      if (options.item && !options.item.split(',').includes(item.id)) continue;
       for (let repeat = 1; repeat <= (options.repeats ?? story.repeats); repeat++) plan.push({ story, itemId: item.id, repeat });
     }
   }
@@ -285,6 +288,40 @@ function trace(dirs: readonly string[]): number {
   return 0;
 }
 
+// Re-scores a stored run with the current scorers, after a scorer fix. Spends nothing.
+function rescore(runDir: string | undefined): number {
+  if (!runDir) {
+    console.error('Usage: main.ts rescore <run-dir>');
+    return 2;
+  }
+  const rescored = rescoreRun(runDir, loadStories());
+  const groups = new Map<string, TrialScore[]>();
+  for (const { trial, group, before, after } of rescored) {
+    groups.set(group, [...(groups.get(group) ?? []), after]);
+    const changed = after.checks.filter((check) => before?.checks.find((old) => old.name === check.name)?.passed !== check.passed);
+    if (changed.length > 0)
+      console.log(`${trial}: ${changed.map((check) => `${check.name} ${check.passed ? 'now yes' : 'now no'}`).join(', ')}`);
+  }
+  for (const [group, scores] of groups) console.log(formatSummary(summarise(group, scores)));
+  console.log(`Re-scored ${rescored.length} trials; previous scores kept as score.previous.json.`);
+  return 0;
+}
+
+// The run's results with blind labels applied to the judgment checks. Spends nothing.
+function report(runDir: string | undefined): number {
+  if (!runDir) {
+    console.error('Usage: main.ts report <run-dir>');
+    return 2;
+  }
+  const verdicts = readVerdicts(runDir, loadStories());
+  const groups = new Map<string, TrialScore[]>();
+  for (const { group, score } of verdicts) groups.set(group, [...(groups.get(group) ?? []), score]);
+  for (const [group, scores] of [...groups].sort(([a], [b]) => a.localeCompare(b))) console.log(formatSummary(summarise(group, scores)));
+  const labelled = verdicts.filter(({ score }) => score.checks.some((check) => check.note?.endsWith('blind label'))).length;
+  console.log(`${verdicts.length} scored trials; ${labelled} have their judgment checks decided by a blind label.`);
+  return 0;
+}
+
 // Labels a run's trials blind (card C004). Spends nothing.
 async function label(runDir: string | undefined): Promise<number> {
   if (!runDir) {
@@ -331,12 +368,14 @@ async function main(argv: readonly string[]): Promise<number> {
   if (command === 'trace') return trace(rest);
   if (command === 'label') return label(rest[0]);
   if (command === 'agreement') return agreement(rest[0]);
+  if (command === 'rescore') return rescore(rest[0]);
+  if (command === 'report') return report(rest[0]);
   const options = parseOptions(rest);
   if (command === 'dry') return dry(options);
   if (command === 'run') return run(options);
   if (command === 'probe') return probe(options);
   console.error(
-    'Usage: main.ts dry | trace <trial-dir>... | label <run-dir> | agreement <run-dir> | probe --confirm | run [--story S1] [--item id] [--arm rung0] [--repeats n] [--cap n] [--confirm]',
+    'Usage: main.ts dry | trace <trial-dir>... | label <run-dir> | agreement <run-dir> | rescore <run-dir> | report <run-dir> | probe --confirm | run [--story S1] [--item id[,id...]] [--arm rung0] [--repeats n] [--cap n] [--confirm]',
   );
   return 2;
 }

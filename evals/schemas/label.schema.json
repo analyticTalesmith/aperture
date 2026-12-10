@@ -5,7 +5,7 @@
   "description": "My judgment of one trial's sub-checks, made without seeing its score or arm: the Label type, written beside meta.json by the label command (card C004). It names the same checks as score.json, so the scorer can be checked against it per sub-check (card C005). Absent until the trial is labelled, and never written for a trial that failed isolation.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["story", "item", "repeat", "checks", "seed", "position", "labelledAt"],
+  "required": ["story", "item", "repeat", "checks", "seed", "position", "labelledAt", "labeller"],
   "properties": {
     "story": { "description": "The story id, the same as story in meta.json.", "type": "string", "minLength": 1 },
     "item": { "description": "The item id, the same as item in meta.json.", "type": "string", "minLength": 1 },
@@ -15,7 +15,7 @@
       "minimum": 1
     },
     "checks": {
-      "description": "One answer per sub-check the story's scorer runs on this item, in the scorer's order. The names come from the scorer's own list, so they match checks[].name in score.json.",
+      "description": "One answer per sub-check that needs judgment, in the scorer's order; empty when the item has none. Mechanical sub-checks, read from the diff or a test, are not labelled. The names come from the scorer's own list, so they match checks[].name in score.json.",
       "type": "array",
       "items": {
         "type": "object",
@@ -41,6 +41,11 @@
       "description": "This trial's place in the shuffled order. Unit: count, from 1.",
       "type": "integer",
       "minimum": 1
+    },
+    "labeller": {
+      "description": "Who made the label: owner when I answered at the label command, model when a model rater answered blind from my written rubric.",
+      "type": "string",
+      "enum": ["owner", "model"]
     },
     "labelledAt": {
       "description": "When the label was written, as an ISO 8601 UTC time.",

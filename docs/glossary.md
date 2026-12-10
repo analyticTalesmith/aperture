@@ -36,6 +36,10 @@ One meaning per word. A term is added the first time a doc uses it. Where an ind
 | Domain event | Something that happened in the work domain that others react to, named in the past tense, such as "card pulled". |
 | STRIDE | A threat checklist: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege. |
 
+| Curse of knowledge | Once you know something, it is hard to imagine not knowing it. An agent with every document in reach writes "per C006" as if the reader had it memorized. Story S7 measures it. |
+| Common ground | What writer and reader already share. A debrief rebuilds the ground the reader needs instead of assuming it. |
+| Self-contained message | One the reader can act on without opening anything else. Links are extras, never the only place the meaning lives. |
+
 ## Evaluation
 
 | Term | Meaning |

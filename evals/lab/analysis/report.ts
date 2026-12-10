@@ -2,7 +2,7 @@
 // rules in decision 0009: intervals on every rate, per-item tallies, pass^k
 // and flakiness, so a flaky item is visible instead of averaged away.
 
-import type { TrialScore } from '../core/types.ts';
+import type { Label, TrialScore } from '../core/types.ts';
 import { clusteredInterval, flakinessRate, type Interval, type ItemTally, passHatK, wilson } from './stats.ts';
 
 export type GroupSummary = {
@@ -55,8 +55,22 @@ export function formatSummary(summary: GroupSummary): string {
       `95% CI ${percent(summary.interval.low)} to ${percent(summary.interval.high)}, ` +
       `clustered ${percent(summary.clustered.low)} to ${percent(summary.clustered.high)} (design effect ${summary.clustered.designEffect.toFixed(2)})`,
     `  pass^3 ${summary.passAll3 === null ? 'n/a' : percent(summary.passAll3)}, flaky items ${percent(summary.flakiness)}` +
-      (summary.needsLabel > 0 ? `, ${summary.needsLabel} trials await a human label` : ''),
+      (summary.needsLabel > 0 ? `, ${summary.needsLabel} trials rest on the heuristic until labelled` : ''),
   ];
   for (const item of summary.items) lines.push(`  ${item.item}: ${item.passes}/${item.runs}`);
   return lines.join('\n');
+}
+
+// The verdict a results page counts: the scorer's checks, with each judgment
+// check replaced by its blind label where one exists. In M1 a heuristic stood
+// in for judgment and agreed with the labels too rarely to be trusted, so the
+// label is the verdict and the heuristic only a hint until a label exists.
+export function withLabels(score: TrialScore, label: Label | null): TrialScore {
+  if (!label) return score;
+  const answers = new Map(label.checks.map((check) => [check.name, check.passed]));
+  const checks = score.checks.map((check) => {
+    const answer = answers.get(check.name);
+    return answer === undefined ? check : { name: check.name, passed: answer, note: `from the ${label.labeller}'s blind label` };
+  });
+  return { ...score, checks, passed: checks.every((check) => check.passed), needsLabel: false };
 }

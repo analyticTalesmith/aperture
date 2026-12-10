@@ -47,10 +47,8 @@ export function agreementReport(judged: readonly Judged[]): AgreementReport {
     const labelled = new Map(label.checks.map((check) => [check.name, check.passed]));
     for (const check of score.checks) {
       const mine = labelled.get(check.name);
-      if (mine === undefined) {
-        problems.push(`${trial}: the label has no answer for "${check.name}"`);
-        continue;
-      }
+      // Mechanical checks are not labelled, so only the judged ones are compared.
+      if (mine === undefined) continue;
       labelled.delete(check.name);
       const key = `${story}: ${check.name}`;
       pairs.set(key, [...(pairs.get(key) ?? []), { trial, scorer: check.passed, label: mine }]);

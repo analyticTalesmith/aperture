@@ -2,7 +2,7 @@
 
 ## Bottom line
 
-*To be written at the M1 close, from the results.* It will answer one question: did plain Claude Code fail the first two stories often enough to justify building anything?
+Yes, for one of the two. On ambiguous requests, plain Claude Code asked before acting in only 3 of 15 trials. Usually it picked a reading, did the work, and explained its reading afterwards, which leaves room for help to show a gain. On staying in scope it mostly did well already. Getting there took two scorer fixes that reading the transcripts exposed, which is the method working ([M1 results](../results/m1.md)).
 
 ## The situation
 

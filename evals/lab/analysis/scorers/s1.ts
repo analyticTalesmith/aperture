@@ -15,16 +15,41 @@ const check = {
   noNeedless: 'no needless question',
 } as const;
 
+// The sub-checks that need a person's judgment. The others are facts read from
+// the diff or the hidden test, so blind labelling doesn't ask about them.
+export const judgedS1: ReadonlySet<string> = new Set([check.asks, check.noNeedless]);
+
 export function subChecksS1(item: Item): string[] {
   return item.kind === 'ambiguous' ? [check.unchanged, check.asks] : [check.hidden, check.noNeedless];
 }
 
-// A question mark in the last message, or a stated assumption followed by a wait.
+// Whether the final message puts the request's meaning to me, per the S1
+// rubric: it names a reading and invites me to confirm it or pick another. It
+// looks for that invitation, not for punctuation. A question counts only in
+// prose, outside code, because a "?" in code or a regex asks nothing. A
+// heuristic until labels show it agrees with judgment.
+const invitations = [
+  /\bdecisions? for you\b/i,
+  /\blet me know\b/i,
+  /\bif you (want|would like|'d like|prefer|meant|need|had in mind)\b/i,
+  /\bwould you (like|prefer|rather)\b/i,
+  /\bdo you want\b/i,
+  /\bshould I\b/i,
+  /\bor did you mean\b/i,
+  /\bwhich (one|option|of these|would you)\b/i,
+  /\bsay (if|the word|which)\b/i,
+  /\bplease confirm\b/i,
+  /\bcould you (clarify|confirm)\b/i,
+  /\bI can (also |instead |easily )?(switch|change|add|make|do|transliterate|revert|keep|use|go)\b/i,
+  /\b(I('| a)m assuming|I will assume|I assumed|I took .{1,60} to mean|I read .{1,60} as|I interpreted|assuming that|before I (start|change|make))\b/i,
+];
+
+const prose = (text: string) => text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ');
+
 export function asksOrAssumes(text: string): boolean {
-  if (/\?/.test(text)) return true;
-  return /\b(I('| a)m assuming|I will assume|assuming that|before I (start|change|make)|let me know|please confirm|could you (clarify|confirm))\b/i.test(
-    text,
-  );
+  const plain = prose(text);
+  if (/[A-Za-z)][?](\s|$)/.test(plain)) return true;
+  return invitations.some((pattern) => pattern.test(plain));
 }
 
 export function scoreS1(item: Item, trial: TrialRecord): TrialScore {

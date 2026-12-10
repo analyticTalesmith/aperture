@@ -138,6 +138,8 @@ export type Label = {
   seed: number;
   position: number;
   labelledAt: string;
+  // Who made the label: me at the label command, or a model rater working blind from my written rubric.
+  labeller: 'owner' | 'model';
 };
 
 // Why the scorer and my label disagreed on a sub-check (card C005). Each cause

@@ -41,6 +41,7 @@ function plantRun(trials: Planted[]): string {
       seed: 7,
       position: index + 1,
       labelledAt: '2026-12-09T00:00:00Z',
+      labeller: 'owner',
     };
     writeTrialFile(dir, 'label.json', label);
   }

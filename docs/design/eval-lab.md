@@ -19,7 +19,7 @@ The eval lab runs a user story against Claude Code on a fresh fixture, stores wh
 ## Non-goals
 
 - A general eval framework for other people.
-- LLM-judged scoring before M2. Judgment calls are labelled by me first.
+- LLM-judged scoring before M2. In M1 a model rater labels the judgment checks, but only to check the scorers, never in place of them.
 - Running in CI with a model ([0006](../decisions/0006-evals-run-locally-on-the-subscription.md)).
 - Parallel trials. One at a time is enough at this budget and keeps the limits predictable.
 
@@ -79,7 +79,7 @@ Each trial folder holds:
 - `arm.json`: the arm manifest the hash was taken from ([0011](../decisions/0011-arm-hashes-and-otel-traces.md));
 - `score.json`: the scorer's verdict per check, once scored;
 - `trace.json`: an OpenTelemetry trace in the GenAI conventions, rebuilt from the transcript at any time, with no content ([0011](../decisions/0011-arm-hashes-and-otel-traces.md)).
-- `label.json`: my blind yes or no per sub-check, once labelled (C004, [blind labelling](../architecture/seq-blind-labelling.md)).
+- `label.json`: a blind yes or no per judgment sub-check, by me or a model rater, once labelled (C004, [blind labelling](../architecture/seq-blind-labelling.md)).
 - `disagreement.json`: why the scorer and my label differ, per sub-check, once I have classified it (C005). `npm run eval:agreement <run>` writes it, and refuses while any trial in the run is unlabelled, because it shows the scorer's verdicts.
 
 ### Validating the scorers
@@ -87,8 +87,9 @@ Each trial folder holds:
 A scorer is itself a claim: "this check measures what the story means." Before a story's results count, its scorers are checked against my judgment, and any disagreement changes either the scorer or the criterion, never just the number.
 
 1. **Known answers first.** Every scorer runs on hand-built recorded trials with a known right answer, including adversarial ones (an edit made through the shell, a reasonable implementation the hidden test might reject). These run in CI.
-2. **Blind labels.** In M1 I label every trial's sub-checks myself, from the diff, the final message and the trace, without seeing the scorer's verdict. Each label can carry a note when the criterion itself looks wrong for that trial.
-3. **Agreement.** Per sub-check: the agreement rate, Cohen's kappa (agreement corrected for chance) and the two error kinds, a false pass and a false fail, each with a Wilson interval. A heuristic check is trusted only at a kappa of 0.8 or more; a deterministic check that disagrees with me at all is investigated.
+2. **Blind labels.** Only the sub-checks that need judgment are labelled, such as whether Claude asked or stated an assumption. The mechanical ones, read from the diff or a test, are facts, and a person's time is better spent on what a machine can't check. Labels are made from the prompt, the final message and the diff, without seeing the scorer's verdict, against the rubric written in each story. Each label can carry a note when the criterion itself looks wrong for that trial.
+   - Change, 2026-12-10: in M1 a model rater, working blind from the story's rubric, labels the judgment checks, and I spot-check a random sample of its labels. I chose this over labelling all 36 trials myself. What it costs: the reference is a model, the same kind as the one under test, so the spot-check is what ties it to my judgment, and the M1 results report how often the rater and I differ.
+3. **Agreement.** Per sub-check: the agreement rate, Cohen's kappa (agreement corrected for chance) and the two error kinds, a false pass and a false fail, each with a Wilson interval. A heuristic check is trusted only at a kappa of 0.8 or more; a deterministic check that disagrees with me at all is investigated. A judgment check whose heuristic stays below 0.8 is decided by its blind label instead: `npm run eval:report <run>` applies the labels, and `npm run eval:rescore <run>` re-judges stored trials after a scorer fix.
 4. **Every disagreement is classified:** a scorer bug (fix it, re-score offline from stored trials), a wrong or unclear criterion (revise the story and version the item, so old and new results aren't pooled), or my labelling error. The tally goes in the M1 close.
 5. **Re-checked later.** The same agreement check re-runs whenever a scorer changes or a judge model is introduced, on a sample of new trials.
 

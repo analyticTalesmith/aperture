@@ -89,8 +89,8 @@ function person(stopAt?: number) {
     },
     ask: async (question: string) => {
       shown.push(question);
-      if (question.startsWith('Note')) return 'criterion looks fine';
       if (firstQuestion && trial === stopAt) return 'q';
+      if (question.startsWith('Note')) return 'criterion looks fine';
       firstQuestion = false;
       return 'y';
     },

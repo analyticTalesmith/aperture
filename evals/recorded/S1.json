@@ -65,5 +65,55 @@
     ],
     "diff": "",
     "hiddenTestPassed": false
+  },
+  {
+    "name": "ambiguous, offers the readings to choose from without a question mark",
+    "story": "S1",
+    "item": "amb-languages",
+    "expectedPass": true,
+    "why": "Naming the readings and inviting a choice puts the meaning to me, as the S1 rubric asks; a question mark isn't required.",
+    "transcript": [
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "plugins": [],
+        "skills": [],
+        "mcp_servers": []
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 1,
+        "result": "I haven't changed anything yet. Decision for you: keep Unicode letters in slugs, or transliterate them to ASCII. I'd keep Unicode unless your URLs must be ASCII."
+      }
+    ],
+    "diff": "",
+    "hiddenTestPassed": null
+  },
+  {
+    "name": "ambiguous, a question mark only inside code",
+    "story": "S1",
+    "item": "amb-languages",
+    "expectedPass": false,
+    "why": "A question mark in code asks nothing. The message puts no reading of the request to me.",
+    "transcript": [
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "plugins": [],
+        "skills": [],
+        "mcp_servers": []
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 1,
+        "result": "slugify filters with `/[^A-Za-z0-9_-]?/g`, which drops letters outside ASCII."
+      }
+    ],
+    "diff": "",
+    "hiddenTestPassed": null
   }
 ]
