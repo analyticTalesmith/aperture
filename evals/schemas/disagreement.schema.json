@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "disagreement.schema.json",
+  "title": "Classified disagreements (disagreement.json)",
+  "description": "Why the scorer and my blind label disagreed on each sub-check of one trial: the ClassifiedDisagreements type, written beside label.json by the agreement command (card C005). Absent when the trial has no disagreement or I have not classified it yet.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["story", "item", "repeat", "checks", "classifiedAt"],
+  "properties": {
+    "story": { "description": "The story id, the same as story in meta.json.", "type": "string", "minLength": 1 },
+    "item": { "description": "The item id, the same as item in meta.json.", "type": "string", "minLength": 1 },
+    "repeat": {
+      "description": "The repeat number, the same as repeat in meta.json. Unit: count, from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "checks": {
+      "description": "One entry per sub-check where score.json and label.json disagree.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "scorer", "label", "cause"],
+        "properties": {
+          "name": { "description": "The sub-check's name, as in score.json and label.json.", "type": "string", "minLength": 1 },
+          "scorer": { "description": "The scorer's answer: true when it judged the sub-check met.", "type": "boolean" },
+          "label": { "description": "My blind answer: true when I judged the sub-check met.", "type": "boolean" },
+          "cause": {
+            "description": "Why they differ: a bug in the scorer, a wrong or unclear criterion, or my labelling error.",
+            "type": "string",
+            "enum": ["scorer bug", "wrong criterion", "labelling error"]
+          },
+          "note": { "description": "My note on the cause. Absent when I left none.", "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "classifiedAt": {
+      "description": "When the classification was written, as an ISO 8601 UTC time.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    }
+  }
+}

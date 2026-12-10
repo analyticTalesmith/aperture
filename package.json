@@ -19,6 +19,8 @@
     "docs:check": "node scripts/docs-check.ts",
     "eval:dry": "node evals/lab/cli/main.ts dry",
     "eval": "node evals/lab/cli/main.ts run",
+    "eval:label": "node evals/lab/cli/main.ts label",
+    "eval:agreement": "node evals/lab/cli/main.ts agreement",
     "ci:local": "npm run scan && npm run check && npm test && npm run docs:check && npm run eval:dry"
   },
   "devDependencies": {

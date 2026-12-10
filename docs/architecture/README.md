@@ -1,23 +1,40 @@
 # Architecture
 
-This folder holds the diagrams and the guide for writing decision records and diagrams. The index below lists every architecture document in the repo, arranged by the questions a reader brings.
+This folder holds the diagrams and the guide for writing decision records and diagrams. The doc suite below lists every kind of design document this repo uses, arranged by the questions a reader brings.
 
-## Index
+## Doc suite
 
-| Question | Where |
-|---|---|
-| Why does this exist, and for whom? | [Vision](../vision.md) |
-| Which qualities matter most? | [Vision: quality attributes](../vision.md#quality-attributes) |
-| What constrains the design? | Decisions [0002](../decisions/0002-built-for-one-user-first.md), [0004](../decisions/0004-trial-first-public-safe-from-commit-one.md), [0006](../decisions/0006-evals-run-locally-on-the-subscription.md) |
-| What is the system, and what does it talk to? | [C4 context](c4-context.md) |
-| What are its parts? | [C4 containers](c4-containers.md) |
-| How does one eval trial run? | [Sequence: one eval trial](seq-eval-trial.md) |
-| How does work move? | [State: ticket and card](state-card.md), [work model](../work-model.md) |
-| Why is it built this way? | [Decision records](../decisions/README.md) |
-| How is the eval lab designed? | [Design: eval lab](../design/eval-lab.md) |
-| What could go wrong? | RAID log |
-| What is checked automatically? | [Fitness functions](../fitness-functions.md) |
-| What happens next? | [Roadmap](../roadmap.md), parking lot |
+Design here is done in two halves that meet on each card:
+- **Behavior:** story map, then user stories, then Given-When-Then scenarios, which become acceptance tests and, where judgment matters, eval stories.
+- **Architecture:** quality-attribute scenarios, then decision records, then contracts, then fitness functions that keep the contracts true.
+
+A card names the scenario it satisfies and the spec it changes, so neither half is skipped.
+
+There is no big design up front. Each document is written when its trigger arrives, and the table shows the ones not yet written, so a gap is visible without being filled early.
+
+| Question | Artifact | Where | Written when |
+|---|---|---|---|
+| Why does this exist, and for whom? | Vision | [Vision](../vision.md) | Exists |
+| What does the user do, end to end? | Story map and user stories | [Story map](../story-map.md) | Exists. A story is added when triage puts new work in the backlog |
+| What exactly must a story do? | Given-When-Then scenarios | On each card | Just in time, when a card is refined |
+| What do these words mean? | Glossary | [Glossary](../glossary.md) | Exists. A term is added on first use |
+| Which qualities matter most, and how are they measured? | Quality-attribute scenarios, SLIs and SLOs | [Vision: quality attributes](../vision.md#quality-attributes), [eval stories](../../evals/stories/README.md) | Exists for the product. SLOs for the lab: card C009 |
+| What constrains the design, and why is it built this way? | Decision records | [Decision records](../decisions/README.md) | When a choice is costly to reverse or a reader would ask why |
+| What is the system, and what does it talk to? | C4 context | [C4 context](c4-context.md) | Exists |
+| What are its parts? | C4 containers | [C4 containers](c4-containers.md) | Exists. A component view only where it answers a real question |
+| How does one scenario run? | Sequence diagrams | [One eval trial](seq-eval-trial.md), [blind labelling](seq-blind-labelling.md) | One per key scenario, written with the card that adds the scenario |
+| How does work move? | State diagram, work model | [State: ticket and card](state-card.md), [work model](../work-model.md) | Exists |
+| What are the records, and what does each field mean? | ERD and data dictionary | [ERD: eval lab records](erd-eval-lab.md), data dictionary: [evals/schemas](../../evals/schemas/) | Exists. The JSON Schemas for `meta.json`, `score.json` and `arm.json` are the data dictionary, and [a test](../../evals/lab/io/schemas.test.ts) validates every stored record against them, so they can't drift (C002). The ERD changes in the same PR as a schema that adds or links a record |
+| What may callers rely on? | Interface contracts | Not yet | Card C002 for the records. The CLI's commands are documented in its help. No OpenAPI: there is no HTTP API. MCP or plugin contracts only if that delivery form is chosen |
+| What happens in the work domain? | Event storming and domain events | Not yet | Before the board design in M4 |
+| What could an attacker or an accident do? | STRIDE threat model | [Threat model: eval lab](threat-model.md) | Exists for the eval lab. Reviewed at each milestone close with the RAID log |
+| What could go wrong in the project? | RAID log | RAID log | Exists |
+| What is checked automatically? | Fitness functions | [Fitness functions](../fitness-functions.md) | Exists. Each new rule adds one |
+| How is the eval lab designed? | Design doc | [Design: eval lab](../design/eval-lab.md) | Exists |
+| How do I do a recurring job? | Runbooks and templates | [Runbooks](../runbooks/README.md), card template | Exists. A runbook is added when a job recurs |
+| What happens next? | Roadmap, board, parking lot | [Roadmap](../roadmap.md), board, parking lot | Exists |
+
+There is no SLA: an SLA is a contract with consequences for a customer, and there is no customer.
 
 ## Decision records
 

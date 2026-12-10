@@ -141,3 +141,19 @@ function pairedDifferenceInterval(aOnly: number, bOnly: number, n: number, z: nu
   const margin = z * Math.sqrt(Math.max(variance, 0));
   return { low: difference - margin, high: difference + margin };
 }
+
+// Cohen's kappa for two raters' yes or no answers on the same cases: how far
+// their agreement exceeds what chance alone would give, from 1 (perfect) through
+// 0 (chance) to below 0 (worse than chance). Raw agreement flatters a check that
+// is almost always yes; kappa doesn't. Null when chance agreement is 1, because
+// both raters gave only one answer, so the data can't show the check tells pass
+// from fail.
+export function cohenKappa(pairs: readonly Pair[]): number | null {
+  const n = pairs.length;
+  if (n === 0) return null;
+  const observed = pairs.filter((pair) => pair.a === pair.b).length / n;
+  const aYes = pairs.filter((pair) => pair.a).length / n;
+  const bYes = pairs.filter((pair) => pair.b).length / n;
+  const chance = aYes * bYes + (1 - aYes) * (1 - bYes);
+  return chance === 1 ? null : (observed - chance) / (1 - chance);
+}

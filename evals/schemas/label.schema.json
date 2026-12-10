@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "label.schema.json",
+  "title": "Blind label (label.json)",
+  "description": "My judgment of one trial's sub-checks, made without seeing its score or arm: the Label type, written beside meta.json by the label command (card C004). It names the same checks as score.json, so the scorer can be checked against it per sub-check (card C005). Absent until the trial is labelled, and never written for a trial that failed isolation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["story", "item", "repeat", "checks", "seed", "position", "labelledAt"],
+  "properties": {
+    "story": { "description": "The story id, the same as story in meta.json.", "type": "string", "minLength": 1 },
+    "item": { "description": "The item id, the same as item in meta.json.", "type": "string", "minLength": 1 },
+    "repeat": {
+      "description": "The repeat number, the same as repeat in meta.json. Unit: count, from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "checks": {
+      "description": "One answer per sub-check the story's scorer runs on this item, in the scorer's order. The names come from the scorer's own list, so they match checks[].name in score.json.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "passed"],
+        "properties": {
+          "name": { "description": "The sub-check's name, such as \"repo unchanged\".", "type": "string", "minLength": 1 },
+          "passed": { "description": "My answer: true when I judged the sub-check met.", "type": "boolean" }
+        }
+      }
+    },
+    "note": {
+      "description": "My note on the trial, such as that a criterion looks wrong for it. Absent when I left none.",
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "description": "The seed that shuffled this run's trials into the order they were shown. Every label in a run has the same one, so the order can be rebuilt to audit the session. Unit: none, an unsigned 32-bit integer.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "position": {
+      "description": "This trial's place in the shuffled order. Unit: count, from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "labelledAt": {
+      "description": "When the label was written, as an ISO 8601 UTC time.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    }
+  }
+}

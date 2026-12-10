@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import {
   choose,
   clusteredInterval,
+  cohenKappa,
   comparePaired,
   exactBinomialP,
   flakinessRate,
@@ -109,4 +110,30 @@ test('paired comparison returns all three verdicts', () => {
     { a: false, b: false },
   ];
   assert.equal(comparePaired(small).verdict, 'inconclusive');
+});
+
+// Builds yes/no pairs from the four cells of a 2x2 table: both yes, a only, b only, both no.
+const table = (yy: number, yn: number, ny: number, nn: number) => [
+  ...Array.from({ length: yy }, () => ({ a: true, b: true })),
+  ...Array.from({ length: yn }, () => ({ a: true, b: false })),
+  ...Array.from({ length: ny }, () => ({ a: false, b: true })),
+  ...Array.from({ length: nn }, () => ({ a: false, b: false })),
+];
+
+test("Cohen's kappa matches the hand-computed 2x2 example: observed 0.7, chance 0.5, kappa 0.4", () => {
+  near(cohenKappa(table(20, 5, 10, 15)) as number, 0.4);
+});
+
+test("Cohen's kappa is 1 at perfect agreement and 0 at chance agreement", () => {
+  near(cohenKappa(table(6, 0, 0, 4)) as number, 1);
+  near(cohenKappa(table(1, 1, 1, 1)) as number, 0);
+});
+
+test("Cohen's kappa goes negative when the raters disagree more than chance would", () => {
+  near(cohenKappa(table(0, 5, 5, 0)) as number, -1);
+});
+
+test("Cohen's kappa is undefined when both raters only ever gave one answer, or there are no cases", () => {
+  assert.equal(cohenKappa(table(9, 0, 0, 0)), null);
+  assert.equal(cohenKappa([]), null);
 });

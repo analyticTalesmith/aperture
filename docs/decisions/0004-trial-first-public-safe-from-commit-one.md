@@ -47,6 +47,7 @@ None yet.
 
 - Prediction: at the M1 close, a scan of the whole history finds nothing.
 - Result: pending M1.
+- Change, 2026-12-09: if I publish, the public repo starts from one `chore: initialize the project` commit instead of this history. The full history stays in the local repo. The scan still guards every file, because squashing removes old commits, not what the files contain.
 
 ## Links
 

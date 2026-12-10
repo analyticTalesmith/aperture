@@ -18,10 +18,11 @@ When to write one, the anti-patterns to avoid and the review checklist are in th
 | [0008](0008-diagram-notation.md) | Draw C4 diagrams as Mermaid flowcharts with a key table | Accepted | Two-way |
 | [0009](0009-statistics-for-small-eval-runs.md) | Fix the statistics before any eval runs | Accepted | One-way |
 | [0010](0010-eval-isolation.md) | Isolate every trial, and refuse a trial that can't prove it | Accepted | Two-way |
+| [0011](0011-arm-hashes-and-otel-traces.md) | Hash every arm, and keep every trial as an OpenTelemetry trace | Accepted | Two-way |
 
 ## Template
 
-Status values: proposed, accepted, confirmed, re-evaluate, superseded by NNNN, rejected, deprecated. Accepted records are not edited, except for typos and the Result line; a changed decision gets a new record that supersedes the old one.
+Status values: proposed, accepted, confirmed, re-evaluate, superseded by NNNN, rejected, deprecated. In an accepted record the Decision section is never edited; a changed decision gets a new record that supersedes the old one. Evidence may be added afterwards, dated: the Result line, entries under Advice received, and corrections of fact in the options, each saying what was wrong. Git keeps the before and after, so the record stays one readable page instead of a thread of amendments.
 
 ```markdown
 # NNNN. <the decision, as a short phrase>

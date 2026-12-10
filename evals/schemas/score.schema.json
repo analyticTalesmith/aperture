@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "score.schema.json",
+  "title": "Trial score (score.json)",
+  "description": "A scorer's verdict on one trial: the TrialScore type, written beside meta.json by the run command. Absent when the trial failed isolation, because such a trial is never scored. Scorers are pure, so this file can be rebuilt from meta.json and diff.patch at any time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item", "repeat", "passed", "checks", "needsLabel"],
+  "properties": {
+    "item": { "description": "The item id the trial ran, the same as item in meta.json.", "type": "string", "minLength": 1 },
+    "repeat": {
+      "description": "The repeat number, the same as repeat in meta.json. Unit: count, from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "passed": { "description": "True when every check passed. This is the trial's outcome in pass rates.", "type": "boolean" },
+    "checks": {
+      "description": "Each check the story's scorer ran, in the order it ran them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "passed"],
+        "properties": {
+          "name": {
+            "description": "The check's name, stable within a scorer, such as \"hidden test passes\".",
+            "type": "string",
+            "minLength": 1
+          },
+          "passed": { "description": "Whether this check passed.", "type": "boolean" },
+          "note": {
+            "description": "Context for a reader, such as that the check is only a heuristic. Absent when there is nothing to add.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "needsLabel": {
+      "description": "True when a person must label the trial before its result is trusted, because the scorer can't decide it alone (such as whether a question was the right one to ask).",
+      "type": "boolean"
+    }
+  }
+}

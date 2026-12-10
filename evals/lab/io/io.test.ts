@@ -9,10 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { parseDiff } from '../analysis/diff.ts';
+import { armProblems } from '../analysis/manifest.ts';
 import { planTrials, probeWriteResults } from '../cli/main.ts';
 import { diffAgainst } from './git.ts';
-import { claudeArguments, defaultLimits, trialEnvironment } from './runner.ts';
-import { loadStories } from './store.ts';
+import { claudeArguments, defaultLimits, testRunEnvironment, trialEnvironment } from './runner.ts';
+import { loadArms, loadBuiltins, loadStories } from './store.ts';
 import { canaryUnchanged, createWorld, destroyWorld } from './workspace.ts';
 
 let fakeConfig = '';
@@ -68,18 +69,40 @@ test('the session environment drops account and nesting variables and sets the t
   assert.equal(env.CLAUDE_CONFIG_DIR, 'C:/t/config');
 });
 
+test('the test runs that execute code Claude wrote see only an allow-list of variables', () => {
+  const env = testRunEnvironment({
+    Path: 'p',
+    SystemRoot: 'C:/Windows',
+    TEMP: 't',
+    ANTHROPIC_API_KEY: 'x',
+    CLAUDE_CONFIG_DIR: 'c',
+    GIT_DIR: 'd',
+    NODE_OPTIONS: '--require evil.js',
+    SOME_TOKEN: 'secret',
+    USERPROFILE: 'u',
+  });
+  assert.deepEqual(Object.keys(env).sort(), ['Path', 'SystemRoot', 'TEMP']);
+});
+
 test('the session arguments carry every isolation flag from decision 0010', () => {
-  const args = claudeArguments(defaultLimits, 'debug.log');
+  const args = claudeArguments(defaultLimits, 'debug.log', 'claude-opus-5-5');
   for (const flag of ['--setting-sources', '--strict-mcp-config', '--no-session-persistence', '--debug-file', '--max-turns']) {
     assert.ok(args.includes(flag), flag);
   }
   assert.equal(args[args.indexOf('--setting-sources') + 1], 'project');
   assert.ok(args.includes('WebFetch') && args.indexOf('WebFetch') < args.indexOf('--allowedTools'));
   assert.equal(args.includes('Bash'), false, 'Bash is only allowed with a command pattern');
+  assert.equal(args[args.indexOf('--model') + 1], 'claude-opus-5-5', 'the session runs the model the arm pins');
+});
+
+test('every arm in evals/arms.json pins a full model id and a reviewed Claude Code version', () => {
+  const arms = [...loadArms().values()];
+  assert.ok(arms.length > 0);
+  for (const arm of arms) assert.deepEqual(armProblems(arm, loadBuiltins()), [], arm.id);
 });
 
 test('file edits are confined to the workspace twice: a path rule and a hard block', () => {
-  const args = claudeArguments(defaultLimits, 'debug.log');
+  const args = claudeArguments(defaultLimits, 'debug.log', 'claude-opus-5-5');
   const allowed = args.slice(args.indexOf('--allowedTools') + 1);
   assert.ok(allowed.includes('Edit(./**)'));
   for (const unbounded of ['Edit', 'Write', 'NotebookEdit']) assert.equal(allowed.includes(unbounded), false, unbounded);

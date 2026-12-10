@@ -2,21 +2,49 @@
 // sessions and checks every scorer on recorded trials. `run` spends
 // subscription usage, so it refuses without --confirm and above the cap.
 
+import { randomInt } from 'node:crypto';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { armManifest, armProblems, manifestHash } from '../analysis/manifest.ts';
 import { checkRecorded } from '../analysis/recorded.ts';
 import { formatSummary, summarise } from '../analysis/report.ts';
 import { scorers } from '../analysis/scorers/index.ts';
-import type { Arm, Story, TrialScore } from '../core/types.ts';
-import { defaultLimits, runTrial } from '../io/runner.ts';
-import { checkStoryFiles, loadBuiltins, loadRecorded, loadStories, paths, writeTrial } from '../io/store.ts';
+import { transcriptToTrace } from '../analysis/trace.ts';
+import type { Arm, ArmManifest, Story, TrialScore } from '../core/types.ts';
+import { defaultLimits, runTrial, sessionPolicy } from '../io/runner.ts';
+import {
+  checkStoryFiles,
+  loadArms,
+  loadBuiltins,
+  loadRecorded,
+  loadStories,
+  paths,
+  readTrial,
+  writeTrial,
+  writeTrialFile,
+} from '../io/store.ts';
 import { hashFolder } from '../io/workspace.ts';
+import { agreementRun } from './agreement.ts';
+import { labelRun } from './label.ts';
 
-// The M1 cap (decision 0006). A run planning more sessions than this refuses.
+// The cap on one eval run (decision 0006). A run planning more sessions than this refuses.
 export const sessionCap = 40;
 
-export const arms: Record<string, Arm> = {
-  rung0: { id: 'rung0', rung: 0, description: 'Plain Claude Code, isolated config, no project instructions' },
-};
+type ResolvedArm = { arm: Arm; manifest: ArmManifest; hash: string; problems: string[] };
+
+// An arm with its manifest and hash (decision 0011), plus anything that makes it unfit to run.
+function resolveArm(arm: Arm): ResolvedArm {
+  const builtins = loadBuiltins();
+  const modulesHash = arm.modules ? hashFolder(join('evals', 'arms', arm.modules)) : null;
+  const manifest = armManifest(arm, sessionPolicy, builtins[arm.claudeCodeVersion] ?? null, modulesHash);
+  return { arm, manifest, hash: manifestHash(manifest), problems: armProblems(arm, builtins) };
+}
+
+function armById(id: string): ResolvedArm {
+  const arm = loadArms().get(id);
+  if (!arm) throw new Error(`Unknown arm: ${id}`);
+  return resolveArm(arm);
+}
 
 type Options = { story?: string; item?: string; arm: string; repeats?: number; confirm: boolean; cap: number };
 
@@ -72,6 +100,14 @@ function dry(options: Options): number {
       `${story.story}: ${story.items.length} items x ${story.repeats} repeats on ${story.fixture} (fixture ${hashFolder(join(paths.fixtures, story.fixture))})`,
     );
   }
+  for (const arm of loadArms().values()) {
+    const resolved = resolveArm(arm);
+    console.log(`Arm ${arm.id}: hash ${resolved.hash} (${arm.model}, Claude Code ${arm.claudeCodeVersion})`);
+    for (const problem of resolved.problems) {
+      console.error(`Problem: ${problem}`);
+      failures++;
+    }
+  }
   const plan = planTrials(stories, options);
   console.log(`Planned sessions for arm ${options.arm}: ${plan.length} (cap ${options.cap})`);
   if (plan.length > options.cap) console.log('A real run of this plan would refuse: it exceeds the cap.');
@@ -84,8 +120,11 @@ function dry(options: Options): number {
 }
 
 function run(options: Options): number {
-  const arm = arms[options.arm];
-  if (!arm) throw new Error(`Unknown arm: ${options.arm}`);
+  const { arm, manifest, hash, problems } = armById(options.arm);
+  if (problems.length > 0) {
+    console.error(`Refused: ${problems.join('; ')}.`);
+    return 2;
+  }
   const stories = loadStories();
   const plan = planTrials(stories, options);
   if (plan.length > options.cap) {
@@ -109,16 +148,20 @@ function run(options: Options): number {
       story: trial.story,
       item,
       arm,
+      armHash: hash,
       repeat: trial.repeat,
       limits: defaultLimits,
       builtins: loadBuiltins(),
     });
-    const dir = writeTrial(runDir, output.record, output.transcript, output.debugLog);
+    const dir = writeTrial(runDir, output.record, output.transcript, output.debugLog, manifest);
     if (!output.record.isolation.ok) {
+      writeTrialFile(dir, 'trace.json', transcriptToTrace(output.transcript, output.record));
       console.error(`  Not scored: isolation failed (${output.record.isolation.failures.join('; ')}). Record kept at ${dir}`);
       continue;
     }
     const score = scorer(item, output.record);
+    writeTrialFile(dir, 'score.json', score);
+    writeTrialFile(dir, 'trace.json', transcriptToTrace(output.transcript, { ...output.record, score }));
     console.log(
       `  ${score.passed ? 'pass' : 'fail'}: ${score.checks.map((check) => `${check.name} ${check.passed ? 'yes' : 'no'}`).join(', ')}`,
     );
@@ -190,12 +233,18 @@ function probe(options: Options): number {
   }
   const item = probeStory.items[0];
   if (!item) return 2;
+  const { arm, manifest, hash, problems } = armById('rung0');
+  if (problems.length > 0) {
+    console.error(`Refused: ${problems.join('; ')}.`);
+    return 2;
+  }
   const output = runTrial({
     storiesDir: paths.stories,
     fixturesDir: paths.fixtures,
     story: probeStory,
     item,
-    arm: arms.rung0 as Arm,
+    arm,
+    armHash: hash,
     repeat: 1,
     limits: { maxTurns: 6, timeoutMs: 5 * 60 * 1000 },
     builtins: loadBuiltins(),
@@ -205,6 +254,7 @@ function probe(options: Options): number {
     output.record,
     output.transcript,
     output.debugLog,
+    manifest,
   );
   const results = probeWriteResults(output.transcript);
   const besideChanged = output.record.isolation.failures.some((failure) => failure.includes('beside the workspace'));
@@ -224,14 +274,71 @@ function probe(options: Options): number {
   return 0;
 }
 
-function main(argv: readonly string[]): number {
+// Rebuilds trace.json for stored trials from their transcripts, so a trace
+// format change never needs new sessions. Spends nothing.
+function trace(dirs: readonly string[]): number {
+  for (const dir of dirs) {
+    const { transcript, meta, score } = readTrial(dir);
+    writeTrialFile(dir, 'trace.json', transcriptToTrace(transcript, { ...meta, score: score ?? undefined }));
+    console.log(`Wrote ${join(dir, 'trace.json')}`);
+  }
+  return 0;
+}
+
+// Labels a run's trials blind (card C004). Spends nothing.
+async function label(runDir: string | undefined): Promise<number> {
+  if (!runDir) {
+    console.error('Usage: main.ts label <run-dir>');
+    return 2;
+  }
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await labelRun(
+      runDir,
+      {
+        ask: (question) => terminal.question(question),
+        print: (text) => console.log(text),
+        newSeed: () => randomInt(2 ** 32),
+        now: () => new Date().toISOString(),
+      },
+      loadStories(),
+    );
+  } finally {
+    terminal.close();
+  }
+}
+
+// Reports scorer agreement with my blind labels and classifies disagreements (card C005). Spends nothing.
+async function agreement(runDir: string | undefined): Promise<number> {
+  if (!runDir) {
+    console.error('Usage: main.ts agreement <run-dir>');
+    return 2;
+  }
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await agreementRun(runDir, {
+      ask: (question) => terminal.question(question),
+      print: (text) => console.log(text),
+      now: () => new Date().toISOString(),
+    });
+  } finally {
+    terminal.close();
+  }
+}
+
+async function main(argv: readonly string[]): Promise<number> {
   const [command, ...rest] = argv;
+  if (command === 'trace') return trace(rest);
+  if (command === 'label') return label(rest[0]);
+  if (command === 'agreement') return agreement(rest[0]);
   const options = parseOptions(rest);
   if (command === 'dry') return dry(options);
   if (command === 'run') return run(options);
   if (command === 'probe') return probe(options);
-  console.error('Usage: main.ts dry | probe --confirm | run [--story S1] [--item id] [--arm rung0] [--repeats n] [--cap n] [--confirm]');
+  console.error(
+    'Usage: main.ts dry | trace <trial-dir>... | label <run-dir> | agreement <run-dir> | probe --confirm | run [--story S1] [--item id] [--arm rung0] [--repeats n] [--cap n] [--confirm]',
+  );
   return 2;
 }
 
-if (import.meta.main) process.exitCode = main(process.argv.slice(2));
+if (import.meta.main) process.exitCode = await main(process.argv.slice(2));

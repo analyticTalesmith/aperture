@@ -1,0 +1,10 @@
+[
+  {
+    "id": "rung0",
+    "rung": 0,
+    "description": "Plain Claude Code, isolated config, no project instructions",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.336",
+    "modules": null
+  }
+]

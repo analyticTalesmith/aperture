@@ -4,8 +4,8 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 
 | Milestone | Goal | Exit criteria | State |
 |---|---|---|---|
-| M0, skeleton and method | The method is visible before any product | Records 0001 to 0010 written; eval-lab design doc; diagrams; the lab's dry run passes; one smoke trial passes the isolation proof | Closed 2026-12-09 |
-| M1, calibrate | The tasks and scorers measure what they claim | At most 40 sessions, rung 0 only, stories S1 and S2; every transcript read; codebook and failure modes published; scorers frozen; no story at ceiling or floor | Next |
+| M0, skeleton and method | The method is visible before any product | Records 0001 to 0011 written; eval-lab design doc; diagrams; the lab's dry run passes; one smoke trial passes the isolation proof; every trial carries an arm hash and a trace | Closed 2026-12-09 |
+| M1, calibrate | The tasks and scorers measure what they claim | At most 40 sessions, rung 0 only, stories S1 and S2; every transcript read; every trial labelled blind by me; scorer agreement reported per sub-check, with every disagreement classified; codebook and failure modes published; scorers frozen; no story at ceiling or floor | Next |
 | M2, baseline | Where plain Claude Code stands | Three story families at rung 0, plus the hold-out fixture; first results page | Planned |
 | M3, rung 1 | Do written instructions help? | CLAUDE.md variants measured story by story, paired against rung 0 | Planned |
 | M4, board as files | Does a file board help a fresh session resume? | Board at rungs 1 and 2; where short-lived records live is decided | Planned |
@@ -15,11 +15,12 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 
 ## Milestone closes
 
-### M0, closed 2026-12-09: persevere (proposed, awaiting my review)
+### M0, closed 2026-12-09: persevere (confirmed by me, 2026-12-09)
 
 **Exit criteria:** all met.
-- Records 0001 to 0010, the eval-lab design doc and five diagrams are written.
-- `npm run ci:local` passes: the scan, types, lint, dead code, 46 tests, the docs check and the dry run.
+- Records 0001 to 0011, the eval-lab design doc and five diagrams are written.
+- Every trial records the hash of its arm's full configuration, and runs only on the model and Claude Code version the arm pins. Every trial also gets an OpenTelemetry trace, rebuilt from its transcript ([0011](decisions/0011-arm-hashes-and-otel-traces.md)).
+- `npm run ci:local` passes: the scan, types, lint, dead code, 46 tests, the docs check and the dry run (54 tests after the arm hash and traces).
 - The smoke trial used 2 sessions from M1's 4 spare. The first was refused by the isolation proof. The second passed it and produced a complete record: transcript, diff and metadata, with model, version, tokens, turns and time.
 
 **What I learned:**
@@ -29,6 +30,6 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 - One unscored observation: on the ambiguous request "Make slugify handle more languages", Claude edited the code without asking. It is one trial, refused by the proof, so it is a hint for M1, not a result.
 - One clear trial passed and cost about $0.12 at list prices (shadow cost), in 13 seconds and 10 turns.
 
-**Before M1 runs:** close RAID issue I2 (I1 is closed: file tools are confined to the workspace, confirmed by a live probe). M0 used 4 sessions (2 smoke, 2 probe); with the 36 planned M1 sessions that is exactly the cap of 40, leaving no spare.
+**Before M1 runs:** nothing left open. File tools are confined to the workspace (confirmed by a live probe), and I chose to keep eval runs on my subscription, with the terms ambiguity accepted as RAID risk R9. M0 used 6 sessions on checks and spikes (2 smoke, 2 confinement probe, 2 promptfoo trial). The session cap limits a single eval run, not a milestone: the M1 run is 36 sessions, within it. Spikes and MVP checks are budgeted as needed.
 
 **Improvement to how I work:** run one real session as early as possible. The smoke trial found three design gaps that no amount of offline testing would have shown.

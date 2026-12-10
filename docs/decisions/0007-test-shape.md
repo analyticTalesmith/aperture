@@ -38,7 +38,7 @@ V2's suite grew test by test as a safety net after each incident. It reached abo
 
 ## Advice received
 
-None yet.
+- 2026-12-09, card C002 asked for tests that validate every stored record against JSON Schemas, with either a hand-written validator for the subset used or a validator library such as Ajv as a dev dependency. I wrote my own, in [`evals/lab/analysis/schema.ts`](../../evals/lab/analysis/schema.ts), about 100 lines. The schemas need only ten keywords (type, properties, required, additionalProperties, items, enum, minimum, minLength, pattern and local `$ref`), so a library would add its dependency tree to pin and follow for very little. The risk of my own is a keyword it silently doesn't check, so it refuses any keyword outside that list, and a test proves it does. Switch to Ajv if a schema needs a keyword the subset lacks, such as `oneOf` or `format`, or if the schemas are ever checked by other tools that need full conformance.
 
 ## Prediction and result
 

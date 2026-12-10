@@ -23,6 +23,8 @@ function toTrialRecord(recorded: RecordedCase): TrialRecord {
     story: recorded.story,
     item: recorded.item,
     arm: 'recorded',
+    armHash: 'recorded',
+    fixtureHash: 'recorded',
     repeat: 1,
     diff: recorded.diff,
     files: recorded.files ?? {},

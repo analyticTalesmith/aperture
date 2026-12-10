@@ -71,4 +71,4 @@ I watch how often I approve and how long each approval takes, so prompts don't t
 
 Cards are local Markdown files by default, reached through one board interface, so a tracker such as GitHub Issues can be added later as an adapter ([decision 0002](decisions/0002-built-for-one-user-first.md)). Where short-lived records live is an open question in the parking lot.
 
-This repo's own work is tracked on a Markdown board from M1 onward.
+This repo's own work is tracked on a Markdown board from M1 onward, using the card template and the runbook [from epic to cards](runbooks/splitting-work.md). Planning starts from the [story map](story-map.md).

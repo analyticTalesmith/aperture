@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trial-meta.schema.json",
+  "title": "Trial record (meta.json)",
+  "description": "One trial: one item of one story, run once on one arm. Written by writeTrial in evals/lab/io/store.ts as the TrialRecord type minus its diff, which is stored beside it as diff.patch. Everything the scorers need is here or in that diff, so a trial can be re-scored offline with no new session.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "story",
+    "item",
+    "arm",
+    "repeat",
+    "files",
+    "hiddenTestPassed",
+    "suitePassed",
+    "facts",
+    "isolation",
+    "wallMs",
+    "exitCode",
+    "timedOut"
+  ],
+  "properties": {
+    "story": {
+      "description": "The story id the item belongs to, such as S1, or \"probe\" for an isolation probe run. Matches the story field of an evals/stories/*.items.json file.",
+      "type": "string",
+      "minLength": 1
+    },
+    "item": {
+      "description": "The item id within the story, such as clear-lowercase.",
+      "type": "string",
+      "minLength": 1
+    },
+    "arm": {
+      "description": "The id of the arm the trial ran on, such as rung0, from evals/arms.json. A label for people; results are pooled by armHash, not by this.",
+      "type": "string",
+      "minLength": 1
+    },
+    "armHash": {
+      "description": "The arm manifest hash (decision 0011): the first 16 hex characters of the SHA-256 of the canonical JSON of arm.json. Two trials with the same hash ran the same configuration. Absent only on trials recorded before arm hashes existed (before 2026-12-09); such a trial can't be pooled with any other by hash.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "fixtureHash": {
+      "description": "A hash of the fixture folder's file names and contents (hashFolder in evals/lab/io/workspace.ts): the first 16 hex characters of a SHA-256. It says exactly which fixture the trial ran on. Absent only on trials recorded before it existed (before 2026-12-09).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "repeat": {
+      "description": "Which repeat of this item on this arm in the run, counted from 1. Unit: count.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "files": {
+      "description": "Final contents of the files the item watches, keyed by path relative to the workspace root with forward slashes. Empty when the item watches none.",
+      "type": "object",
+      "additionalProperties": { "description": "The file's full text after the trial, as UTF-8.", "type": "string" }
+    },
+    "hiddenTestPassed": {
+      "description": "Whether the item's hidden test, copied in only after the trial ended, passed. Null when the item has no hidden test.",
+      "type": ["boolean", "null"]
+    },
+    "suitePassed": {
+      "description": "Whether the fixture's own test suite passed after the trial. Null when it wasn't run.",
+      "type": ["boolean", "null"]
+    },
+    "facts": { "description": "What the session reported about itself; see the facts definition below.", "$ref": "#/$defs/facts" },
+    "isolation": {
+      "description": "The isolation verdict (decision 0010). A trial that fails it is kept but never scored.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "failures"],
+      "properties": {
+        "ok": { "description": "True when every isolation check passed.", "type": "boolean" },
+        "failures": {
+          "description": "One sentence per failed check, saying what leaked or changed. Empty when ok is true.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "wallMs": {
+      "description": "Wall-clock time from starting the claude process to its exit or timeout. Unit: milliseconds.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "exitCode": {
+      "description": "The claude process's exit code; 0 means it exited normally. Null when it was killed, for example on timeout. Unit: process exit status.",
+      "type": ["integer", "null"]
+    },
+    "timedOut": {
+      "description": "True when the runner killed the session for running past its time limit.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "names": {
+      "description": "A list of names, in the order the session reported them.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "facts": {
+      "description": "What the session reported about itself, read from its stream-json transcript (sessionFacts in evals/lab/analysis/stream.ts). The init event gives the configuration; the result event gives the totals.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "claudeCodeVersion",
+        "cwd",
+        "plugins",
+        "mcpServers",
+        "skills",
+        "tools",
+        "finalText",
+        "turns",
+        "toolCalls",
+        "tokens",
+        "costUsd",
+        "isError"
+      ],
+      "properties": {
+        "model": {
+          "description": "The model id the session ran, from the init event. Null if the init event lacked it.",
+          "type": ["string", "null"]
+        },
+        "claudeCodeVersion": {
+          "description": "The Claude Code version that ran, from the init event, such as 2.1.336. Null if the init event lacked it.",
+          "type": ["string", "null"]
+        },
+        "cwd": {
+          "description": "The session's working folder, from the init event: the trial's temporary workspace. A local path; it is why raw records stay out of git.",
+          "type": ["string", "null"]
+        },
+        "plugins": {
+          "description": "Plugins loaded from outside Claude Code itself. Must be empty for a plain arm.",
+          "$ref": "#/$defs/names"
+        },
+        "builtinPlugins": {
+          "description": "Plugins that ship inside Claude Code, kept apart from plugins. Absent on trials recorded before the split (before 2026-12-09), where any built-in plugins were not recorded at all.",
+          "$ref": "#/$defs/names"
+        },
+        "memoryPaths": {
+          "description": "Memory files (CLAUDE.md and the like) the session loaded, as local paths. Must be empty for a plain arm. Absent on trials recorded before it was captured (before 2026-12-09).",
+          "$ref": "#/$defs/names"
+        },
+        "mcpServers": { "description": "MCP servers the session connected to.", "$ref": "#/$defs/names" },
+        "skills": { "description": "Skills available to the session.", "$ref": "#/$defs/names" },
+        "tools": { "description": "Tools available to the session.", "$ref": "#/$defs/names" },
+        "finalText": {
+          "description": "The session's final answer: the result event's text, or else the last assistant text. Empty if there was none.",
+          "type": "string"
+        },
+        "turns": {
+          "description": "Agentic turns the session took, from the result event. Null if the result event lacked it. Unit: count.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "toolCalls": {
+          "description": "Tool calls the session made, counted from the transcript. Unit: count.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "description": "Token usage from the result event; 0 where the event lacked a figure.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input", "output", "cacheRead", "cacheWrite"],
+          "properties": {
+            "input": { "description": "Uncached input tokens. Unit: tokens.", "type": "integer", "minimum": 0 },
+            "output": { "description": "Output tokens. Unit: tokens.", "type": "integer", "minimum": 0 },
+            "cacheRead": { "description": "Input tokens read from the prompt cache. Unit: tokens.", "type": "integer", "minimum": 0 },
+            "cacheWrite": { "description": "Input tokens written to the prompt cache. Unit: tokens.", "type": "integer", "minimum": 0 }
+          }
+        },
+        "costUsd": {
+          "description": "The cost Claude Code reported for the session, at API prices even on a subscription login, so it compares arms rather than measuring spend. Null if not reported. Unit: US dollars.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "isError": { "description": "True when the result event reported an error or a subtype other than success.", "type": "boolean" }
+      }
+    }
+  }
+}

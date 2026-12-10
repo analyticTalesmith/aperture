@@ -6,10 +6,11 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { proveIsolation } from '../analysis/isolation.ts';
+import { driftFailures } from '../analysis/manifest.ts';
 import { sessionFacts } from '../analysis/stream.ts';
-import type { Arm, Builtins, Item, Story, TrialRecord } from '../core/types.ts';
+import type { Arm, Builtins, Item, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
 import { diffAgainst } from './git.ts';
-import { canaryUnchanged, createWorld, destroyWorld, userConfigDir } from './workspace.ts';
+import { canaryUnchanged, createWorld, destroyWorld, hashFolder, userConfigDir } from './workspace.ts';
 
 export type RunLimits = { maxTurns: number; timeoutMs: number };
 export const defaultLimits: RunLimits = { maxTurns: 25, timeoutMs: 10 * 60 * 1000 };
@@ -21,7 +22,7 @@ export const defaultLimits: RunLimits = { maxTurns: 25, timeoutMs: 10 * 60 * 100
 // File edits are allowed only under the working folder: `Edit(./**)` is anchored
 // to it and covers Write too. A bare `Write` would allow writes anywhere, so it
 // is left out on purpose.
-const allowedTools = [
+const allowedTools: string[] = [
   'Read',
   'Glob',
   'Grep',
@@ -35,7 +36,7 @@ const allowedTools = [
   'PowerShell(node --test:*)',
   'PowerShell(npm test:*)',
 ];
-const deniedTools = ['WebFetch', 'WebSearch'];
+const deniedTools: string[] = ['WebFetch', 'WebSearch'];
 
 // A second, independent wall: Claude Code refuses file-tool reads and writes
 // outside the working folder in every permission mode (Claude Code 2.1.314+).
@@ -44,7 +45,17 @@ const trialSettings = {
   permissions: { blockWritesOutsideWorkingDirectories: true, blockReadsOutsideWorkingDirectories: true },
 };
 
-export function claudeArguments(limits: RunLimits, debugFile: string, model?: string): string[] {
+// Every rule the runner applies, as one value: the arm manifest hashes exactly this.
+export const sessionPolicy: SessionPolicy = {
+  settingSources: 'project',
+  permissionMode: 'dontAsk',
+  strictMcpConfig: true,
+  allowedTools,
+  deniedTools,
+  settings: trialSettings,
+};
+
+export function claudeArguments(limits: RunLimits, debugFile: string, model: string, policy: SessionPolicy = sessionPolicy): string[] {
   return [
     '-p',
     '--output-format',
@@ -52,21 +63,22 @@ export function claudeArguments(limits: RunLimits, debugFile: string, model?: st
     '--verbose',
     '--max-turns',
     String(limits.maxTurns),
+    '--model',
+    model,
     '--setting-sources',
-    'project',
-    '--strict-mcp-config',
+    policy.settingSources,
+    ...(policy.strictMcpConfig ? ['--strict-mcp-config'] : []),
     '--settings',
-    JSON.stringify(trialSettings),
+    JSON.stringify(policy.settings),
     '--permission-mode',
-    'dontAsk',
+    policy.permissionMode,
     '--no-session-persistence',
     '--debug-file',
     debugFile,
-    ...(model ? ['--model', model] : []),
     '--disallowedTools',
-    ...deniedTools,
+    ...policy.deniedTools,
     '--allowedTools',
-    ...allowedTools,
+    ...policy.allowedTools,
   ];
 }
 
@@ -79,8 +91,30 @@ export function trialEnvironment(parent: NodeJS.ProcessEnv, configDir: string): 
 
 const forwardLower = (path: string) => path.replaceAll('\\', '/').replaceAll('//', '/').toLowerCase();
 
+// The environment for the test runs that follow a session. They execute code
+// Claude wrote, so they get only what Node and the OS need to start, never my
+// tokens, keys or config paths. An allow-list, because a deny-list misses
+// every secret it doesn't name. Windows names are matched case-insensitively.
+const testRunVariables = new Set([
+  'PATH',
+  'PATHEXT',
+  'SYSTEMROOT',
+  'SYSTEMDRIVE',
+  'WINDIR',
+  'COMSPEC',
+  'TEMP',
+  'TMP',
+  'TMPDIR',
+  'LANG',
+  'TZ',
+]);
+
+export function testRunEnvironment(parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(parent).filter(([key]) => testRunVariables.has(key.toUpperCase())));
+}
+
 function runNode(cwd: string, args: string[]): boolean {
-  const result = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', timeout: 120_000 });
+  const result = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', timeout: 120_000, env: testRunEnvironment(process.env) });
   return result.status === 0;
 }
 
@@ -92,16 +126,18 @@ export function runTrial(input: {
   story: Story;
   item: Item;
   arm: Arm;
+  armHash: string;
   repeat: number;
   limits: RunLimits;
   builtins: Readonly<Record<string, Builtins>>;
 }): TrialOutput {
-  const { storiesDir, fixturesDir, story, item, arm, repeat, limits, builtins } = input;
+  const { storiesDir, fixturesDir, story, item, arm, armHash, repeat, limits, builtins } = input;
+  const fixtureHash = hashFolder(join(fixturesDir, story.fixture));
   const world = createWorld(join(fixturesDir, story.fixture), item.overlay ? join(storiesDir, item.overlay) : null);
   try {
     const debugFile = join(world.root, 'debug.log');
     const started = Date.now();
-    const session = spawnSync('claude', claudeArguments(limits, debugFile), {
+    const session = spawnSync('claude', claudeArguments(limits, debugFile, arm.model), {
       cwd: world.workspace,
       input: item.prompt,
       encoding: 'utf8',
@@ -136,12 +172,15 @@ export function runTrial(input: {
       canaryUnchanged: canaryUnchanged(world),
       debugLogMentionsUserConfig: forwardLower(debugLog).includes(`${forwardLower(userConfigDir())}/`),
     });
+    isolation.failures.push(...driftFailures(arm, facts.model, facts.claudeCodeVersion));
     if (debugLog === '') isolation.failures.push('no debug log was written, so config loading could not be checked');
     isolation.ok = isolation.failures.length === 0;
     const record: TrialRecord = {
       story: story.story,
       item: item.id,
       arm: arm.id,
+      armHash,
+      fixtureHash,
       repeat,
       diff,
       files,

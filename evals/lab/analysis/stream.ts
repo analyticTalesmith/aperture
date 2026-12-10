@@ -4,11 +4,11 @@
 
 import type { SessionFacts } from '../core/types.ts';
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
-const asObject = (value: unknown): Json => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {});
-const asString = (value: unknown): string | null => (typeof value === 'string' ? value : null);
-const asNumber = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+export const asObject = (value: unknown): Json => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {});
+export const asString = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+export const asNumber = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 
 // A list field may hold plain names or objects with a name.
 function names(value: unknown): string[] {
@@ -25,7 +25,7 @@ function isBuiltin(entry: unknown): boolean {
   return plugin.path === 'builtin' || (typeof plugin.source === 'string' && plugin.source.endsWith('@builtin'));
 }
 
-function parseEvents(transcript: string): Json[] {
+export function parseEvents(transcript: string): Json[] {
   return transcript
     .split(/\r?\n/)
     .filter((line) => line.trim().startsWith('{'))

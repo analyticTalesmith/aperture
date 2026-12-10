@@ -5,3 +5,5 @@ evals/results/
 *.log
 .DS_Store
 Thumbs.db
+# Worktrees made by Claude Code sessions, each a full checkout of a branch.
+.claude/worktrees/

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "arm-manifest.schema.json",
+  "title": "Arm manifest (arm.json)",
+  "description": "Everything that shapes how Claude behaves in a trial, hashed as one unit (decision 0011): the ArmManifest type, built by armManifest in evals/lab/analysis/manifest.ts and written beside meta.json. The trial's armHash is the hash of this file's canonical JSON, so any field added here changes every hash. Absent on trials recorded before arm hashes existed (before 2026-12-09).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["arm", "rung", "model", "claudeCodeVersion", "policy", "builtins", "modulesHash"],
+  "properties": {
+    "arm": { "description": "The arm id from evals/arms.json, such as rung0.", "type": "string", "minLength": 1 },
+    "rung": {
+      "description": "The arm's rung on the intervention ladder (decision 0001): 0 is plain Claude Code, and each higher rung adds more help. Unit: ladder rung.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "model": {
+      "description": "The full, pinned model id the arm runs, such as claude-opus-5-5. Short names like opus are refused because they move to new models silently.",
+      "type": "string",
+      "pattern": "^claude-[a-z]+-\\d"
+    },
+    "claudeCodeVersion": {
+      "description": "The exact Claude Code version the arm pins, such as 2.1.336. A trial that ran any other version is refused.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "policy": {
+      "description": "The session rules the runner applies to every arm (decision 0010), as passed to claude on the command line.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["settingSources", "permissionMode", "strictMcpConfig", "allowedTools", "deniedTools", "settings"],
+      "properties": {
+        "settingSources": { "description": "The value of --setting-sources: which settings files Claude Code reads.", "type": "string" },
+        "permissionMode": { "description": "The value of --permission-mode.", "type": "string" },
+        "strictMcpConfig": {
+          "description": "Whether --strict-mcp-config is passed, so only MCP servers the trial names are loaded.",
+          "type": "boolean"
+        },
+        "allowedTools": {
+          "description": "Tool rules passed to --allowedTools, in order.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "deniedTools": {
+          "description": "Tool rules passed to --disallowedTools, in order.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "settings": {
+          "description": "The settings object passed to --settings, verbatim. Its shape is Claude Code's settings format, not this lab's, so it isn't constrained here."
+        }
+      }
+    },
+    "builtins": {
+      "description": "The reviewed list of what plain Claude Code ships with for this version, copied from evals/builtins.json. Null when that version has no reviewed list, in which case the arm is refused before it runs.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["plugins", "skills"],
+      "properties": {
+        "observed": {
+          "description": "When and how the list was observed, as free text. Copied along with the list, so a re-observed list changes the arm hash.",
+          "type": "string"
+        },
+        "plugins": { "description": "Built-in plugin names.", "type": "array", "items": { "type": "string" } },
+        "skills": { "description": "Built-in skill names.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "modulesHash": {
+      "description": "A hash of the arm's modules folder under evals/arms (hashFolder: the first 16 hex characters of a SHA-256). Null when the arm adds no modules.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{16}$"
+    }
+  }
+}

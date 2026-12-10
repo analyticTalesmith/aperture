@@ -1,7 +1,7 @@
 # 0005. Build a thin eval harness instead of adopting `claude plugin eval`
 
 Status: accepted
-Date: 2026-12-08 · Revisit when: each Claude Code release; or `claude plugin eval` gains custom graders and transcript export · Confidence: medium
+Date: 2026-12-08 · Revisit when: each Claude Code release; or `claude plugin eval` gains custom graders and transcript export; or promptfoo's Claude Code provider is shown to work on my subscription and keep full transcripts · Confidence: medium
 Door: two-way
 
 ## Decision
@@ -33,7 +33,12 @@ Every story needs a harness that:
   - Pro: isolation is built in, it works on a subscription login, and it has deterministic and LLM graders, a with-and-without-plugin comparison, and JSON output.
   - Con: no custom-code graders, so it can't run a script over the git diff; no per-run token or transcript export; means and deltas only, no intervals; only two arms (with and without one plugin); its OS sandbox isn't available on native Windows.
   - Rejected for now, revisited at each release.
-- **A general eval framework (promptfoo, Inspect).** Pro: mature statistics and reporting. Con: built around model API calls, not a coding agent editing a repo through Claude Code; the subscription runs through the CLI, not an API key. Adapting one costs more than a thin runner.
+- **promptfoo** (checked against its docs and release 0.127.0 on 2026-12-09). The closest alternative.
+  - Pro: MIT-licensed and widely used, so results in its format are easy for others to read and re-run. It has a Claude Code provider (`anthropic:claude-code`) that runs in a fresh copy of a working folder, takes tool allow-lists and a turn cap, and reports tokens, cost and tool calls. JavaScript graders can read the workspace and a diff against the starting commit. It reports Wilson intervals across repeats, has per-test setup and teardown hooks, and exports JSON and JSONL.
+  - Con: no paired comparison between arms, no pass^k and no equivalence test, so my statistics code stays either way. It doesn't export the session's `init` event, which my isolation proof reads, nor a full transcript: it keeps the tool calls with their inputs and outputs, and the final message. It passes its whole process environment to Claude Code, so the clean environment and temporary config folder are still mine to set up. It sends usage telemetry by default, which I'd have to turn off. It's one more dependency (about 350 packages) to pin and follow.
+  - Tried on 2026-12-09 (2 sessions, S1 `clear-lowercase`, outside the repo). It worked on my subscription login with `apiKeyRequired: false`, through the same `claude` binary, tool rules and confinement settings as my runner. My S1 scorer ran unchanged as a promptfoo grader, and the run passed with no permission denials. Its debug log showed the temporary config folder in use, no CLAUDE.md, MCP servers, skills or user settings loaded, and no mention of my real config folder. One trap: promptfoo builds the list of available tools from the allow rules, so rules like `Edit(./**)` silently left Claude with read-only tools. The first session failed for that reason, with no error; listing the tools separately with its `tools` option fixed it.
+  - Not chosen for M1: my runner already proves isolation from the `init` event and keeps full transcripts for offline re-scoring, and promptfoo would replace only the trial loop and reporting. Whether to add a promptfoo front end to the lab is in the parking lot.
+- **Inspect** (a general eval framework; not re-checked for this record). Built for model evals in Python; I'd still write the agent runner, scorers and isolation around it.
 - **A thin custom runner.** Chosen. It meets criteria 1 to 4. It stays thin because Claude Code does the agent work, and my code only prepares the fixture, captures the output and scores it.
 
 ## Consequences
@@ -42,7 +47,8 @@ Every story needs a harness that:
 - Good: every trial is kept, so scorers can change after the fact.
 - Bad: I own the runner, including following changes to Claude Code's flags and output format.
 - Bad: I have to build and prove isolation myself ([0010](0010-eval-isolation.md)).
-- Exit cost: low. Stories and scorers are separate from the runner, so moving to `claude plugin eval` later means writing case files and keeping my statistics on top of its JSON.
+- Bad: results are in my own format, not one other people already know how to read.
+- Exit cost: low. Stories and scorers are separate from the runner. Moving to `claude plugin eval` means writing case files and keeping my statistics on top of its JSON. Moving to promptfoo means a config that calls my scorers as graders, with my statistics run over its export.
 
 ## How I check it
 
@@ -52,7 +58,7 @@ Every story needs a harness that:
 
 ## Advice received
 
-None yet.
+- 2026-12-09, a reviewer asked why not promptfoo or Ragas. Ragas scores retrieval-augmented answers with an LLM judge, not repo changes, so it doesn't fit these stories. promptfoo does fit better than the first version of this record said: I had called it built around model API calls, which its Claude Code provider and script providers disprove. I corrected the option above; the decision stands for M1.
 
 ## Prediction and result
 
