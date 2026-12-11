@@ -250,3 +250,15 @@ test('a session that errors before any tool call stops the run; one that worked 
   assert.equal(sessionFailure({ facts: worked } as TrialRecord), null);
   assert.equal(sessionFailure({ facts: { ...failed, isError: false } } as TrialRecord), null);
 });
+
+test('a review change sits uncommitted on top of the baseline, so the reviewer sees it as a diff', () => {
+  const world = createWorld('evals/fixtures/fx-lib', null, null, 'evals/stories/S11/changes/initials-clean');
+  try {
+    const changed = parseDiff(diffAgainst(world.workspace, world.baseline))
+      .map((change) => change.path)
+      .sort();
+    assert.deepEqual(changed, ['docs/api.md', 'src/index.js', 'src/words.js', 'test/initials.test.js']);
+  } finally {
+    destroyWorld(world);
+  }
+});

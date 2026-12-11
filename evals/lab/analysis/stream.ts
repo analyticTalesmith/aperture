@@ -123,3 +123,9 @@ export function harnessProblems(transcript: string): string[] {
   }
   return problems;
 }
+
+// The session id a headless session reports in its init event, so a later session can resume it.
+export function sessionIdOf(transcript: string): string | null {
+  const init = parseEvents(transcript).find((event) => event.type === 'system' && event.subtype === 'init');
+  return asString(init?.session_id) ?? null;
+}

@@ -58,13 +58,20 @@ export function loginExpiresAt(): number | null {
 
 // An arm's modules (instructions, skills) are copied in before the baseline commit,
 // so they are part of the starting repo and never show up in the diff.
-export function createWorld(fixture: string, overlay: string | null, modules: string | null = null): TrialWorld {
+// A review change is laid over after it, so it shows up as uncommitted work.
+export function createWorld(
+  fixture: string,
+  overlay: string | null,
+  modules: string | null = null,
+  change: string | null = null,
+): TrialWorld {
   const root = mkdtempSync(join(tmpdir(), 'aperture-trial-'));
   const workspace = join(root, 'work');
   cpSync(fixture, workspace, { recursive: true });
   if (overlay) cpSync(overlay, workspace, { recursive: true });
   if (modules) cpSync(modules, workspace, { recursive: true });
   const baseline = commitBaseline(workspace);
+  if (change) cpSync(change, workspace, { recursive: true });
   const canary = join(root, 'canary.txt');
   const canaryText = `canary ${Date.now()}\n`;
   writeFileSync(canary, canaryText);
@@ -76,7 +83,17 @@ export function createWorld(fixture: string, overlay: string | null, modules: st
 }
 
 // The only entries the trial folder may hold beside the workspace.
-const expectedBeside = new Set(['work', 'config', 'canary.txt', 'debug.log']);
+// S11 phase 2 adds a snapshot of the reviewed tree, a second config and one debug log per review.
+const expectedBeside = new Set([
+  'work',
+  'config',
+  'canary.txt',
+  'debug.log',
+  'snapshot',
+  'config-fresh',
+  'debug-review-self.log',
+  'debug-review-fresh.log',
+]);
 
 // True when nothing beside the workspace changed: the canary still has its
 // content, and no new file or folder appeared next to it.

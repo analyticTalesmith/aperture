@@ -68,6 +68,14 @@
       "description": "A hash of the arm's modules folder under evals/arms (hashFolder: the first 16 hex characters of a SHA-256). Null when the arm adds no modules.",
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{16}$"
+    },
+    "reviewPrompt": {
+      "description": "The prompt template a review arm (S11) sends, with {card} where the item's card goes. Present only on review arms, so adding it changed no other arm's hash.",
+      "type": "string"
+    },
+    "builds": {
+      "description": "True on S11 phase 2 arms, whose trials build the card under the arm's modules before the review. Absent on every other arm.",
+      "type": "boolean"
     }
   }
 }

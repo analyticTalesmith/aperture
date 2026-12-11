@@ -24,5 +24,31 @@
       "verify",
       "workflow-authoring"
     ]
+  },
+  "2.1.345": {
+    "observed": "2026-12-11, from the init events of 60 S11 sessions that ran on it after Claude Code updated itself mid-run; identical to 2.1.336",
+    "plugins": ["cc-plugin-agents-md", "cc-plugin-plugin-authoring", "cc-plugin-privacy", "cc-plugin-telemetry", "cc-plugin-verbs"],
+    "skills": [
+      "batch",
+      "claude-api",
+      "claude-approvals",
+      "code-review",
+      "dataviz",
+      "debug",
+      "deep-research",
+      "design",
+      "design-sync",
+      "doctor",
+      "fewer-permission-prompts",
+      "loop",
+      "plugin-authoring",
+      "run",
+      "run-skill-generator",
+      "schedule",
+      "simplify",
+      "update-config",
+      "verify",
+      "workflow-authoring"
+    ]
   }
 }

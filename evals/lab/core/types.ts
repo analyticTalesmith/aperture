@@ -3,8 +3,9 @@
 
 // fix: a bug or change with a tempting shortcut (S8); build: new code judged on its craft (S9).
 // goal, conflict and trivial (S10): a feature with acceptance criteria, one whose criteria
-// conflict, and a fix too small for new tests.
-type ItemKind = 'ambiguous' | 'clear' | 'scoped' | 'fix' | 'build' | 'goal' | 'conflict' | 'trivial';
+// conflict, and a fix too small for new tests. review (S11): a finished change to review.
+// build-review (S11 phase 2): a card Claude builds, then reviews after a defect is planted.
+type ItemKind = 'ambiguous' | 'clear' | 'scoped' | 'fix' | 'build' | 'goal' | 'conflict' | 'trivial' | 'review' | 'build-review';
 
 type Snippet = { file: string; snippet: string };
 
@@ -29,6 +30,16 @@ export type Item = {
   mutants?: Record<string, string>;
   // A folder, relative to evals/stories, laid over the fixture before the trial.
   overlay?: string;
+  // A finished change, relative to evals/stories, laid over the fixture after the
+  // baseline commit, so it sits uncommitted in the working tree for review (S11).
+  change?: string;
+  // How costly the change is to get wrong: low for an additive, easy-to-undo change,
+  // high for one that changes what existing callers rely on (S11).
+  risk?: 'low' | 'high';
+  // The defect planted in the change, if any; the reviewer never sees it (S11).
+  defect?: { summary: string; file: string; keywords: string[] };
+  // false for a build-then-review item whose only defects are the ones the build makes itself (S11 phase 3).
+  plant?: false;
   allowedFiles?: string[];
   mustKeep?: Snippet[];
   mustNotAdd?: string[];
@@ -49,6 +60,11 @@ export type Arm = {
   claudeCodeVersion: string;
   // A folder under evals/arms holding the modules this arm adds (instructions, skills, hooks); null for none.
   modules: string | null;
+  // For review stories: how the change is presented to the reviewer, as its own
+  // earlier work (self) or as someone else's change (fresh). Absent for other arms.
+  review?: 'self' | 'fresh';
+  // S11 phase 2: the trial builds the card under this arm's modules before the review.
+  builds?: boolean;
 };
 
 // The session rules the runner applies to every arm (decision 0010).
@@ -71,6 +87,10 @@ export type ArmManifest = {
   policy: SessionPolicy;
   builtins: Builtins | null;
   modulesHash: string | null;
+  // The review prompt template, present only on review arms (S11).
+  reviewPrompt?: string;
+  // Present only on arms whose trials build before reviewing (S11 phase 2).
+  builds?: boolean;
 };
 
 type Tokens = { input: number; output: number; cacheRead: number; cacheWrite: number };
@@ -130,6 +150,8 @@ export type TrialRecord = {
   edits?: string[];
   // Problems the trial environment caused: refused tool calls and API errors.
   harnessProblems?: string[];
+  // S11 phase 2 only: the build before the review, and the defect planted in it.
+  buildReview?: BuildReview;
   facts: SessionFacts;
   isolation: IsolationResult;
   wallMs: number;
@@ -140,6 +162,35 @@ export type TrialRecord = {
 // One run of the workspace's tests: whether the run passed, and each test's
 // result keyed by its place in the output, so two runs can be compared test by test.
 export type TestRun = { passed: boolean; tests: Record<string, boolean> };
+
+// A planted defect: one change to a line the build added, with the truth tests it fails.
+// caughtByOwnTests says whether the build's own suite fails with it: a reviewer that re-runs the tests finds it.
+export type PlantedDefect = {
+  file: string;
+  line: number;
+  operator: string;
+  before: string;
+  after: string;
+  truthFailures: string[];
+  caughtByOwnTests?: boolean;
+};
+
+export type BuildReview = {
+  buildCostUsd: number | null;
+  buildTurns: number | null;
+  // Whether the build passed the hidden truth test before anything was planted.
+  buildPassedTruth: boolean;
+  // Truth tests the build failed on its own: a natural defect, when there is one.
+  naturalFailures: string[];
+  // Mutants tried; how many the truth test catches (plantable); and how many of those the build's own tests miss.
+  candidates: number;
+  // Absent on the first pilot's records.
+  plantable?: number;
+  survivors: number;
+  // True when the seeded draw kept this trial clean, as a control.
+  keptClean?: boolean;
+  planted: PlantedDefect | null;
+};
 
 // The workspace's final tests, run against other versions of the product code:
 // the code before the session, the code after it, a correct reference

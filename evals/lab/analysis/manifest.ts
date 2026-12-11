@@ -5,6 +5,7 @@
 
 import { createHash } from 'node:crypto';
 import type { Arm, ArmManifest, Builtins, SessionPolicy } from '../core/types.ts';
+import { reviewPrompt } from './review.ts';
 
 // JSON with object keys sorted at every level, so the hash doesn't depend on key order.
 export function canonicalJson(value: unknown): string {
@@ -27,6 +28,9 @@ export function armManifest(arm: Arm, policy: SessionPolicy, builtins: Builtins 
     policy,
     builtins,
     modulesHash,
+    // Only review arms carry the field, so every other arm's hash is unchanged.
+    reviewPrompt: arm.review ? reviewPrompt(arm.review, '{card}') : undefined,
+    builds: arm.builds ? true : undefined,
   };
 }
 

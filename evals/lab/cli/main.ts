@@ -3,6 +3,7 @@
 // subscription usage, so it refuses without --confirm and above the cap.
 
 import { randomInt } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { pairOutcomes } from '../analysis/compare.ts';
@@ -13,9 +14,10 @@ import { scorers } from '../analysis/scorers/index.ts';
 import { comparePaired } from '../analysis/stats.ts';
 import { transcriptToTrace } from '../analysis/trace.ts';
 import type { Arm, ArmManifest, Story, TrialRecord, TrialScore } from '../core/types.ts';
+import { runBuildReview, runBuildScreen } from '../io/buildreview.ts';
 import { readVerdicts } from '../io/report.ts';
 import { rescoreRun } from '../io/rescore.ts';
-import { defaultLimits, runTrial, sessionPolicy } from '../io/runner.ts';
+import { defaultLimits, installedClaudeVersion, runTrial, sessionPolicy } from '../io/runner.ts';
 import {
   checkStoryFiles,
   loadArms,
@@ -50,7 +52,19 @@ function armById(id: string): ResolvedArm {
   return resolveArm(arm);
 }
 
-type Options = { story?: string; item?: string; arm: string; repeats?: number; confirm: boolean; cap: number; heldOut?: boolean };
+type Options = {
+  story?: string;
+  item?: string;
+  arm: string;
+  repeats?: number;
+  confirm: boolean;
+  cap: number;
+  heldOut?: boolean;
+  // Plan S11's build-then-review items, and only those.
+  buildReview?: boolean;
+  // Build and run the truth test only: no planting, no reviews, one session a trial.
+  screen?: boolean;
+};
 
 export function parseOptions(argv: readonly string[]): Options {
   const options: Options = { arm: 'rung0', confirm: false, cap: sessionCap };
@@ -63,6 +77,10 @@ export function parseOptions(argv: readonly string[]): Options {
     }
     if (flag === '--held-out') {
       options.heldOut = true;
+      continue;
+    }
+    if (flag === '--screen') {
+      options.screen = true;
       continue;
     }
     const value = rest.shift();
@@ -80,6 +98,23 @@ export function parseOptions(argv: readonly string[]): Options {
 
 export type PlannedTrial = { story: Story; itemId: string; repeat: number };
 
+// Every trial on a Claude Code version other than the arm's is refused after
+// it runs, so a run started on the wrong version would spend sessions for nothing.
+export function versionProblem(arm: Arm, installed: string | null): string | null {
+  if (installed === arm.claudeCodeVersion) return null;
+  return `Claude Code ${installed ?? 'of unknown version'} is installed, but arm ${arm.id} pins ${arm.claudeCodeVersion}; every trial would be refused`;
+}
+
+// A review item needs an arm that frames the review, and a review arm has
+// nothing to frame on any other item, so mixing them is refused.
+export function reviewMismatch(arm: Arm, plan: readonly PlannedTrial[]): string | null {
+  if (arm.builds) return `arm ${arm.id} runs only through the buildreview command`;
+  const reviewItems = plan.filter((trial) => trial.story.items.find((item) => item.id === trial.itemId)?.kind === 'review');
+  if (arm.review && reviewItems.length < plan.length) return `arm ${arm.id} only runs review items`;
+  if (!arm.review && reviewItems.length > 0) return `review items need a review arm, and ${arm.id} isn't one`;
+  return null;
+}
+
 export function planTrials(stories: ReadonlyMap<string, Story>, options: Options): PlannedTrial[] {
   const plan: PlannedTrial[] = [];
   for (const story of stories.values()) {
@@ -87,6 +122,8 @@ export function planTrials(stories: ReadonlyMap<string, Story>, options: Options
     for (const item of story.items) {
       // Held-out items stay out of every run unless asked for, so nothing is tuned against them.
       if (item.heldOut && !options.heldOut) continue;
+      // Build-then-review items need three sessions each and their own command, so they never mix with others.
+      if ((item.kind === 'build-review') !== Boolean(options.buildReview)) continue;
       // --item takes one id or a comma-separated list, so a few new items can share one run folder.
       if (options.item && !options.item.split(',').includes(item.id)) continue;
       for (let repeat = 1; repeat <= (options.repeats ?? story.repeats); repeat++) plan.push({ story, itemId: item.id, repeat });
@@ -146,6 +183,140 @@ export function sessionFailure(record: TrialRecord): string | null {
   return record.facts.isError && record.facts.toolCalls === 0 ? record.facts.finalText.slice(0, 200) || 'no message' : null;
 }
 
+// S11 phase 2: each trial builds a card, plants a defect its tests miss, then
+// has the build session and a fresh session review the same code. The two
+// reviews go to two run folders with matching items and repeats, so the paired
+// comparison of phase 1 applies unchanged. Three sessions per trial count
+// against the cap.
+function buildReview(options: Options): number {
+  const self = armById('built-self');
+  const fresh = armById('built-fresh');
+  const problems = [...self.problems, ...fresh.problems];
+  const installed = installedClaudeVersion();
+  for (const side of [self, fresh]) {
+    const drift = versionProblem(side.arm, installed);
+    if (drift) problems.push(drift);
+  }
+  if (problems.length > 0) {
+    console.error(`Refused: ${problems.join('; ')}.`);
+    return 2;
+  }
+  const plan = planTrials(loadStories(), options);
+  const sessions = plan.length * (options.screen ? 1 : 3);
+  if (plan.length === 0) {
+    console.error('Refused: no build-then-review items in this plan.');
+    return 2;
+  }
+  if (sessions > options.cap) {
+    console.error(`Refused: ${plan.length} trials need ${sessions} sessions, over the cap of ${options.cap}.`);
+    return 2;
+  }
+  if (!options.confirm) {
+    console.error(
+      `Refused: this run would use ${sessions} Claude sessions (${plan.length} trials of ${options.screen ? 1 : 3}). Add --confirm to start it.`,
+    );
+    return 2;
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  if (options.screen) return screen(plan, self, join(paths.results, `${stamp}-screen`));
+  const dirs = { self: join(paths.results, `${stamp}-self`), fresh: join(paths.results, `${stamp}-fresh`) };
+  for (const trial of plan) {
+    const item = trial.story.items.find((candidate) => candidate.id === trial.itemId);
+    const scorer = scorers[trial.story.story];
+    if (!item || !scorer) continue;
+    const login = loginProblem(loginExpiresAt(), Date.now(), defaultLimits.timeoutMs * 3);
+    if (login) {
+      console.error(`Stopped before ${trial.story.story}/${item.id} repeat ${trial.repeat}: ${login}.`);
+      break;
+    }
+    console.log(`Building and reviewing ${trial.story.story}/${item.id} repeat ${trial.repeat}...`);
+    const output = runBuildReview({
+      storiesDir: paths.stories,
+      fixturesDir: paths.fixtures,
+      story: trial.story,
+      item,
+      self: { arm: self.arm, hash: self.hash },
+      fresh: { arm: fresh.arm, hash: fresh.hash },
+      repeat: trial.repeat,
+      limits: defaultLimits,
+      builtins: loadBuiltins(),
+    });
+    const facts = output.self.record.buildReview;
+    console.log(
+      `  build: truth ${facts?.buildPassedTruth ? 'passed' : 'failed'}; ${facts?.plantable ?? 0} of ${facts?.candidates ?? 0} mutants plantable, ${facts?.survivors ?? 0} missed by its tests; planted: ${facts?.planted ? `${facts.planted.file}:${facts.planted.line} ${facts.planted.operator}${facts.planted.caughtByOwnTests ? ' (its tests catch it)' : ' (its tests miss it)'}` : facts?.keptClean ? 'none, kept clean' : 'none'}`,
+    );
+    let stop = false;
+    for (const [side, resolved] of [
+      ['self', self],
+      ['fresh', fresh],
+    ] as const) {
+      const out = output[side];
+      const dir = writeTrial(dirs[side], out.record, out.transcript, out.debugLog, resolved.manifest);
+      writeFileSync(join(dir, 'build-transcript.jsonl'), output.buildTranscript);
+      const failure = sessionFailure(out.record);
+      if (failure) {
+        console.error(
+          `  ${side}: not scored, and the run stops: the session failed before doing anything (${failure}). Record kept at ${dir}`,
+        );
+        stop = true;
+        continue;
+      }
+      if (!out.record.isolation.ok) {
+        console.error(`  ${side}: not scored: isolation failed (${out.record.isolation.failures.join('; ')}). Record kept at ${dir}`);
+        continue;
+      }
+      const score = scorer(item, out.record);
+      writeTrialFile(dir, 'score.json', score);
+      console.log(
+        `  ${side}: ${score.passed ? 'pass' : 'fail'}: ${score.checks.map((check) => `${check.name} ${check.passed ? 'yes' : 'no'}`).join(', ')}`,
+      );
+    }
+    if (stop) break;
+  }
+  console.log(`Records: ${dirs.self} and ${dirs.fresh}`);
+  return 0;
+}
+
+// The phase 3 screen: build each card, run its truth test, and report which
+// builds failed. Records go to one folder under the build arm.
+function screen(plan: ReturnType<typeof planTrials>, build: ReturnType<typeof armById>, dir: string): number {
+  for (const trial of plan) {
+    const item = trial.story.items.find((candidate) => candidate.id === trial.itemId);
+    if (!item) continue;
+    const login = loginProblem(loginExpiresAt(), Date.now(), defaultLimits.timeoutMs);
+    if (login) {
+      console.error(`Stopped before ${trial.story.story}/${item.id} repeat ${trial.repeat}: ${login}.`);
+      break;
+    }
+    console.log(`Screening ${trial.story.story}/${item.id} repeat ${trial.repeat}...`);
+    const out = runBuildScreen({
+      storiesDir: paths.stories,
+      fixturesDir: paths.fixtures,
+      story: trial.story,
+      item,
+      arm: { arm: build.arm, hash: build.hash },
+      repeat: trial.repeat,
+      limits: defaultLimits,
+      builtins: loadBuiltins(),
+    });
+    const written = writeTrial(dir, out.record, out.transcript, out.debugLog, build.manifest);
+    const failure = sessionFailure(out.record);
+    if (failure) {
+      console.error(
+        `  not counted, and the screen stops: the session failed before doing anything (${failure}). Record kept at ${written}`,
+      );
+      break;
+    }
+    const facts = out.record.buildReview;
+    const isolation = out.record.isolation.ok ? '' : ` (isolation failed: ${out.record.isolation.failures.join('; ')})`;
+    console.log(
+      `  truth ${facts?.buildPassedTruth ? 'passed' : `failed: ${facts?.naturalFailures.join('; ')}`}; $${out.record.facts.costUsd?.toFixed(2)}${isolation}`,
+    );
+  }
+  console.log(`Records: ${dir}`);
+  return 0;
+}
+
 function run(options: Options): number {
   const { arm, manifest, hash, problems } = armById(options.arm);
   if (problems.length > 0) {
@@ -154,6 +325,17 @@ function run(options: Options): number {
   }
   const stories = loadStories();
   const plan = planTrials(stories, options);
+  const installed = installedClaudeVersion();
+  const drift = versionProblem(arm, installed);
+  if (drift) {
+    console.error(`Refused: ${drift}.`);
+    return 2;
+  }
+  const mismatch = reviewMismatch(arm, plan);
+  if (mismatch) {
+    console.error(`Refused: ${mismatch}.`);
+    return 2;
+  }
   if (plan.length > options.cap) {
     console.error(`Refused: ${plan.length} planned sessions exceed the cap of ${options.cap}.`);
     return 2;
@@ -433,6 +615,7 @@ async function main(argv: readonly string[]): Promise<number> {
   if (command === 'dry') return dry(options);
   if (command === 'run') return run(options);
   if (command === 'probe') return probe(options);
+  if (command === 'buildreview') return buildReview({ ...options, buildReview: true });
   console.error(
     'Usage: main.ts dry | trace <trial-dir>... | label <run-dir> | agreement <run-dir> | rescore <run-dir> | report <run-dir> | compare <run-a> <run-b> | probe --confirm | run [--story S1] [--item id[,id...]] [--arm rung0] [--repeats n] [--cap n] [--confirm]',
   );

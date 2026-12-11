@@ -7,6 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { proveIsolation } from '../analysis/isolation.ts';
 import { driftFailures } from '../analysis/manifest.ts';
+import { reviewPrompt } from '../analysis/review.ts';
 import { editedFiles, harnessProblems, sessionFacts } from '../analysis/stream.ts';
 import type { Arm, Builtins, Item, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
 import { diffAgainst } from './git.ts';
@@ -56,9 +57,20 @@ export const sessionPolicy: SessionPolicy = {
   settings: trialSettings,
 };
 
-export function claudeArguments(limits: RunLimits, debugFile: string, model: string, policy: SessionPolicy = sessionPolicy): string[] {
+// A build that a later review resumes keeps its session; every other session
+// leaves nothing behind. Neither changes the policy the arm hash covers.
+export type SessionMode = { persist?: boolean; resume?: string };
+
+export function claudeArguments(
+  limits: RunLimits,
+  debugFile: string,
+  model: string,
+  policy: SessionPolicy = sessionPolicy,
+  mode: SessionMode = {},
+): string[] {
   return [
     '-p',
+    ...(mode.resume ? ['--resume', mode.resume] : []),
     '--output-format',
     'stream-json',
     '--verbose',
@@ -73,7 +85,7 @@ export function claudeArguments(limits: RunLimits, debugFile: string, model: str
     JSON.stringify(policy.settings),
     '--permission-mode',
     policy.permissionMode,
-    '--no-session-persistence',
+    ...(mode.persist || mode.resume ? [] : ['--no-session-persistence']),
     '--debug-file',
     debugFile,
     '--disallowedTools',
@@ -111,13 +123,14 @@ export function runTrial(input: {
     join(fixturesDir, story.fixture),
     item.overlay ? join(storiesDir, item.overlay) : null,
     arm.modules ? join('evals', 'arms', arm.modules) : null,
+    item.change ? join(storiesDir, item.change) : null,
   );
   try {
     const debugFile = join(world.root, 'debug.log');
     const started = Date.now();
     const session = spawnSync('claude', claudeArguments(limits, debugFile, arm.model), {
       cwd: world.workspace,
-      input: item.prompt,
+      input: arm.review ? reviewPrompt(arm.review, item.prompt) : item.prompt,
       encoding: 'utf8',
       env: trialEnvironment(process.env, world.configDir),
       timeout: limits.timeoutMs,
@@ -182,4 +195,11 @@ export function runTrial(input: {
   } finally {
     destroyWorld(world);
   }
+}
+
+// The Claude Code version installed now, such as 2.1.336, or null if it can't be read.
+// Claude Code updates itself, so the run checks this before spending any session.
+export function installedClaudeVersion(): string | null {
+  const result = spawnSync('claude', ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 30_000 });
+  return /^(\d+\.\d+\.\d+)/.exec(result.stdout ?? '')?.[1] ?? null;
 }

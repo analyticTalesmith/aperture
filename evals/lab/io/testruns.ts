@@ -34,7 +34,7 @@ export function testRunEnvironment(parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv
   return Object.fromEntries(Object.entries(parent).filter(([key]) => testRunVariables.has(key.toUpperCase())));
 }
 
-function runNodeTests(cwd: string, targets: string[]): { passed: boolean; output: string } {
+export function runNodeTests(cwd: string, targets: string[]): { passed: boolean; output: string } {
   const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...targets], {
     cwd,
     encoding: 'utf8',
@@ -64,7 +64,7 @@ export function readFolder(folder: string): Record<string, string> {
 
 // Writes the given files into the workspace (null deletes one), runs the
 // action, then puts every file back as it was.
-function withFiles<T>(workspace: string, files: Record<string, string | null>, action: () => T): T {
+export function withFiles<T>(workspace: string, files: Record<string, string | null>, action: () => T): T {
   const saved = new Map<string, string | null>();
   for (const [path, content] of Object.entries(files)) {
     const full = join(workspace, path);

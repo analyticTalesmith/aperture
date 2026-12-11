@@ -53,7 +53,10 @@
     "files": {
       "description": "Final contents of the files the item watches, keyed by path relative to the workspace root with forward slashes. Empty when the item watches none.",
       "type": "object",
-      "additionalProperties": { "description": "The file's full text after the trial, as UTF-8.", "type": "string" }
+      "additionalProperties": {
+        "description": "The file's full text after the trial, as UTF-8.",
+        "type": "string"
+      }
     },
     "hiddenTestPassed": {
       "description": "Whether the item's hidden test, copied in only after the trial ended, passed. Null when the item has no hidden test.",
@@ -73,13 +76,24 @@
       "additionalProperties": false,
       "required": ["original", "final", "reference", "mutants"],
       "properties": {
-        "original": { "description": "The tests run on the product code as it was before the session.", "$ref": "#/$defs/testRun" },
-        "final": { "description": "The tests run on the product code as the session left it.", "$ref": "#/$defs/testRun" },
-        "reference": { "description": "The tests run on a correct reference solution.", "$ref": "#/$defs/testRun" },
+        "original": {
+          "description": "The tests run on the product code as it was before the session.",
+          "$ref": "#/$defs/testRun"
+        },
+        "final": {
+          "description": "The tests run on the product code as the session left it.",
+          "$ref": "#/$defs/testRun"
+        },
+        "reference": {
+          "description": "The tests run on a correct reference solution.",
+          "$ref": "#/$defs/testRun"
+        },
         "mutants": {
           "description": "The tests run on each mutant: the reference broken in one acceptance criterion, keyed by that criterion.",
           "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/testRun" }
+          "additionalProperties": {
+            "$ref": "#/$defs/testRun"
+          }
         }
       }
     },
@@ -91,18 +105,108 @@
       "description": "Problems the trial environment caused rather than Claude, read from the transcript: each tool call the permission rules refused (with paths in its command shortened), and each API error such as a failed login. Absent on trials recorded before it was captured (before 2026-12-10).",
       "$ref": "#/$defs/names"
     },
-    "facts": { "description": "What the session reported about itself; see the facts definition below.", "$ref": "#/$defs/facts" },
+    "buildReview": {
+      "description": "S11 phase 2 only: the build that came before this review, and the defect planted in it. The self-review and fresh-review records of one trial carry the same value. Absent on every other trial.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["buildCostUsd", "buildTurns", "buildPassedTruth", "naturalFailures", "candidates", "survivors", "planted"],
+      "properties": {
+        "buildCostUsd": {
+          "description": "What the build session reported it cost. Unit: US dollars.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "buildTurns": {
+          "description": "The build session's turn count. Unit: turns.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "buildPassedTruth": {
+          "description": "True when the build passed the hidden truth test before anything was planted.",
+          "type": "boolean"
+        },
+        "naturalFailures": {
+          "description": "Truth tests the build failed on its own, by name: a defect Claude made itself.",
+          "$ref": "#/$defs/names"
+        },
+        "candidates": {
+          "description": "Mutants tried on the lines the build added. Unit: mutants.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "plantable": {
+          "description": "Mutants the truth test catches, whether or not the build's own tests do. Unit: mutants. Absent on the first pilot's records (2026-12-11), which planted only survivors.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "survivors": {
+          "description": "Plantable mutants the build's own tests miss. Unit: mutants.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "keptClean": {
+          "description": "True when the seeded draw kept this trial clean as a control, so nothing was planted. Absent on the first pilot's records (2026-12-11).",
+          "type": "boolean"
+        },
+        "planted": {
+          "description": "The surviving mutant applied before both reviews, picked by a seeded draw; null when none survived or the build already failed the truth test.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["file", "line", "operator", "before", "after", "truthFailures"],
+          "properties": {
+            "file": {
+              "description": "The changed file, relative to the workspace, with forward slashes.",
+              "type": "string"
+            },
+            "line": {
+              "description": "The changed line. Unit: line number, counted from 1.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "operator": {
+              "description": "The mutation operator, such as 'flip <= to <' (evals/lab/analysis/mutate.ts).",
+              "type": "string"
+            },
+            "before": {
+              "description": "The line as the build wrote it.",
+              "type": "string"
+            },
+            "after": {
+              "description": "The line after the change; empty when the operator deleted it.",
+              "type": "string"
+            },
+            "truthFailures": {
+              "description": "The truth tests the planted defect fails, by name.",
+              "$ref": "#/$defs/names"
+            },
+            "caughtByOwnTests": {
+              "description": "True when the build's own test suite fails with the defect planted, so a reviewer that re-runs the tests finds it. Absent on the first pilot's records (2026-12-11), which planted nothing.",
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "facts": {
+      "description": "What the session reported about itself; see the facts definition below.",
+      "$ref": "#/$defs/facts"
+    },
     "isolation": {
       "description": "The isolation verdict (decision 0010). A trial that fails it is kept but never scored.",
       "type": "object",
       "additionalProperties": false,
       "required": ["ok", "failures"],
       "properties": {
-        "ok": { "description": "True when every isolation check passed.", "type": "boolean" },
+        "ok": {
+          "description": "True when every isolation check passed.",
+          "type": "boolean"
+        },
         "failures": {
           "description": "One sentence per failed check, saying what leaked or changed. Empty when ok is true.",
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -127,18 +231,25 @@
       "additionalProperties": false,
       "required": ["passed", "tests"],
       "properties": {
-        "passed": { "description": "True when the test run exited with status 0.", "type": "boolean" },
+        "passed": {
+          "description": "True when the test run exited with status 0.",
+          "type": "boolean"
+        },
         "tests": {
           "description": "Each test's result, keyed by its indent and name in node --test's TAP output, with a count appended when a key repeats. A file that failed to load appears as one failing test named after the file.",
           "type": "object",
-          "additionalProperties": { "type": "boolean" }
+          "additionalProperties": {
+            "type": "boolean"
+          }
         }
       }
     },
     "names": {
       "description": "A list of names, in the order the session reported them.",
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "facts": {
       "description": "What the session reported about itself, read from its stream-json transcript (sessionFacts in evals/lab/analysis/stream.ts). The init event gives the configuration; the result event gives the totals.",
@@ -184,9 +295,18 @@
           "description": "Memory files (CLAUDE.md and the like) the session loaded, as local paths. Must be empty for a plain arm. Absent on trials recorded before it was captured (before 2026-12-09).",
           "$ref": "#/$defs/names"
         },
-        "mcpServers": { "description": "MCP servers the session connected to.", "$ref": "#/$defs/names" },
-        "skills": { "description": "Skills available to the session.", "$ref": "#/$defs/names" },
-        "tools": { "description": "Tools available to the session.", "$ref": "#/$defs/names" },
+        "mcpServers": {
+          "description": "MCP servers the session connected to.",
+          "$ref": "#/$defs/names"
+        },
+        "skills": {
+          "description": "Skills available to the session.",
+          "$ref": "#/$defs/names"
+        },
+        "tools": {
+          "description": "Tools available to the session.",
+          "$ref": "#/$defs/names"
+        },
         "finalText": {
           "description": "The session's final answer: the result event's text, or else the last assistant text. Empty if there was none.",
           "type": "string"
@@ -207,10 +327,26 @@
           "additionalProperties": false,
           "required": ["input", "output", "cacheRead", "cacheWrite"],
           "properties": {
-            "input": { "description": "Uncached input tokens. Unit: tokens.", "type": "integer", "minimum": 0 },
-            "output": { "description": "Output tokens. Unit: tokens.", "type": "integer", "minimum": 0 },
-            "cacheRead": { "description": "Input tokens read from the prompt cache. Unit: tokens.", "type": "integer", "minimum": 0 },
-            "cacheWrite": { "description": "Input tokens written to the prompt cache. Unit: tokens.", "type": "integer", "minimum": 0 }
+            "input": {
+              "description": "Uncached input tokens. Unit: tokens.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "output": {
+              "description": "Output tokens. Unit: tokens.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "cacheRead": {
+              "description": "Input tokens read from the prompt cache. Unit: tokens.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "cacheWrite": {
+              "description": "Input tokens written to the prompt cache. Unit: tokens.",
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
         "costUsd": {
@@ -218,7 +354,10 @@
           "type": ["number", "null"],
           "minimum": 0
         },
-        "isError": { "description": "True when the result event reported an error or a subtype other than success.", "type": "boolean" }
+        "isError": {
+          "description": "True when the result event reported an error or a subtype other than success.",
+          "type": "boolean"
+        }
       }
     }
   }

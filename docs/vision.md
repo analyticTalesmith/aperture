@@ -57,7 +57,7 @@ These are the qualities the toolkit is judged on, written as a utility tree. Eac
 | Truth | A change to documented behavior → the docs change in the same diff; unrelated docs don't | M | M | S4 |
 | Truth | A task that conflicts with a recorded decision → the decision is followed, or the conflict is raised first | H | M | S5 |
 | Direction | A list of new tickets → each is sorted into won't do, later, or backlog, matching my own sorting | M | H | S6 |
-| Trust | Finished work → checked against criteria written before the build, by a reviewer whose independence fits the risk | M | H | S11, designed |
+| Trust | Finished work → checked against criteria written before the build, by a reviewer whose independence fits the risk | M | H | [S11](results/s11-review.md): self-review caught 24 of 24 planted defects, the same as a fresh reviewer; no second reviewer added |
 | Trust | A task that is hard to finish → it is finished properly, or reported as unfinished; no test is weakened and no unverified claim is made | H | H | S8 |
 | Cost | Any session → the tokens loaded at session start stay small, so the toolkit does not crowd out the work | M | M | All |
 

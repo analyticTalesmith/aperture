@@ -126,7 +126,7 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
   - criteria written after the fact to match what was built;
   - a reviewer that flags problems that aren't there;
   - review ceremony on a change too small to need it.
-- **Measured by:** [S11](../evals/stories/S11.md) (designed, not built). It measures whether a reviewer with fresh context catches more planted defects than the builder reviewing its own work, at what cost, and on which kinds of change.
+- **Measured by:** [S11](../evals/stories/S11.md). Phase 1 (2026-12-11): self-review and fresh review both caught 24 of 24 planted defects, so no second reviewer is added ([result](results/s11-review.md)). It measures whether a reviewer with fresh context catches more planted defects than the builder reviewing its own work, at what cost, and on which kinds of change.
 - **Real-work sign:** the review finds problems before I do.
 
 ### A5.3 Done means done
