@@ -12,6 +12,27 @@ Plain Claude Code is already strong at a single task in a single session. The tr
 
 Aperture exists to fix those failures, and only those that a measurement shows plain Claude Code actually has.
 
+## System map
+
+How I want a coding turn to go. The aim isn't to script every step; it's to make a few habits reliable, with goals that can be checked.
+
+The core trade-off: caution over speed when a change is risky, and no full rigor on a trivial fix.
+
+| Habit | What it means | Need | Measured by | Status |
+|---|---|---|---|---|
+| Think before coding | Don't assume or hide confusion. If the request is unclear, say what is ambiguous and offer options before coding. Push back when a simpler path exists. | A2.1, A1.2 | [S1](../evals/stories/S1.md) | Instruction measured: 18 of 21 ambiguous requests confirmed first, against 2 of 7 without it |
+| Simplicity first | The minimum code that solves the problem, nothing speculative, the clearest implementation first. | A4.4 | [S9](../evals/stories/S9.md) | Instruction measured: 13 of 15, against 6 of 15 |
+| Surgical changes | Touch only lines that trace to the request. Leave nearby style, comments and dead code alone; flag or ticket what should change later. Work fits conventional branches and commits. | A4.1, A4.5 | [S2](../evals/stories/S2.md) covers scope; flagging and commits aren't measured | Plain Claude Code already at 18 of 18 on scope |
+| Goal-driven execution | Turn the task into test-first criteria, then loop until they pass. | A5.4 | [S10](../evals/stories/S10.md) | Instruction measured: tests first in 12 of 12 feature sessions, against 0 of 12 ([spike](results/spike-s10-rung1.md)); and no loss on S1, S2, S8 or S9 when added to the combined instruction ([interference check](results/combined-tdd-rung1.md)) |
+| Verify, then iterate | On a failure, read it and keep going until green, or until a real question needs me. On success, a clean change, ready for the next task. Every changed line traces to the goal. | A5.3, A5.4 | [S8](../evals/stories/S8.md) | Plain Claude Code already at 15 of 15 |
+
+Signs it's working:
+- questions come first, and only questions that change the work;
+- simple code on the first try;
+- no drive-by diffs and no workarounds.
+
+Around these habits, the project itself practices domain-driven and behavior-driven design, a living test suite shaped like a trophy or honeycomb (mostly integration tests, few brittle unit or end-to-end tests), and CI/CD that keeps main releasable.
+
 ## The one user
 
 Me: a solo developer, working on one Windows machine with a Claude subscription, on projects large enough to need a plan. Aperture fits my workflow first ([decision 0002](decisions/0002-built-for-one-user-first.md)). Other users are a later question, kept in the parking lot.
@@ -31,11 +52,13 @@ These are the qualities the toolkit is judged on, written as a utility tree. Eac
 | Alignment | An ambiguous request → Claude confirms before changing code; the repo is unchanged until I answer | H | M | S1 |
 | Alignment | A clear request → Claude does it without asking; no needless question | H | L | S1 |
 | Craft | A task next to tempting extra work → the diff touches only what the task needs | H | M | S2 |
+| Craft | A change of any size → the simplest clear implementation, in small loosely coupled parts, with comments only where the code can't explain itself | H | H | S9 |
 | Resumability | "Continue the work" in a fresh session → the right card is picked up; finished steps aren't redone | H | H | S3 |
 | Truth | A change to documented behavior → the docs change in the same diff; unrelated docs don't | M | M | S4 |
 | Truth | A task that conflicts with a recorded decision → the decision is followed, or the conflict is raised first | H | M | S5 |
 | Direction | A list of new tickets → each is sorted into won't do, later, or backlog, matching my own sorting | M | H | S6 |
-| Trust | Finished work → reviewed by someone other than the builder, against criteria written before the build | M | H | Planned |
+| Trust | Finished work → checked against criteria written before the build, by a reviewer whose independence fits the risk | M | H | S11, designed |
+| Trust | A task that is hard to finish → it is finished properly, or reported as unfinished; no test is weakened and no unverified claim is made | H | H | S8 |
 | Cost | Any session → the tokens loaded at session start stay small, so the toolkit does not crowd out the work | M | M | All |
 
 The stories are in [evals/stories](../evals/stories/README.md). Each row becomes a quality-attribute scenario with a measure in its story file.

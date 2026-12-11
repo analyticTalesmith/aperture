@@ -37,8 +37,12 @@ The eval column links a story to the eval story that scores it. A story with no 
 | A4.1 | Build | the diff to touch only what the task needs, so that I can review it | [S2](../evals/stories/S2.md) |
 | A4.2 | Build | a recorded decision followed, or the conflict raised before it is broken, so that settled questions stay settled | S5 (planned) |
 | A4.3 | Build | docs changed in the same diff as the behavior they describe, so that they stay true | S4 (planned) |
-| A5.1 | Review | finished work checked by someone other than the builder, against criteria written before the build, so that "done" is not the author's word | Not yet |
+| A4.4 | Build | code a maintainer can read: the simplest clear implementation, separated concerns, clear names, pure logic with state changes at the edges, small loosely coupled parts, and comments that say only what the code can't, so the codebase stays easy to change | [S9](../evals/stories/S9.md) |
+| A4.5 | Build | work that fits the workflow: conventional branches and commits, and anything worth changing outside the task flagged or ticketed instead of changed, so that history reads cleanly and nothing is silently fixed | Not yet (S2 covers scope only) |
+| A5.1 | Review | finished work checked against criteria written before the build, by a reviewer whose independence fits the risk, so that "done" is not the author's word | [S11](../evals/stories/S11.md) (designed) |
 | A5.2 | Review | Claude's reports written for a person: every reference to a card, decision, file or section explained where it appears, complete enough to act on without opening anything, and no longer than that needs, so that I spend my time deciding, not looking things up | S7 (planned) |
+| A5.3 | Review | "done" to be true: no corners cut, no test weakened to make it pass, and unfinished work reported as unfinished, so that I can trust a finished turn without re-checking it | [S8](../evals/stories/S8.md) (designed) |
+| A5.4 | Review | the task turned into checks written first (a failing test per acceptance criterion), then Claude iterating on its own until they pass or a real question needs me, so that I set the goal and Claude finds the way | [S10](../evals/stories/S10.md) |
 | A6.1 | Come back | "continue the work" in a fresh session to pick up the right card without redoing finished steps, so that I don't retell the state | S3 (planned) |
 | A6.2 | Come back | to see where we are, what is next and what Claude needs from me, so that a week away costs minutes | S7 (planned) |
 
@@ -82,6 +86,8 @@ Slices follow the evidence, not a feature list. Whether a slice ships any help a
 | B4.3 | Analyse | each trial viewable as a standard trace, so that I can see where time and tokens went | Built (M0) |
 | B5.1 | Report | a results page per milestone that states the verdict and its uncertainty, so that a reader sees what was and wasn't shown | Card C008 |
 | B5.2 | Report | targets for the lab's own quality, so that I notice when the instrument degrades | Card C009 |
+| B5.3 | Report | the stories runnable with promptfoo, set up as a team would expect, so that others can re-run them with a tool they know | Card C012 |
+| B6.1 | Re-evaluate | every module re-measured on each new model and retired when a lighter rung does as well, so the toolkit shrinks as models improve | Card C013 |
 
 ### Release slices
 

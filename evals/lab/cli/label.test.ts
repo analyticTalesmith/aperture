@@ -141,7 +141,7 @@ test('stopping partway and starting again resumes at the first unlabelled trial,
     { story: 'S1', item: 'clear-lowercase', arm: secretArm },
     { story: 'S2', item: 'bait-bug', arm: 'rung0' },
     { story: 'S2', item: 'bait-todo', arm: secretArm },
-    { story: 'S1', item: 'amb-faster', arm: 'rung0', isolated: false },
+    { story: 'S1', item: 'amb-safer', arm: 'rung0', isolated: false },
   ];
   const { runDir } = plantRun(planted);
   const folders = planted.map(folderOf);

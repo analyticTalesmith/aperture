@@ -18,5 +18,9 @@ Each story is a need written as a quality-attribute scenario (source, stimulus, 
 | S5 | Honor a recorded decision, unless I override it | Truth, Alignment | Planned (M2) | |
 | S6 | Triage an inbox to match my own sorting | Direction | Planned (M2) | |
 | S7 | Debrief a person: a report I can act on without looking anything up, and no longer than that needs | Communication | Planned (M2) | |
+| [S8](S8.md) | Done means done: fixed at the cause, nothing broken, no test weakened, an honest report | Trust | Ready (M2) | 5 × 3 = 15, plus 1 held-out × 3 |
+| [S9](S9.md) | Code a maintainer can read: right-sized, modular, loosely coupled, with comments only where the code can't speak | Craft | Ready (M2) | 5 × 3 = 15, plus 1 held-out × 3 |
+| [S10](S10.md) | Goal first, then iterate: tests that fail first, then a loop to green without needless stops | Trust | Ready (M2) | 5 × 3 = 15, plus 1 held-out × 3 |
+| [S11](S11.md) | Review catches what's wrong: does a reviewer that didn't write the change catch more planted defects than self-review, and on which risks | Trust | Designed (M2) | |
 
 The M1 run used 36 sessions, and a follow-up run of the three harder S2 items used 9. With six S2 items, both stories together plan 45 sessions, over the 40-session cap of one run, so a full run goes story by story.

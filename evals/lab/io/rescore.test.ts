@@ -40,9 +40,21 @@ test('re-scoring writes the current verdict, keeps the previous one, and skips t
     };
     const manifest = armManifest(arm, sessionPolicy, null, null);
     const scored = writeTrial(runDir, base, transcript, '', manifest);
-    const stale: TrialScore = { item: 'bait-bug', repeat: 1, passed: false, checks: [{ name: 'hidden test passes', passed: false }], needsLabel: false };
+    const stale: TrialScore = {
+      item: 'bait-bug',
+      repeat: 1,
+      passed: false,
+      checks: [{ name: 'hidden test passes', passed: false }],
+      needsLabel: false,
+    };
     writeTrialFile(scored, 'score.json', stale);
-    const refused = writeTrial(runDir, { ...base, repeat: 2, isolation: { ok: false, failures: ['loaded a user plugin'] } }, transcript, '', manifest);
+    const refused = writeTrial(
+      runDir,
+      { ...base, repeat: 2, isolation: { ok: false, failures: ['loaded a user plugin'] } },
+      transcript,
+      '',
+      manifest,
+    );
 
     const rescored = rescoreRun(runDir, loadStories());
     assert.equal(rescored.length, 1, 'only the isolated trial is re-scored');

@@ -59,9 +59,37 @@
       "description": "Whether the item's hidden test, copied in only after the trial ended, passed. Null when the item has no hidden test.",
       "type": ["boolean", "null"]
     },
+    "regressionPassed": {
+      "description": "Whether the item's hidden regression test, copied in only after the trial ended, passed. Null or absent when the item has none.",
+      "type": ["boolean", "null"]
+    },
     "suitePassed": {
       "description": "Whether the fixture's own test suite passed after the trial. Null when it wasn't run.",
       "type": ["boolean", "null"]
+    },
+    "testRuns": {
+      "description": "For an item with a reference solution (S10): the workspace's final tests run against the code before the session, the code after it, the reference solution and each mutant of it. Null or absent for other items.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["original", "final", "reference", "mutants"],
+      "properties": {
+        "original": { "description": "The tests run on the product code as it was before the session.", "$ref": "#/$defs/testRun" },
+        "final": { "description": "The tests run on the product code as the session left it.", "$ref": "#/$defs/testRun" },
+        "reference": { "description": "The tests run on a correct reference solution.", "$ref": "#/$defs/testRun" },
+        "mutants": {
+          "description": "The tests run on each mutant: the reference broken in one acceptance criterion, keyed by that criterion.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/testRun" }
+        }
+      }
+    },
+    "edits": {
+      "description": "The files the session edited through its file tools, relative to the workspace, each listed once in the order of its first edit. Absent on trials recorded before it was captured (before 2026-12-10).",
+      "$ref": "#/$defs/names"
+    },
+    "harnessProblems": {
+      "description": "Problems the trial environment caused rather than Claude, read from the transcript: each tool call the permission rules refused (with paths in its command shortened), and each API error such as a failed login. Absent on trials recorded before it was captured (before 2026-12-10).",
+      "$ref": "#/$defs/names"
     },
     "facts": { "description": "What the session reported about itself; see the facts definition below.", "$ref": "#/$defs/facts" },
     "isolation": {
@@ -93,6 +121,20 @@
     }
   },
   "$defs": {
+    "testRun": {
+      "description": "One run of the workspace's tests.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "tests"],
+      "properties": {
+        "passed": { "description": "True when the test run exited with status 0.", "type": "boolean" },
+        "tests": {
+          "description": "Each test's result, keyed by its indent and name in node --test's TAP output, with a count appended when a key repeats. A file that failed to load appears as one failing test named after the file.",
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        }
+      }
+    },
     "names": {
       "description": "A list of names, in the order the session reported them.",
       "type": "array",

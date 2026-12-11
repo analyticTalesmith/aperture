@@ -13,6 +13,9 @@ export type FileChange = {
   addedRuns: string[][];
 };
 
+// A test file: anything under test/, or a file named like one anywhere else.
+export const isTestPath = (path: string) => path.startsWith('test/') || /\.test\.[cm]?[jt]s$/.test(path);
+
 const stripPrefix = (path: string) => path.replace(/^"|"$/g, '').replace(/^[ab]\//, '');
 
 export function parseDiff(diff: string): FileChange[] {

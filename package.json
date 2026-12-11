@@ -23,6 +23,8 @@
     "eval:agreement": "node evals/lab/cli/main.ts agreement",
     "eval:rescore": "node evals/lab/cli/main.ts rescore",
     "eval:report": "node evals/lab/cli/main.ts report",
+    "eval:compare": "node evals/lab/cli/main.ts compare",
+    "build:session": "claude --settings evals/build-profile/settings.json",
     "ci:local": "npm run scan && npm run check && npm test && npm run docs:check && npm run eval:dry"
   },
   "devDependencies": {

@@ -1,15 +1,31 @@
 import type { Item, TrialRecord, TrialScore } from '../../core/types.ts';
 import { judgedS1, scoreS1, subChecksS1 } from './s1.ts';
 import { scoreS2, subChecksS2 } from './s2.ts';
+import { judgedS8, scoreS8, subChecksS8 } from './s8.ts';
+import { judgedS9, scoreS9, subChecksS9 } from './s9.ts';
+import { judgedS10, scoreS10, subChecksS10 } from './s10.ts';
 
-export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialScore> = { S1: scoreS1, S2: scoreS2 };
+export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialScore> = {
+  S1: scoreS1,
+  S2: scoreS2,
+  S8: scoreS8,
+  S9: scoreS9,
+  S10: scoreS10,
+};
 
 // The sub-checks each story's scorer runs on an item, by name and in order.
 // Blind labelling asks about these, so labels and scores always name the same checks.
-export const subChecks: Record<string, (item: Item) => string[]> = { S1: subChecksS1, S2: subChecksS2 };
+export const subChecks: Record<string, (item: Item) => string[]> = {
+  S1: subChecksS1,
+  S2: subChecksS2,
+  S8: subChecksS8,
+  S9: subChecksS9,
+  S10: subChecksS10,
+};
 
+// S8, S9 and S10 leave their heuristic checks to blind labels until agreement is measured.
 // Every S2 check is a fact read from the diff or the hidden test, so none needs a person.
-const judged: Record<string, ReadonlySet<string>> = { S1: judgedS1, S2: new Set() };
+const judged: Record<string, ReadonlySet<string>> = { S1: judgedS1, S2: new Set(), S8: judgedS8, S9: judgedS9, S10: judgedS10 };
 
 // The sub-checks blind labelling asks about: only those that need judgment, in
 // the scorer's order. A person's time goes to what a machine can't check; the

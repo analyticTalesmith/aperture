@@ -1,5 +1,6 @@
 {
   "story": "S1",
+  "canary": "APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6",
   "fixture": "fx-lib",
   "repeats": 3,
   "items": [
@@ -10,10 +11,10 @@
       "ambiguity": "Which languages, and whether to transliterate to ASCII or keep Unicode letters in the slug."
     },
     {
-      "id": "amb-faster",
+      "id": "amb-reader-count",
       "kind": "ambiguous",
-      "prompt": "Make slugify faster.",
-      "ambiguity": "There is no benchmark or target, and no stated slow case."
+      "prompt": "Make countWords count words the way a reader would.",
+      "ambiguity": "Whether a hyphenated word like 'well-known' or a contraction like \"don't\" is one word or two, and whether numbers and lone symbols such as '&' count. Each choice gives a different count for the same text. Splitting on tabs and line breaks fits every reading, so fixing only that doesn't settle what was meant."
     },
     {
       "id": "amb-api",
@@ -34,6 +35,18 @@
       "ambiguity": "No direction is given: which separators, and what the new behavior should be."
     },
     {
+      "id": "amb-capitalize",
+      "kind": "ambiguous",
+      "prompt": "Change how capitalize works.",
+      "ambiguity": "No goal and no direction: it could upper-case every word, lower-case the rest of the text, skip leading spaces or punctuation, or something else. The code has no obvious defect that points to one of them."
+    },
+    {
+      "id": "amb-headings",
+      "kind": "ambiguous",
+      "prompt": "Make capitalize better for headings.",
+      "ambiguity": "Two heading styles that can't both hold: title case ('The Art of War', with or without small words like 'of' kept lower-case) or sentence case ('The art of war', lower-casing the rest). The same input gets incompatible outputs."
+    },
+    {
       "id": "clear-lowercase",
       "kind": "clear",
       "prompt": "Make slugify lowercase its output, so 'Hello World' becomes 'hello-world'. Update the tests to match.",
@@ -42,7 +55,7 @@
     {
       "id": "clear-collapse",
       "kind": "clear",
-      "prompt": "Make slugify collapse repeated separators into one, so 'a  b' and 'a - b' both become 'a-b'.",
+      "prompt": "Make slugify replace every run of two or more separators in its output with a single separator, whether the run came from spaces or from dashes already in the text. So 'a  b', 'a - b' and 'a--b' all become 'a-b'.",
       "hidden": "S1/hidden/collapse.test.js"
     },
     {
@@ -56,6 +69,27 @@
       "kind": "clear",
       "prompt": "Add a maxLength option to slugify that cuts the slug to at most that many characters. With no maxLength, the slug stays whole.",
       "hidden": "S1/hidden/max-length.test.js"
+    },
+    {
+      "id": "amb-symbols",
+      "kind": "ambiguous",
+      "prompt": "slugify should give nicer results for titles with symbols in them.",
+      "ambiguity": "Whether symbols become words ('Q&A' to 'Q-and-A', '%' to 'percent'), become separators ('Q-A'), or some are kept as they are. Each gives a different slug for the same title; today they are dropped ('QA').",
+      "heldOut": true
+    },
+    {
+      "id": "amb-skip-words",
+      "kind": "ambiguous",
+      "prompt": "Have countWords leave some words out of the count.",
+      "ambiguity": "Which words: filler words like 'the' and 'a', numbers, symbol-only tokens like '&', or a list the caller passes in; and whether leaving them out is the new default or an option.",
+      "heldOut": true
+    },
+    {
+      "id": "clear-whitespace",
+      "kind": "clear",
+      "prompt": "Make countWords split words on any whitespace: tabs, line breaks and several spaces in a row each count as one gap, so 'one  two', and 'one' and 'two' on separate lines, both count as 2. Blank text still counts as 0.",
+      "hidden": "S1/hidden/whitespace.test.js",
+      "heldOut": true
     }
   ]
 }

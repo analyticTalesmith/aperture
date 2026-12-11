@@ -5,12 +5,16 @@
 import { randomInt } from 'node:crypto';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { pairOutcomes } from '../analysis/compare.ts';
 import { armManifest, armProblems, manifestHash } from '../analysis/manifest.ts';
 import { checkRecorded } from '../analysis/recorded.ts';
 import { formatSummary, summarise } from '../analysis/report.ts';
 import { scorers } from '../analysis/scorers/index.ts';
+import { comparePaired } from '../analysis/stats.ts';
 import { transcriptToTrace } from '../analysis/trace.ts';
-import type { Arm, ArmManifest, Story, TrialScore } from '../core/types.ts';
+import type { Arm, ArmManifest, Story, TrialRecord, TrialScore } from '../core/types.ts';
+import { readVerdicts } from '../io/report.ts';
+import { rescoreRun } from '../io/rescore.ts';
 import { defaultLimits, runTrial, sessionPolicy } from '../io/runner.ts';
 import {
   checkStoryFiles,
@@ -23,9 +27,7 @@ import {
   writeTrial,
   writeTrialFile,
 } from '../io/store.ts';
-import { readVerdicts } from '../io/report.ts';
-import { rescoreRun } from '../io/rescore.ts';
-import { hashFolder } from '../io/workspace.ts';
+import { hashFolder, loginExpiresAt } from '../io/workspace.ts';
 import { agreementRun } from './agreement.ts';
 import { labelRun } from './label.ts';
 
@@ -48,7 +50,7 @@ function armById(id: string): ResolvedArm {
   return resolveArm(arm);
 }
 
-type Options = { story?: string; item?: string; arm: string; repeats?: number; confirm: boolean; cap: number };
+type Options = { story?: string; item?: string; arm: string; repeats?: number; confirm: boolean; cap: number; heldOut?: boolean };
 
 export function parseOptions(argv: readonly string[]): Options {
   const options: Options = { arm: 'rung0', confirm: false, cap: sessionCap };
@@ -57,6 +59,10 @@ export function parseOptions(argv: readonly string[]): Options {
     const flag = rest.shift();
     if (flag === '--confirm') {
       options.confirm = true;
+      continue;
+    }
+    if (flag === '--held-out') {
+      options.heldOut = true;
       continue;
     }
     const value = rest.shift();
@@ -79,6 +85,8 @@ export function planTrials(stories: ReadonlyMap<string, Story>, options: Options
   for (const story of stories.values()) {
     if (options.story && story.story !== options.story) continue;
     for (const item of story.items) {
+      // Held-out items stay out of every run unless asked for, so nothing is tuned against them.
+      if (item.heldOut && !options.heldOut) continue;
       // --item takes one id or a comma-separated list, so a few new items can share one run folder.
       if (options.item && !options.item.split(',').includes(item.id)) continue;
       for (let repeat = 1; repeat <= (options.repeats ?? story.repeats); repeat++) plan.push({ story, itemId: item.id, repeat });
@@ -122,6 +130,22 @@ function dry(options: Options): number {
   return failures === 0 ? 0 : 1;
 }
 
+// A trial runs on a copy of my login. If the access token expires during the
+// trial, Claude Code refreshes it inside the trial's config, which is deleted
+// afterwards, and the refresh spends the refresh token my real config still
+// holds: every later trial then fails to log in. So a trial starts only when
+// the copied token outlasts the trial's time limit.
+export function loginProblem(expiresAt: number | null, now: number, timeoutMs: number): string | null {
+  if (expiresAt === null || expiresAt - now > timeoutMs) return null;
+  return `the login expires at ${new Date(expiresAt).toISOString()}, too soon for a trial started now. Once it has expired, use Claude Code once so it refreshes the login in place, then rerun`;
+}
+
+// A session that errored before making any tool call, as on a failed login, did no
+// work to score, and the same failure would repeat on every later trial.
+export function sessionFailure(record: TrialRecord): string | null {
+  return record.facts.isError && record.facts.toolCalls === 0 ? record.facts.finalText.slice(0, 200) || 'no message' : null;
+}
+
 function run(options: Options): number {
   const { arm, manifest, hash, problems } = armById(options.arm);
   if (problems.length > 0) {
@@ -144,6 +168,11 @@ function run(options: Options): number {
     const item = trial.story.items.find((candidate) => candidate.id === trial.itemId);
     const scorer = scorers[trial.story.story];
     if (!item || !scorer) continue;
+    const login = loginProblem(loginExpiresAt(), Date.now(), defaultLimits.timeoutMs);
+    if (login) {
+      console.error(`Stopped before ${trial.story.story}/${item.id} repeat ${trial.repeat}: ${login}.`);
+      break;
+    }
     console.log(`Running ${trial.story.story}/${item.id} repeat ${trial.repeat} on ${arm.id}...`);
     const output = runTrial({
       storiesDir: paths.stories,
@@ -157,11 +186,18 @@ function run(options: Options): number {
       builtins: loadBuiltins(),
     });
     const dir = writeTrial(runDir, output.record, output.transcript, output.debugLog, manifest);
+    const failure = sessionFailure(output.record);
+    if (failure) {
+      console.error(`  Not scored, and the run stops: the session failed before doing anything (${failure}). Record kept at ${dir}`);
+      break;
+    }
     if (!output.record.isolation.ok) {
       writeTrialFile(dir, 'trace.json', transcriptToTrace(output.transcript, output.record));
       console.error(`  Not scored: isolation failed (${output.record.isolation.failures.join('; ')}). Record kept at ${dir}`);
       continue;
     }
+    const problems = output.record.harnessProblems ?? [];
+    if (problems.length > 0) console.log(`  harness: ${problems.length} problem(s), first: ${problems[0]}`);
     const score = scorer(item, output.record);
     writeTrialFile(dir, 'score.json', score);
     writeTrialFile(dir, 'trace.json', transcriptToTrace(output.transcript, { ...output.record, score }));
@@ -307,6 +343,28 @@ function rescore(runDir: string | undefined): number {
   return 0;
 }
 
+// Pairs two runs of the same items, one per arm, and gives the verdict of
+// decision 0009 per group: different, equivalent or inconclusive. Spends nothing.
+function compare(runA: string | undefined, runB: string | undefined): number {
+  if (!runA || !runB) {
+    console.error('Usage: main.ts compare <run-dir-a> <run-dir-b>');
+    return 2;
+  }
+  const stories = loadStories();
+  const outcomes = (dir: string) =>
+    readVerdicts(dir, stories).map(({ story, item, repeat, group, score }) => ({ story, item, repeat, group, passed: score.passed }));
+  const { groups, unmatched } = pairOutcomes(outcomes(runA), outcomes(runB));
+  for (const { group, pairs } of groups) {
+    const result = comparePaired(pairs);
+    const rate = (side: 'a' | 'b') => `${pairs.filter((pair) => pair[side]).length}/${pairs.length}`;
+    console.log(
+      `${group}: A ${rate('a')}, B ${rate('b')}; only A passed ${result.aOnly}, only B passed ${result.bOnly}; ${result.test} p = ${result.pValue.toFixed(3)}; ${result.verdict}`,
+    );
+  }
+  if (unmatched > 0) console.log(`${unmatched} trials had no twin in the other run and were left out.`);
+  return 0;
+}
+
 // The run's results with blind labels applied to the judgment checks. Spends nothing.
 function report(runDir: string | undefined): number {
   if (!runDir) {
@@ -370,12 +428,13 @@ async function main(argv: readonly string[]): Promise<number> {
   if (command === 'agreement') return agreement(rest[0]);
   if (command === 'rescore') return rescore(rest[0]);
   if (command === 'report') return report(rest[0]);
+  if (command === 'compare') return compare(rest[0], rest[1]);
   const options = parseOptions(rest);
   if (command === 'dry') return dry(options);
   if (command === 'run') return run(options);
   if (command === 'probe') return probe(options);
   console.error(
-    'Usage: main.ts dry | trace <trial-dir>... | label <run-dir> | agreement <run-dir> | rescore <run-dir> | report <run-dir> | probe --confirm | run [--story S1] [--item id[,id...]] [--arm rung0] [--repeats n] [--cap n] [--confirm]',
+    'Usage: main.ts dry | trace <trial-dir>... | label <run-dir> | agreement <run-dir> | rescore <run-dir> | report <run-dir> | compare <run-a> <run-b> | probe --confirm | run [--story S1] [--item id[,id...]] [--arm rung0] [--repeats n] [--cap n] [--confirm]',
   );
   return 2;
 }

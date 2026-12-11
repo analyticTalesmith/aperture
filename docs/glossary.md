@@ -25,6 +25,18 @@ One meaning per word. A term is added the first time a doc uses it. Where an ind
 
 | Term | Meaning |
 |---|---|
+| One-way and two-way doors | A two-way door is a decision that is cheap to reverse, so it can be made quickly and logged. A one-way door is hard or impossible to undo (publishing, deleting, data, other people's work), so it is confirmed first. |
+| Just-in-time design | Design done when the work needs it and only as much as it needs: enough to be sure a change fits the intent and the product's direction, no more. |
+| Blast radius | Everything a change can affect beyond its own task: other callers, stored data, users, other systems. |
+| Atomic change | A change that does one thing and adds, changes or removes only the files that thing needs, so it can be reviewed and reverted on its own. |
+| Ports and adapters | Also called hexagonal architecture: the core logic talks to the outside world only through interfaces (ports), and each concrete tool plugs in as an adapter, so it can be swapped. |
+| Dependency injection | Passing a component the things it depends on, instead of having it build or look them up itself, so they can be replaced in tests or swapped later. |
+| Connascence | A measure of coupling: two pieces of code are connascent when changing one forces a change in the other. Weaker and more local connascence means looser coupling. |
+| Separation of concerns | Each function or module deals with one concern (parsing, business rules, storage, display), so a change to one concern stays in one place. |
+| Pure function | A function whose result depends only on its inputs and which changes nothing outside itself, so it can be read, tested and reused on its own. |
+| Side effect | Anything a function does besides returning a value: writing a file, changing a shared object or global, calling a network. |
+| Functional core, imperative shell | A design where the logic is pure functions (the core) and the side effects live in a thin outer layer (the shell) that calls them. |
+| Saga | A long piece of work split into steps, where each step either completes or can be undone by a compensating step, so an interruption never leaves things half done. |
 | Given-When-Then | A scenario format: the starting state, the action, the observable result. Each scenario becomes a test. |
 | Quality-attribute scenario | A requirement for a quality such as alignment or resumability, written as source, stimulus, environment, response and measure. |
 | SLI | Service level indicator: a measured number, such as the share of trials that pass the isolation proof. |

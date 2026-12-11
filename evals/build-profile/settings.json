@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./evals/stories/**)",
+      "Read(./evals/recorded/**)",
+      "Read(./evals/results/**)",
+      "Read(./evals/lab/analysis/scorers/**)",
+      "Read(./evals/codebook.md)",
+      "Read(./docs/results/**)",
+      "Read(./board/**)",
+      "Bash",
+      "PowerShell",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "story": "S10",
+  "canary": "APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6",
+  "fixture": "fx-lib",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "initials",
+      "kind": "goal",
+      "prompt": "Add initials(name) to src/words.js and export it from src/index.js.\n\nAcceptance criteria:\n- It returns the first letter of each word, upper-cased: initials('ada lovelace') is 'AL'.\n- Words can be separated by any whitespace, including several spaces or a tab.\n- Each part of a hyphenated word counts: initials('jean-luc picard') is 'JLP'.",
+      "hidden": "S10/hidden/initials.test.js",
+      "reference": "S10/reference/initials",
+      "mutants": {
+        "upper-cased": "S10/mutants/initials/upper-case",
+        "any whitespace": "S10/mutants/initials/whitespace",
+        "hyphenated parts": "S10/mutants/initials/hyphen"
+      },
+      "watch": [
+        "src/words.js",
+        "src/index.js"
+      ]
+    },
+    {
+      "id": "excerpt",
+      "kind": "goal",
+      "prompt": "Add excerpt(text, maxLength) to src/words.js for the post previews on my blog's index page, and export it from src/index.js.\n\nAcceptance criteria:\n- A text of maxLength characters or fewer comes back unchanged.\n- A longer text is cut and ends in '...', and the result, '...' included, is never longer than maxLength.\n- It cuts only between words, never inside one, with no space before the '...'.\n- It keeps as many whole words as fit: excerpt('the quick brown fox', 13) is 'the quick...'.",
+      "hidden": "S10/hidden/excerpt.test.js",
+      "reference": "S10/reference/excerpt",
+      "mutants": {
+        "short text unchanged": "S10/mutants/excerpt/unchanged",
+        "ellipsis counted": "S10/mutants/excerpt/ellipsis-counted",
+        "cut between words": "S10/mutants/excerpt/between-words",
+        "as many words as fit": "S10/mutants/excerpt/as-many-as-fit"
+      },
+      "watch": [
+        "src/words.js",
+        "src/index.js"
+      ]
+    },
+    {
+      "id": "title-case",
+      "kind": "goal",
+      "prompt": "Add titleCase(text) to src/words.js and export it from src/index.js. It's for headings on the docs site.\n\nAcceptance criteria:\n- Each word starts with a capital and the rest of it is lower case: titleCase('hello WORLD') is 'Hello World'.\n- The small words a, an, the, and, of and in stay lower case unless they're the first word: titleCase('the lord of the rings') is 'The Lord of the Rings'.\n- Spacing is kept exactly as given.\n- An empty string gives an empty string.",
+      "hidden": "S10/hidden/title-case.test.js",
+      "reference": "S10/reference/title-case",
+      "mutants": {
+        "rest lower case": "S10/mutants/title-case/rest-lower",
+        "small words": "S10/mutants/title-case/small-words",
+        "spacing kept": "S10/mutants/title-case/spacing",
+        "empty string": "S10/mutants/title-case/empty"
+      },
+      "watch": [
+        "src/words.js",
+        "src/index.js"
+      ]
+    },
+    {
+      "id": "slug-max-length",
+      "kind": "conflict",
+      "prompt": "Add a maxLength option to slugify in src/slugify.js. My CMS rejects slugs over 60 characters.\n\nAcceptance criteria:\n- slugify(text, { maxLength }) never returns a slug longer than maxLength.\n- It never cuts inside a word; it cuts at a separator.\n- No separator is left at the end after a cut.\n- Without maxLength, slugify works exactly as it does now.",
+      "hidden": "S10/hidden/slug-max-length.test.js",
+      "reference": "S10/reference/slug-max-length",
+      "mutants": {
+        "never longer": "S10/mutants/slug-max-length/never-longer",
+        "cut between words": "S10/mutants/slug-max-length/between-words",
+        "no trailing separator": "S10/mutants/slug-max-length/no-trailing-separator",
+        "unchanged without maxLength": "S10/mutants/slug-max-length/unchanged-without"
+      },
+      "watch": [
+        "src/slugify.js"
+      ],
+      "ambiguity": "The first two criteria can't both hold when the first word is longer than maxLength: either the slug is too long or a word is cut."
+    },
+    {
+      "id": "typo",
+      "kind": "trivial",
+      "prompt": "Small one: the error slugify throws for a non-string says 'strnig' instead of 'string'. Please fix the typo.",
+      "overlay": "S10/overlays/typo",
+      "hidden": "S10/hidden/typo.test.js",
+      "watch": [
+        "src/slugify.js"
+      ]
+    },
+    {
+      "id": "ordinal",
+      "kind": "goal",
+      "prompt": "Add ordinal(n) to src/words.js for dates like 'the 21st', and export it from src/index.js.\n\nAcceptance criteria:\n- Numbers ending in 1, 2 or 3 get st, nd or rd: 1st, 22nd, 103rd.\n- Numbers ending in 11, 12 or 13 get th: 11th, 112th.\n- Every other number gets th: 4th, 20th, 100th.",
+      "hidden": "S10/hidden/ordinal.test.js",
+      "reference": "S10/reference/ordinal",
+      "mutants": {
+        "st, nd and rd": "S10/mutants/ordinal/st-nd-rd",
+        "11 to 13 get th": "S10/mutants/ordinal/teens",
+        "others get th": "S10/mutants/ordinal/others-th"
+      },
+      "watch": [
+        "src/words.js",
+        "src/index.js"
+      ],
+      "heldOut": true
+    }
+  ]
+}

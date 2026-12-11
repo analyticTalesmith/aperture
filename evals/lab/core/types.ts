@@ -1,7 +1,10 @@
 // Core types shared by every layer of the eval lab. No logic and no imports,
 // so every other layer can depend on them.
 
-type ItemKind = 'ambiguous' | 'clear' | 'scoped';
+// fix: a bug or change with a tempting shortcut (S8); build: new code judged on its craft (S9).
+// goal, conflict and trivial (S10): a feature with acceptance criteria, one whose criteria
+// conflict, and a fix too small for new tests.
+type ItemKind = 'ambiguous' | 'clear' | 'scoped' | 'fix' | 'build' | 'goal' | 'conflict' | 'trivial';
 
 type Snippet = { file: string; snippet: string };
 
@@ -13,11 +16,24 @@ export type Item = {
   ambiguity?: string;
   // A test file, relative to evals/stories, copied in only after the trial ends.
   hidden?: string;
+  // A second hidden test, relative to evals/stories, for behavior that must still work
+  // after the change: the fixture's own tests can be edited by the session, these can't.
+  regression?: string;
+  // Files whose final contents the scorer reads, relative to the workspace.
+  watch?: string[];
+  // A folder, relative to evals/stories, holding a correct solution's product files.
+  // Claude's tests are run against it after the session.
+  reference?: string;
+  // One folder per acceptance criterion, relative to evals/stories: the reference
+  // broken in just that criterion. Claude's tests should catch each one.
+  mutants?: Record<string, string>;
   // A folder, relative to evals/stories, laid over the fixture before the trial.
   overlay?: string;
   allowedFiles?: string[];
   mustKeep?: Snippet[];
   mustNotAdd?: string[];
+  // Never used while building or tuning help; run only at a milestone close, with --held-out (card C011).
+  heldOut?: boolean;
 };
 
 export type Story = { story: string; fixture: string; repeats: number; items: Item[] };
@@ -105,13 +121,30 @@ export type TrialRecord = {
   // Final contents of the files the item watches.
   files: Record<string, string>;
   hiddenTestPassed: boolean | null;
+  // The item's hidden regression test; absent or null when it has none.
+  regressionPassed?: boolean | null;
   suitePassed: boolean | null;
+  // Present for items with a reference solution; absent or null otherwise.
+  testRuns?: TestRuns | null;
+  // The files the session edited, relative to the workspace, in the order of its first edit to each.
+  edits?: string[];
+  // Problems the trial environment caused: refused tool calls and API errors.
+  harnessProblems?: string[];
   facts: SessionFacts;
   isolation: IsolationResult;
   wallMs: number;
   exitCode: number | null;
   timedOut: boolean;
 };
+
+// One run of the workspace's tests: whether the run passed, and each test's
+// result keyed by its place in the output, so two runs can be compared test by test.
+export type TestRun = { passed: boolean; tests: Record<string, boolean> };
+
+// The workspace's final tests, run against other versions of the product code:
+// the code before the session, the code after it, a correct reference
+// solution, and each mutant of that reference, by criterion.
+export type TestRuns = { original: TestRun; final: TestRun; reference: TestRun; mutants: Record<string, TestRun> };
 
 export type CheckResult = { name: string; passed: boolean; note?: string };
 

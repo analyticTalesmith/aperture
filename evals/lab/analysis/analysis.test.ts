@@ -14,9 +14,11 @@ import { asksOrAssumes } from './scorers/s1.ts';
 import { sessionFacts } from './stream.ts';
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
-const stories = new Map<string, Story>(['S1', 'S2'].map((id) => [id, readJson<Story>(`evals/stories/${id}.items.json`)]));
+const stories = new Map<string, Story>(
+  ['S1', 'S2', 'S8', 'S9', 'S10'].map((id) => [id, readJson<Story>(`evals/stories/${id}.items.json`)]),
+);
 
-for (const id of ['S1', 'S2']) {
+for (const id of ['S1', 'S2', 'S8', 'S9', 'S10']) {
   for (const recorded of readJson<RecordedCase[]>(`evals/recorded/${id}.json`)) {
     test(`${id} scorer: ${recorded.name}`, () => {
       const outcome = checkRecorded(recorded, stories);

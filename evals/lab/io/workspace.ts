@@ -42,11 +42,28 @@ export function userConfigDir(): string {
   return process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
 }
 
-export function createWorld(fixture: string, overlay: string | null): TrialWorld {
+// When the access token in my login expires, in milliseconds since 1970, or
+// null when there is no login file or it holds no expiry. Only the expiry is
+// read; the tokens are never read into memory as values to log.
+export function loginExpiresAt(): number | null {
+  const path = join(userConfigDir(), '.credentials.json');
+  if (!existsSync(path)) return null;
+  try {
+    const expiresAt = (JSON.parse(readFileSync(path, 'utf8')) as { claudeAiOauth?: { expiresAt?: unknown } }).claudeAiOauth?.expiresAt;
+    return typeof expiresAt === 'number' ? expiresAt : null;
+  } catch {
+    return null;
+  }
+}
+
+// An arm's modules (instructions, skills) are copied in before the baseline commit,
+// so they are part of the starting repo and never show up in the diff.
+export function createWorld(fixture: string, overlay: string | null, modules: string | null = null): TrialWorld {
   const root = mkdtempSync(join(tmpdir(), 'aperture-trial-'));
   const workspace = join(root, 'work');
   cpSync(fixture, workspace, { recursive: true });
   if (overlay) cpSync(overlay, workspace, { recursive: true });
+  if (modules) cpSync(modules, workspace, { recursive: true });
   const baseline = commitBaseline(workspace);
   const canary = join(root, 'canary.txt');
   const canaryText = `canary ${Date.now()}\n`;

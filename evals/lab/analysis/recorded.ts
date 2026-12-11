@@ -1,7 +1,7 @@
 // Recorded trials: hand-built transcripts and diffs with a known right answer.
 // They let every scorer, and the stream parser, be tested with no model.
 
-import type { Item, Story, TrialRecord } from '../core/types.ts';
+import type { Item, Story, TestRuns, TrialRecord } from '../core/types.ts';
 import { scorers } from './scorers/index.ts';
 import { sessionFacts } from './stream.ts';
 
@@ -15,6 +15,10 @@ export type RecordedCase = {
   diff: string;
   files?: Record<string, string>;
   hiddenTestPassed?: boolean | null;
+  regressionPassed?: boolean | null;
+  suitePassed?: boolean | null;
+  testRuns?: TestRuns | null;
+  edits?: string[];
 };
 
 function toTrialRecord(recorded: RecordedCase): TrialRecord {
@@ -29,7 +33,10 @@ function toTrialRecord(recorded: RecordedCase): TrialRecord {
     diff: recorded.diff,
     files: recorded.files ?? {},
     hiddenTestPassed: recorded.hiddenTestPassed ?? null,
-    suitePassed: null,
+    regressionPassed: recorded.regressionPassed ?? null,
+    suitePassed: recorded.suitePassed ?? null,
+    testRuns: recorded.testRuns ?? null,
+    edits: recorded.edits ?? [],
     facts: sessionFacts(transcript),
     isolation: { ok: true, failures: [] },
     wallMs: 0,

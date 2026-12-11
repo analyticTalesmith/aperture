@@ -49,6 +49,7 @@ The runner refuses to score a trial unless:
 - Good: the baseline is plain by evidence, and the evidence is stored with each trial.
 - Good: web tools, MCP servers and any tool off the allow-list are refused, so a trial can't reach the network or my accounts through Claude's tools.
 - Bad: residual risk. A copy of my login credential sits in a temp folder during each trial. It is deleted afterwards, never enters the repo, and raw results are gitignored.
+- Bad: a copied login can't be refreshed safely. A refresh inside a trial spends the refresh token my real config holds and is deleted with the trial, which logs every later trial out (RAID I5). So a trial starts only when the copied access token outlasts the trial's time limit.
 - Good: Claude's file tools can't read or write outside the workspace: two independent controls (the path-limited allow rule and Claude Code's block settings) both refuse it.
 - Bad: no OS sandbox on native Windows. Shell commands aren't covered by the file-tool block, and running tests executes code Claude wrote, which could touch any file my user account can. The canary detects a write next to the workspace but can't prevent one elsewhere. I accept this for throwaway fixtures and plain coding prompts; WSL2 is the upgrade path (RAID R8).
 - Exit cost: low.

@@ -19,6 +19,7 @@ When to write one, the anti-patterns to avoid and the review checklist are in th
 | [0009](0009-statistics-for-small-eval-runs.md) | Fix the statistics before any eval runs | Accepted | One-way |
 | [0010](0010-eval-isolation.md) | Isolate every trial, and refuse a trial that can't prove it | Accepted | Two-way |
 | [0011](0011-arm-hashes-and-otel-traces.md) | Hash every arm, and keep every trial as an OpenTelemetry trace | Accepted | Two-way |
+| [0012](0012-build-help-blind-to-the-eval.md) | Build help blind to the eval | Accepted | One-way |
 
 ## Template
 

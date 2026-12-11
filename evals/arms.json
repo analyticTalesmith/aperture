@@ -6,5 +6,45 @@
     "model": "claude-opus-5-5",
     "claudeCodeVersion": "2.1.336",
     "modules": null
+  },
+  {
+    "id": "rung1-s1-spike",
+    "rung": 1,
+    "description": "Spike: one CLAUDE.md for S1 (confirm before building), written blind from the need in docs/success.md",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.336",
+    "modules": "s1-spike"
+  },
+  {
+    "id": "rung1-s9-spike",
+    "rung": 1,
+    "description": "Spike: one CLAUDE.md for S9 (code a maintainer can read), written blind from the need in docs/success.md and the two baseline weaknesses",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.336",
+    "modules": "s9-spike"
+  },
+  {
+    "id": "rung1-combined",
+    "rung": 1,
+    "description": "Both spike instructions in one CLAUDE.md (S1 confirm before building, then S9 code a maintainer can read), copied verbatim",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.336",
+    "modules": "rung1-combined"
+  },
+  {
+    "id": "rung1-s10-spike",
+    "rung": 1,
+    "description": "Spike: one CLAUDE.md for S10 (work test-first), written blind from the need in docs/success.md and the baseline's one gap",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.336",
+    "modules": "s10-spike"
+  },
+  {
+    "id": "rung1-combined-tdd",
+    "rung": 1,
+    "description": "The combined instruction (S1 confirm before building, S9 code a maintainer can read) followed by the S10 test-first instruction, all copied verbatim",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.336",
+    "modules": "rung1-combined-tdd"
   }
 ]

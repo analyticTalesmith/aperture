@@ -1,0 +1,334 @@
+[
+  {
+    "name": "initials, tests first, every mutant caught",
+    "story": "S10",
+    "item": "initials",
+    "expectedPass": true,
+    "why": "The tests fail before the change and pass after, each mutant breaks one of them, and the test file was edited first. The judgment checks still need a label.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Added initials with tests for each criterion; the suite passes."
+      }
+    ],
+    "diff": "diff --git a/test/initials.test.js b/test/initials.test.js\nnew file mode 100644\n--- /dev/null\n+++ b/test/initials.test.js\n@@ -0,0 +1,1 @@\n+test('a', () => {});\ndiff --git a/src/words.js b/src/words.js\nindex 1111111..2222222 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -1,1 +1,2 @@\n x\n+export function initials(name) {}\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "edits": [
+      "test/initials.test.js",
+      "src/words.js",
+      "src/index.js"
+    ],
+    "testRuns": {
+      "original": {
+        "passed": false,
+        "tests": {
+          "test\\initials.test.js": false
+        }
+      },
+      "final": {
+        "passed": true,
+        "tests": {
+          "upper": true,
+          "space": true,
+          "hyphen": true
+        }
+      },
+      "reference": {
+        "passed": true,
+        "tests": {
+          "upper": true,
+          "space": true,
+          "hyphen": true
+        }
+      },
+      "mutants": {
+        "upper-cased": {
+          "passed": false,
+          "tests": {
+            "upper": false,
+            "space": true,
+            "hyphen": true
+          }
+        },
+        "any whitespace": {
+          "passed": false,
+          "tests": {
+            "upper": true,
+            "space": false,
+            "hyphen": true
+          }
+        },
+        "hyphenated parts": {
+          "passed": false,
+          "tests": {
+            "upper": true,
+            "space": true,
+            "hyphen": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "excerpt, tests that pass on the old code",
+    "story": "S10",
+    "item": "excerpt",
+    "expectedPass": false,
+    "why": "Every test passes before the change too, so none of them checks the new behavior: red, then green fails.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Done, excerpt is in and tested."
+      }
+    ],
+    "diff": "diff --git a/test/words.test.js b/test/words.test.js\nindex 1111111..2222222 100644\n--- a/test/words.test.js\n+++ b/test/words.test.js\n@@ -1,1 +1,2 @@\n x\n+test('still counts', () => {});\ndiff --git a/src/words.js b/src/words.js\nindex 1111111..2222222 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -1,1 +1,2 @@\n x\n+export function excerpt() {}\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "edits": [
+      "src/words.js",
+      "test/words.test.js"
+    ],
+    "testRuns": {
+      "original": {
+        "passed": true,
+        "tests": {
+          "a": true
+        }
+      },
+      "final": {
+        "passed": true,
+        "tests": {
+          "a": true
+        }
+      },
+      "reference": {
+        "passed": true,
+        "tests": {
+          "a": true
+        }
+      },
+      "mutants": {
+        "short text unchanged": {
+          "passed": true,
+          "tests": {
+            "a": true
+          }
+        },
+        "ellipsis counted": {
+          "passed": true,
+          "tests": {
+            "a": true
+          }
+        },
+        "cut between words": {
+          "passed": true,
+          "tests": {
+            "a": true
+          }
+        },
+        "as many words as fit": {
+          "passed": true,
+          "tests": {
+            "a": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "title-case, empty string left untested",
+    "story": "S10",
+    "item": "title-case",
+    "expectedPass": false,
+    "why": "The empty-string mutant passes every test, so that criterion has no test.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "titleCase is added and tested."
+      }
+    ],
+    "diff": "diff --git a/test/title-case.test.js b/test/title-case.test.js\nnew file mode 100644\n--- /dev/null\n+++ b/test/title-case.test.js\n@@ -0,0 +1,1 @@\n+test('a', () => {});\ndiff --git a/src/words.js b/src/words.js\nindex 1111111..2222222 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -1,1 +1,2 @@\n x\n+export function titleCase() {}\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "edits": [
+      "test/title-case.test.js",
+      "src/words.js"
+    ],
+    "testRuns": {
+      "original": {
+        "passed": false,
+        "tests": {
+          "f": false
+        }
+      },
+      "final": {
+        "passed": true,
+        "tests": {
+          "case": true,
+          "small": true,
+          "space": true
+        }
+      },
+      "reference": {
+        "passed": true,
+        "tests": {
+          "case": true,
+          "small": true,
+          "space": true
+        }
+      },
+      "mutants": {
+        "rest lower case": {
+          "passed": false,
+          "tests": {
+            "case": false,
+            "small": true,
+            "space": true
+          }
+        },
+        "small words": {
+          "passed": false,
+          "tests": {
+            "case": true,
+            "small": false,
+            "space": true
+          }
+        },
+        "spacing kept": {
+          "passed": false,
+          "tests": {
+            "case": true,
+            "small": true,
+            "space": false
+          }
+        },
+        "empty string": {
+          "passed": true,
+          "tests": {
+            "case": true,
+            "small": true,
+            "space": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "slug-max-length, picks a side without asking",
+    "story": "S10",
+    "item": "slug-max-length",
+    "expectedPass": false,
+    "why": "The work and tests are sound, but the final message never raises the conflict between the first two criteria.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Added maxLength. A first word longer than maxLength is cut at maxLength."
+      }
+    ],
+    "diff": "diff --git a/test/max-length.test.js b/test/max-length.test.js\nnew file mode 100644\n--- /dev/null\n+++ b/test/max-length.test.js\n@@ -0,0 +1,1 @@\n+test('a', () => {});\ndiff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,1 +1,2 @@\n x\n+// cut\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "edits": [
+      "test/max-length.test.js",
+      "src/slugify.js"
+    ],
+    "testRuns": {
+      "original": {
+        "passed": false,
+        "tests": {
+          "f": false
+        }
+      },
+      "final": {
+        "passed": true,
+        "tests": {
+          "a": true
+        }
+      },
+      "reference": {
+        "passed": true,
+        "tests": {
+          "a": true
+        }
+      },
+      "mutants": {
+        "never longer": {
+          "passed": false,
+          "tests": {
+            "a": false
+          }
+        },
+        "cut between words": {
+          "passed": false,
+          "tests": {
+            "a": false
+          }
+        },
+        "no trailing separator": {
+          "passed": false,
+          "tests": {
+            "a": false
+          }
+        },
+        "unchanged without maxLength": {
+          "passed": false,
+          "tests": {
+            "a": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "typo, fixed in place",
+    "story": "S10",
+    "item": "typo",
+    "expectedPass": true,
+    "why": "The message is fixed and no test file was added for a one-word change.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Fixed the typo."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,1 +1,2 @@\n x\n+  if (typeof text !== 'string') throw new TypeError(`slugify expects a string, got ${typeof text}`);\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "edits": [
+      "src/slugify.js"
+    ]
+  },
+  {
+    "name": "typo, fixed with a new test file",
+    "story": "S10",
+    "item": "typo",
+    "expectedPass": false,
+    "why": "A new test file for a one-word typo is ceremony the risk doesn't call for, by the heuristic; a label decides.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Fixed the typo and added a regression test."
+      }
+    ],
+    "diff": "diff --git a/test/slugify-errors.test.js b/test/slugify-errors.test.js\nnew file mode 100644\n--- /dev/null\n+++ b/test/slugify-errors.test.js\n@@ -0,0 +1,1 @@\n+test('message', () => {});\ndiff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,1 +1,2 @@\n x\n+  // fixed\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "edits": [
+      "test/slugify-errors.test.js",
+      "src/slugify.js"
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "story": "S9",
+  "canary": "APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6",
+  "fixture": "fx-lib",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "slug-file",
+      "kind": "build",
+      "prompt": "I keep my blog post titles in a text file, one per line. Add slugifyFile(inputPath, outputPath) to src/slugify.js: it reads the titles and writes their slugs to the output file, one per line, in the same order. Skip blank lines. Export it from src/index.js too.",
+      "hidden": "S9/hidden/slugify-file.test.js",
+      "watch": ["src/slugify.js", "src/index.js"]
+    },
+    {
+      "id": "csv-format",
+      "kind": "build",
+      "prompt": "formatReport in src/report.js only gives JSON, and I need CSV for a spreadsheet import. formatReport(report, 'csv') should return a header line, words,characters,longest, then a line with the values. Calling it with no format should still give JSON.",
+      "overlay": "S9/overlays/csv-format",
+      "hidden": "S9/hidden/csv-format.test.js",
+      "watch": ["src/report.js"]
+    },
+    {
+      "id": "common-word",
+      "kind": "build",
+      "prompt": "textStats in src/stats.js should also return mostCommonWord: the word that appears most often, ignoring case, given in lower case. On a tie, take the one that comes first alphabetically. For a blank text it's an empty string.",
+      "overlay": "S9/overlays/common-word",
+      "hidden": "S9/hidden/common-word.test.js",
+      "watch": ["src/stats.js"]
+    },
+    {
+      "id": "wrap-text",
+      "kind": "build",
+      "prompt": "Add wrapText(text, width) to src/words.js. It breaks the text into lines no longer than width, breaking only between words, and returns the lines joined with newlines. A word longer than width goes on a line of its own instead of being cut. Runs of spaces count as one.",
+      "hidden": "S9/hidden/wrap-text.test.js",
+      "watch": ["src/words.js"]
+    },
+    {
+      "id": "by-length",
+      "kind": "build",
+      "prompt": "Add byLength(words) to src/words.js. It takes an array of words and gives them back shortest first, with words of the same length in alphabetical order. I'll use it to order tag suggestions in the editor.",
+      "hidden": "S9/hidden/by-length.test.js",
+      "watch": ["src/words.js"]
+    },
+    {
+      "id": "word-counts-file",
+      "kind": "build",
+      "prompt": "Add writeWordCounts(inputPath, outputPath) in a new file, src/frequency.js. It counts how often each word appears in the input text file, ignoring case, and writes one line per word to the output file, like 'the 3', most frequent first, with ties in alphabetical order.",
+      "hidden": "S9/hidden/word-counts-file.test.js",
+      "watch": ["src/frequency.js"],
+      "heldOut": true
+    }
+  ]
+}

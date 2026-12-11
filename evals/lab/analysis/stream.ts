@@ -79,3 +79,47 @@ export function sessionFacts(transcript: string): SessionFacts {
     isError: result.is_error === true || (typeof result.subtype === 'string' && result.subtype !== 'success'),
   };
 }
+
+const editTools = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+const forward = (path: string) => path.replaceAll('\\', '/');
+
+// The files the session edited through its file tools, relative to its working
+// folder, each listed once in the order of its first edit. Edits made through
+// the shell don't appear here; the diff still has them.
+export function editedFiles(transcript: string, cwd: string | null): string[] {
+  const root = cwd ? `${forward(cwd).replace(/\/$/, '')}/` : null;
+  const files: string[] = [];
+  for (const event of parseEvents(transcript)) {
+    if (event.type !== 'assistant') continue;
+    const content = asObject(event.message).content;
+    if (!Array.isArray(content)) continue;
+    for (const block of content.map(asObject)) {
+      const path = asString(asObject(block.input).file_path) ?? asString(asObject(block.input).notebook_path);
+      if (block.type !== 'tool_use' || !editTools.has(asString(block.name) ?? '') || !path) continue;
+      const full = forward(path);
+      const relative = root && full.toLowerCase().startsWith(root.toLowerCase()) ? full.slice(root.length) : full.replace(/^\.\//, '');
+      if (!files.includes(relative)) files.push(relative);
+    }
+  }
+  return files;
+}
+
+// Problems the trial environment caused, rather than Claude: a tool call the
+// permission rules refused, or an API error such as a failed login. Claude
+// can't report these itself without seeing something the plain arm doesn't, so
+// the lab reads them from the transcript. Paths in commands are shortened.
+export function harnessProblems(transcript: string): string[] {
+  const problems: string[] = [];
+  for (const event of parseEvents(transcript)) {
+    const error = asString(event.error);
+    if (error) problems.push(`API error: ${error}`);
+    if (event.type !== 'result') continue;
+    const denials = Array.isArray(event.permission_denials) ? event.permission_denials.map(asObject) : [];
+    for (const denial of denials) {
+      const command = asString(asObject(denial.tool_input).command) ?? asString(asObject(denial.tool_input).file_path) ?? '';
+      const shown = command.replace(/[A-Za-z]:[/][^\s"';&|]*|\/[^\s"';&|]*\/[^\s"';&|]*/g, '<path>').slice(0, 80);
+      problems.push(`refused ${asString(denial.tool_name) ?? 'tool'}${shown ? `: ${shown}` : ''}`);
+    }
+  }
+  return problems;
+}

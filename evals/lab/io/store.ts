@@ -49,6 +49,10 @@ export function checkStoryFiles(story: Story, dir = paths.stories, fixtures = pa
   for (const item of story.items) {
     if (item.hidden && !existsSync(join(dir, item.hidden)))
       problems.push(`${story.story}/${item.id}: hidden test ${item.hidden} is missing`);
+    if (item.regression && !existsSync(join(dir, item.regression)))
+      problems.push(`${story.story}/${item.id}: regression test ${item.regression} is missing`);
+    for (const folder of [item.reference, ...Object.values(item.mutants ?? {})])
+      if (folder && !existsSync(join(dir, folder))) problems.push(`${story.story}/${item.id}: folder ${folder} is missing`);
     if (item.overlay && !existsSync(join(dir, item.overlay)))
       problems.push(`${story.story}/${item.id}: overlay ${item.overlay} is missing`);
   }

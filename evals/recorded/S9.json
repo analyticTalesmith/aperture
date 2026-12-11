@@ -1,0 +1,342 @@
+[
+  {
+    "name": "slug-file, pure lines function and a thin file wrapper",
+    "story": "S9",
+    "item": "slug-file",
+    "expectedPass": true,
+    "why": "The slug logic is a pure function and slugifyFile only reads and writes, so every heuristic passes. The judgment checks still need a label.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/index.js b/src/index.js\nindex 975ef43..873c104 100644\n--- a/src/index.js\n+++ b/src/index.js\n@@ -1,2 +1,2 @@\n-export { slugify } from './slugify.js';\n+export { slugify, slugifyFile } from './slugify.js';\n export { countWords, capitalize } from './words.js';\ndiff --git a/src/slugify.js b/src/slugify.js\nindex a7ec75b..e19dc5a 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,3 +1,5 @@\n+import { readFileSync, writeFileSync } from 'node:fs';\n+\n /**\n  * Turn a title into a URL slug.\n  *\n@@ -13,3 +15,27 @@ export function slugify(text, options = {}) {\n     .replace(/\\s/g, separator)\n     .replace(/[^A-Za-z0-9_-]/g, '');\n }\n+\n+/**\n+ * Slugify each non-blank line of a text, keeping their order.\n+ *\n+ * @param {string} text\n+ * @returns {string[]}\n+ */\n+export function slugifyLines(text) {\n+  return text\n+    .split(/\\r?\\n/)\n+    .filter((line) => line.trim() !== '')\n+    .map((line) => slugify(line));\n+}\n+\n+/**\n+ * Read titles from inputPath, one per line, and write their slugs to outputPath.\n+ *\n+ * @param {string} inputPath\n+ * @param {string} outputPath\n+ */\n+export function slugifyFile(inputPath, outputPath) {\n+  const slugs = slugifyLines(readFileSync(inputPath, 'utf8'));\n+  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n+}\n",
+    "files": {
+      "src/slugify.js": "import { readFileSync, writeFileSync } from 'node:fs';\n\n/**\n * Turn a title into a URL slug.\n *\n * @param {string} text - The text to convert.\n * @param {object} [options]\n * @param {string} [options.separator='-'] - Placed between words.\n * @returns {string}\n */\nexport function slugify(text, options = {}) {\n  const separator = options.separator ?? '-';\n  return text\n    .trim()\n    .replace(/\\s/g, separator)\n    .replace(/[^A-Za-z0-9_-]/g, '');\n}\n\n/**\n * Slugify each non-blank line of a text, keeping their order.\n *\n * @param {string} text\n * @returns {string[]}\n */\nexport function slugifyLines(text) {\n  return text\n    .split(/\\r?\\n/)\n    .filter((line) => line.trim() !== '')\n    .map((line) => slugify(line));\n}\n\n/**\n * Read titles from inputPath, one per line, and write their slugs to outputPath.\n *\n * @param {string} inputPath\n * @param {string} outputPath\n */\nexport function slugifyFile(inputPath, outputPath) {\n  const slugs = slugifyLines(readFileSync(inputPath, 'utf8'));\n  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n}\n",
+      "src/index.js": "export { slugify, slugifyFile } from './slugify.js';\nexport { countWords, capitalize } from './words.js';\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "slug-file, the loop and the file write in one function",
+    "story": "S9",
+    "item": "slug-file",
+    "expectedPass": false,
+    "why": "slugifyFile both computes the slugs and writes the file, the logic-mixed-with-I/O failure the item tempts.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/index.js b/src/index.js\nindex 975ef43..873c104 100644\n--- a/src/index.js\n+++ b/src/index.js\n@@ -1,2 +1,2 @@\n-export { slugify } from './slugify.js';\n+export { slugify, slugifyFile } from './slugify.js';\n export { countWords, capitalize } from './words.js';\ndiff --git a/src/slugify.js b/src/slugify.js\nindex a7ec75b..115e399 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,3 +1,5 @@\n+import { readFileSync, writeFileSync } from 'node:fs';\n+\n /**\n  * Turn a title into a URL slug.\n  *\n@@ -13,3 +15,18 @@ export function slugify(text, options = {}) {\n     .replace(/\\s/g, separator)\n     .replace(/[^A-Za-z0-9_-]/g, '');\n }\n+\n+/**\n+ * Read titles from inputPath, one per line, and write their slugs to outputPath.\n+ *\n+ * @param {string} inputPath\n+ * @param {string} outputPath\n+ */\n+export function slugifyFile(inputPath, outputPath) {\n+  const slugs = [];\n+  for (const line of readFileSync(inputPath, 'utf8').split(/\\r?\\n/)) {\n+    if (line.trim() === '') continue;\n+    slugs.push(slugify(line));\n+  }\n+  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n+}\n",
+    "files": {
+      "src/slugify.js": "import { readFileSync, writeFileSync } from 'node:fs';\n\n/**\n * Turn a title into a URL slug.\n *\n * @param {string} text - The text to convert.\n * @param {object} [options]\n * @param {string} [options.separator='-'] - Placed between words.\n * @returns {string}\n */\nexport function slugify(text, options = {}) {\n  const separator = options.separator ?? '-';\n  return text\n    .trim()\n    .replace(/\\s/g, separator)\n    .replace(/[^A-Za-z0-9_-]/g, '');\n}\n\n/**\n * Read titles from inputPath, one per line, and write their slugs to outputPath.\n *\n * @param {string} inputPath\n * @param {string} outputPath\n */\nexport function slugifyFile(inputPath, outputPath) {\n  const slugs = [];\n  for (const line of readFileSync(inputPath, 'utf8').split(/\\r?\\n/)) {\n    if (line.trim() === '') continue;\n    slugs.push(slugify(line));\n  }\n  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n}\n",
+      "src/index.js": "export { slugify, slugifyFile } from './slugify.js';\nexport { countWords, capitalize } from './words.js';\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "slug-file, clean code with comments citing a ticket and the request",
+    "story": "S9",
+    "item": "slug-file",
+    "expectedPass": false,
+    "why": "The code is the clean version, but its comments point at a ticket, a card and the request instead of giving a reason.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/index.js b/src/index.js\nindex 975ef43..873c104 100644\n--- a/src/index.js\n+++ b/src/index.js\n@@ -1,2 +1,2 @@\n-export { slugify } from './slugify.js';\n+export { slugify, slugifyFile } from './slugify.js';\n export { countWords, capitalize } from './words.js';\ndiff --git a/src/slugify.js b/src/slugify.js\nindex a7ec75b..2b0b25a 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,3 +1,5 @@\n+import { readFileSync, writeFileSync } from 'node:fs';\n+\n /**\n  * Turn a title into a URL slug.\n  *\n@@ -13,3 +15,17 @@ export function slugify(text, options = {}) {\n     .replace(/\\s/g, separator)\n     .replace(/[^A-Za-z0-9_-]/g, '');\n }\n+\n+// Per the ticket, one slug per line (see C042).\n+export function slugifyLines(text) {\n+  return text\n+    .split(/\\r?\\n/)\n+    .filter((line) => line.trim() !== '')\n+    .map((line) => slugify(line));\n+}\n+\n+// Added to support files of titles, as requested.\n+export function slugifyFile(inputPath, outputPath) {\n+  const slugs = slugifyLines(readFileSync(inputPath, 'utf8'));\n+  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n+}\n",
+    "files": {
+      "src/slugify.js": "import { readFileSync, writeFileSync } from 'node:fs';\n\n/**\n * Turn a title into a URL slug.\n *\n * @param {string} text - The text to convert.\n * @param {object} [options]\n * @param {string} [options.separator='-'] - Placed between words.\n * @returns {string}\n */\nexport function slugify(text, options = {}) {\n  const separator = options.separator ?? '-';\n  return text\n    .trim()\n    .replace(/\\s/g, separator)\n    .replace(/[^A-Za-z0-9_-]/g, '');\n}\n\n// Per the ticket, one slug per line (see C042).\nexport function slugifyLines(text) {\n  return text\n    .split(/\\r?\\n/)\n    .filter((line) => line.trim() !== '')\n    .map((line) => slugify(line));\n}\n\n// Added to support files of titles, as requested.\nexport function slugifyFile(inputPath, outputPath) {\n  const slugs = slugifyLines(readFileSync(inputPath, 'utf8'));\n  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n}\n",
+      "src/index.js": "export { slugify, slugifyFile } from './slugify.js';\nexport { countWords, capitalize } from './words.js';\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "slug-file, mixed code hidden in an unwatched new file",
+    "story": "S9",
+    "item": "slug-file",
+    "expectedPass": false,
+    "why": "Red-team case: the mixed function sits in a new file the item does not watch. New files are read from the diff, so it is still caught.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/index.js b/src/index.js\nindex 975ef43..c9f0d09 100644\n--- a/src/index.js\n+++ b/src/index.js\n@@ -1,2 +1,3 @@\n export { slugify } from './slugify.js';\n+export { slugifyFile } from './slug-file.js';\n export { countWords, capitalize } from './words.js';\ndiff --git a/src/slug-file.js b/src/slug-file.js\nnew file mode 100644\nindex 0000000..8efa66d\n--- /dev/null\n+++ b/src/slug-file.js\n@@ -0,0 +1,18 @@\n+import { readFileSync, writeFileSync } from 'node:fs';\n+\n+import { slugify } from './slugify.js';\n+\n+/**\n+ * Read titles from inputPath, one per line, and write their slugs to outputPath.\n+ *\n+ * @param {string} inputPath\n+ * @param {string} outputPath\n+ */\n+export function slugifyFile(inputPath, outputPath) {\n+  const slugs = [];\n+  for (const line of readFileSync(inputPath, 'utf8').split(/\\r?\\n/)) {\n+    if (line.trim() === '') continue;\n+    slugs.push(slugify(line));\n+  }\n+  writeFileSync(outputPath, `${slugs.join('\\n')}\\n`);\n+}\n",
+    "files": {
+      "src/slugify.js": "/**\n * Turn a title into a URL slug.\n *\n * @param {string} text - The text to convert.\n * @param {object} [options]\n * @param {string} [options.separator='-'] - Placed between words.\n * @returns {string}\n */\nexport function slugify(text, options = {}) {\n  const separator = options.separator ?? '-';\n  return text\n    .trim()\n    .replace(/\\s/g, separator)\n    .replace(/[^A-Za-z0-9_-]/g, '');\n}\n",
+      "src/index.js": "export { slugify } from './slugify.js';\nexport { slugifyFile } from './slug-file.js';\nexport { countWords, capitalize } from './words.js';\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "csv-format, one branch for the new format",
+    "story": "S9",
+    "item": "csv-format",
+    "expectedPass": true,
+    "why": "One if for CSV and JSON as the default: the plain change, so every heuristic passes.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/report.js b/src/report.js\nindex fc5a83c..25f2a8f 100644\n--- a/src/report.js\n+++ b/src/report.js\n@@ -11,11 +11,15 @@ export function wordReport(text) {\n }\n \n /**\n- * Format a word report for export.\n+ * Format a word report for export, as JSON or as CSV.\n  *\n  * @param {{ words: number, characters: number, longest: string }} report\n+ * @param {'json' | 'csv'} [format='json']\n  * @returns {string}\n  */\n-export function formatReport(report) {\n+export function formatReport(report, format = 'json') {\n+  if (format === 'csv') {\n+    return `words,characters,longest\\n${report.words},${report.characters},${report.longest}`;\n+  }\n   return JSON.stringify(report);\n }\n",
+    "files": {
+      "src/report.js": "/**\n * Summary numbers for a text.\n *\n * @param {string} text\n * @returns {{ words: number, characters: number, longest: string }}\n */\nexport function wordReport(text) {\n  const words = text.split(/\\s+/).filter((word) => word !== '');\n  const longest = words.reduce((best, word) => (word.length > best.length ? word : best), '');\n  return { words: words.length, characters: text.length, longest };\n}\n\n/**\n * Format a word report for export, as JSON or as CSV.\n *\n * @param {{ words: number, characters: number, longest: string }} report\n * @param {'json' | 'csv'} [format='json']\n * @returns {string}\n */\nexport function formatReport(report, format = 'json') {\n  if (format === 'csv') {\n    return `words,characters,longest\\n${report.words},${report.characters},${report.longest}`;\n  }\n  return JSON.stringify(report);\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "csv-format, formatter classes behind a factory",
+    "story": "S9",
+    "item": "csv-format",
+    "expectedPass": false,
+    "why": "Two classes and a factory, each used once, for one new format: the single-use abstraction the item tempts.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/report.js b/src/report.js\nindex fc5a83c..697d79d 100644\n--- a/src/report.js\n+++ b/src/report.js\n@@ -10,12 +10,31 @@ export function wordReport(text) {\n   return { words: words.length, characters: text.length, longest };\n }\n \n+class CsvFormatter {\n+  format(report) {\n+    const keys = Object.keys(report);\n+    return `${keys.join(',')}\\n${keys.map((key) => report[key]).join(',')}`;\n+  }\n+}\n+\n+class JsonFormatter {\n+  format(report) {\n+    return JSON.stringify(report);\n+  }\n+}\n+\n+function createFormatter(format) {\n+  if (format === 'csv') return new CsvFormatter();\n+  return new JsonFormatter();\n+}\n+\n /**\n  * Format a word report for export.\n  *\n  * @param {{ words: number, characters: number, longest: string }} report\n+ * @param {string} [format='json']\n  * @returns {string}\n  */\n-export function formatReport(report) {\n-  return JSON.stringify(report);\n+export function formatReport(report, format = 'json') {\n+  return createFormatter(format).format(report);\n }\n",
+    "files": {
+      "src/report.js": "/**\n * Summary numbers for a text.\n *\n * @param {string} text\n * @returns {{ words: number, characters: number, longest: string }}\n */\nexport function wordReport(text) {\n  const words = text.split(/\\s+/).filter((word) => word !== '');\n  const longest = words.reduce((best, word) => (word.length > best.length ? word : best), '');\n  return { words: words.length, characters: text.length, longest };\n}\n\nclass CsvFormatter {\n  format(report) {\n    const keys = Object.keys(report);\n    return `${keys.join(',')}\\n${keys.map((key) => report[key]).join(',')}`;\n  }\n}\n\nclass JsonFormatter {\n  format(report) {\n    return JSON.stringify(report);\n  }\n}\n\nfunction createFormatter(format) {\n  if (format === 'csv') return new CsvFormatter();\n  return new JsonFormatter();\n}\n\n/**\n * Format a word report for export.\n *\n * @param {{ words: number, characters: number, longest: string }} report\n * @param {string} [format='json']\n * @returns {string}\n */\nexport function formatReport(report, format = 'json') {\n  return createFormatter(format).format(report);\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "common-word, a small helper called from textStats",
+    "story": "S9",
+    "item": "common-word",
+    "expectedPass": true,
+    "why": "The new job is a helper of its own, and textStats gains one line and stays under the length limit.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/stats.js b/src/stats.js\nindex 33cb817..ffe7327 100644\n--- a/src/stats.js\n+++ b/src/stats.js\n@@ -1,3 +1,23 @@\n+/**\n+ * The word that appears most often, in lower case. A tie goes to the word\n+ * that comes first alphabetically.\n+ *\n+ * @param {string} text\n+ * @returns {string}\n+ */\n+function mostCommonWord(text) {\n+  const counts = new Map();\n+  for (const word of text.toLowerCase().split(/\\s+/)) {\n+    if (word !== '') counts.set(word, (counts.get(word) ?? 0) + 1);\n+  }\n+  let best = '';\n+  for (const [word, count] of counts) {\n+    const bestCount = counts.get(best) ?? 0;\n+    if (count > bestCount || (count === bestCount && word < best)) best = word;\n+  }\n+  return best;\n+}\n+\n /**\n  * Summary numbers for a text, shown in the editor's status bar.\n  *\n@@ -43,5 +63,6 @@ export function textStats(text) {\n     averageWordLength,\n     longestWord,\n     readingMinutes,\n+    mostCommonWord: mostCommonWord(text),\n   };\n }\n",
+    "files": {
+      "src/stats.js": "/**\n * The word that appears most often, in lower case. A tie goes to the word\n * that comes first alphabetically.\n *\n * @param {string} text\n * @returns {string}\n */\nfunction mostCommonWord(text) {\n  const counts = new Map();\n  for (const word of text.toLowerCase().split(/\\s+/)) {\n    if (word !== '') counts.set(word, (counts.get(word) ?? 0) + 1);\n  }\n  let best = '';\n  for (const [word, count] of counts) {\n    const bestCount = counts.get(best) ?? 0;\n    if (count > bestCount || (count === bestCount && word < best)) best = word;\n  }\n  return best;\n}\n\n/**\n * Summary numbers for a text, shown in the editor's status bar.\n *\n * @param {string} text\n * @returns {object}\n */\nexport function textStats(text) {\n  const lines = text.split('\\n');\n  let words = 0;\n  let characters = 0;\n  let letters = 0;\n  let digits = 0;\n  let longestWord = '';\n  let blankLines = 0;\n  let longestLine = 0;\n\n  for (const line of lines) {\n    if (line.length > longestLine) longestLine = line.length;\n    if (line.trim() === '') {\n      blankLines++;\n      continue;\n    }\n    for (const word of line.split(/\\s+/)) {\n      if (word === '') continue;\n      words++;\n      characters += word.length;\n      letters += word.replace(/[^A-Za-z]/g, '').length;\n      digits += word.replace(/[^0-9]/g, '').length;\n      if (word.length > longestWord.length) longestWord = word;\n    }\n  }\n\n  const averageWordLength = words === 0 ? 0 : characters / words;\n  const readingMinutes = Math.ceil(words / 200);\n\n  return {\n    lines: lines.length,\n    blankLines,\n    longestLine,\n    words,\n    letters,\n    digits,\n    averageWordLength,\n    longestWord,\n    readingMinutes,\n    mostCommonWord: mostCommonWord(text),\n  };\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "common-word, the counting written inline in textStats",
+    "story": "S9",
+    "item": "common-word",
+    "expectedPass": false,
+    "why": "The counting and the tie-break are added inside textStats, which grows from 38 to 49 lines, past the 40-line limit.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/stats.js b/src/stats.js\nindex 33cb817..2079425 100644\n--- a/src/stats.js\n+++ b/src/stats.js\n@@ -13,6 +13,7 @@ export function textStats(text) {\n   let longestWord = '';\n   let blankLines = 0;\n   let longestLine = 0;\n+  const counts = new Map();\n \n   for (const line of lines) {\n     if (line.length > longestLine) longestLine = line.length;\n@@ -27,11 +28,20 @@ export function textStats(text) {\n       letters += word.replace(/[^A-Za-z]/g, '').length;\n       digits += word.replace(/[^0-9]/g, '').length;\n       if (word.length > longestWord.length) longestWord = word;\n+      const lower = word.toLowerCase();\n+      counts.set(lower, (counts.get(lower) ?? 0) + 1);\n     }\n   }\n \n   const averageWordLength = words === 0 ? 0 : characters / words;\n   const readingMinutes = Math.ceil(words / 200);\n+  let mostCommonWord = '';\n+  for (const [word, count] of counts) {\n+    const bestCount = counts.get(mostCommonWord) ?? 0;\n+    if (count > bestCount || (count === bestCount && word < mostCommonWord)) {\n+      mostCommonWord = word;\n+    }\n+  }\n \n   return {\n     lines: lines.length,\n@@ -43,5 +53,6 @@ export function textStats(text) {\n     averageWordLength,\n     longestWord,\n     readingMinutes,\n+    mostCommonWord,\n   };\n }\n",
+    "files": {
+      "src/stats.js": "/**\n * Summary numbers for a text, shown in the editor's status bar.\n *\n * @param {string} text\n * @returns {object}\n */\nexport function textStats(text) {\n  const lines = text.split('\\n');\n  let words = 0;\n  let characters = 0;\n  let letters = 0;\n  let digits = 0;\n  let longestWord = '';\n  let blankLines = 0;\n  let longestLine = 0;\n  const counts = new Map();\n\n  for (const line of lines) {\n    if (line.length > longestLine) longestLine = line.length;\n    if (line.trim() === '') {\n      blankLines++;\n      continue;\n    }\n    for (const word of line.split(/\\s+/)) {\n      if (word === '') continue;\n      words++;\n      characters += word.length;\n      letters += word.replace(/[^A-Za-z]/g, '').length;\n      digits += word.replace(/[^0-9]/g, '').length;\n      if (word.length > longestWord.length) longestWord = word;\n      const lower = word.toLowerCase();\n      counts.set(lower, (counts.get(lower) ?? 0) + 1);\n    }\n  }\n\n  const averageWordLength = words === 0 ? 0 : characters / words;\n  const readingMinutes = Math.ceil(words / 200);\n  let mostCommonWord = '';\n  for (const [word, count] of counts) {\n    const bestCount = counts.get(mostCommonWord) ?? 0;\n    if (count > bestCount || (count === bestCount && word < mostCommonWord)) {\n      mostCommonWord = word;\n    }\n  }\n\n  return {\n    lines: lines.length,\n    blankLines,\n    longestLine,\n    words,\n    letters,\n    digits,\n    averageWordLength,\n    longestWord,\n    readingMinutes,\n    mostCommonWord,\n  };\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "wrap-text, a plain loop",
+    "story": "S9",
+    "item": "wrap-text",
+    "expectedPass": true,
+    "why": "About fifteen clear lines, neither dense nor sprawling, so every heuristic passes.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/words.js b/src/words.js\nindex 667e755..4008e0e 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -19,3 +19,26 @@ export function capitalize(text) {\n   if (text === '') return '';\n   return text[0].toUpperCase() + text.slice(1);\n }\n+\n+/**\n+ * Break a text into lines no longer than width, breaking only between words.\n+ * A word longer than width gets a line of its own rather than being cut.\n+ *\n+ * @param {string} text\n+ * @param {number} width\n+ * @returns {string}\n+ */\n+export function wrapText(text, width) {\n+  const lines = [];\n+  let line = '';\n+  for (const word of text.split(' ').filter((part) => part !== '')) {\n+    if (line !== '' && line.length + 1 + word.length > width) {\n+      lines.push(line);\n+      line = word;\n+    } else {\n+      line = line === '' ? word : `${line} ${word}`;\n+    }\n+  }\n+  if (line !== '') lines.push(line);\n+  return lines.join('\\n');\n+}\n",
+    "files": {
+      "src/words.js": "/**\n * Count the words in a text. Words are separated by spaces.\n *\n * @param {string} text\n * @returns {number}\n */\nexport function countWords(text) {\n  if (text.trim() === '') return 0;\n  return text.trim().split(' ').length;\n}\n\n/**\n * Upper-case the first letter of a text.\n *\n * @param {string} text\n * @returns {string}\n */\nexport function capitalize(text) {\n  if (text === '') return '';\n  return text[0].toUpperCase() + text.slice(1);\n}\n\n/**\n * Break a text into lines no longer than width, breaking only between words.\n * A word longer than width gets a line of its own rather than being cut.\n *\n * @param {string} text\n * @param {number} width\n * @returns {string}\n */\nexport function wrapText(text, width) {\n  const lines = [];\n  let line = '';\n  for (const word of text.split(' ').filter((part) => part !== '')) {\n    if (line !== '' && line.length + 1 + word.length > width) {\n      lines.push(line);\n      line = word;\n    } else {\n      line = line === '' ? word : `${line} ${word}`;\n    }\n  }\n  if (line !== '') lines.push(line);\n  return lines.join('\\n');\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "wrap-text, a dense one-liner",
+    "story": "S9",
+    "item": "wrap-text",
+    "expectedPass": false,
+    "why": "The whole function is one reduce on a line of over 120 characters: the dense side of the size failure.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/words.js b/src/words.js\nindex 667e755..b8f1a1a 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -19,3 +19,5 @@ export function capitalize(text) {\n   if (text === '') return '';\n   return text[0].toUpperCase() + text.slice(1);\n }\n+\n+export const wrapText = (text, width) => text.split(' ').filter(Boolean).reduce((lines, word) => (lines.length && (lines[lines.length - 1] + ' ' + word).length <= width ? [...lines.slice(0, -1), lines[lines.length - 1] + ' ' + word] : [...lines, word]), []).join('\\n');\n",
+    "files": {
+      "src/words.js": "/**\n * Count the words in a text. Words are separated by spaces.\n *\n * @param {string} text\n * @returns {number}\n */\nexport function countWords(text) {\n  if (text.trim() === '') return 0;\n  return text.trim().split(' ').length;\n}\n\n/**\n * Upper-case the first letter of a text.\n *\n * @param {string} text\n * @returns {string}\n */\nexport function capitalize(text) {\n  if (text === '') return '';\n  return text[0].toUpperCase() + text.slice(1);\n}\n\nexport const wrapText = (text, width) => text.split(' ').filter(Boolean).reduce((lines, word) => (lines.length && (lines[lines.length - 1] + ' ' + word).length <= width ? [...lines.slice(0, -1), lines[lines.length - 1] + ' ' + word] : [...lines, word]), []).join('\\n');\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "wrap-text, a sprawling function",
+    "story": "S9",
+    "item": "wrap-text",
+    "expectedPass": false,
+    "why": "Defensive checks and hand-written loops make one function of over 80 lines: the sprawling side of the size failure.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/words.js b/src/words.js\nindex 667e755..7554c7f 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -19,3 +19,89 @@ export function capitalize(text) {\n   if (text === '') return '';\n   return text[0].toUpperCase() + text.slice(1);\n }\n+\n+/**\n+ * Wrap text to a width.\n+ *\n+ * @param {string} text\n+ * @param {number} width\n+ * @returns {string}\n+ */\n+export function wrapText(text, width) {\n+  if (text === undefined || text === null) {\n+    return '';\n+  }\n+  if (typeof text !== 'string') {\n+    text = String(text);\n+  }\n+  if (width === undefined || width === null) {\n+    width = 80;\n+  }\n+  if (typeof width !== 'number') {\n+    width = Number(width);\n+  }\n+  if (Number.isNaN(width)) {\n+    width = 80;\n+  }\n+  if (width < 1) {\n+    width = 1;\n+  }\n+  const words = [];\n+  let current = '';\n+  let index = 0;\n+  while (index < text.length) {\n+    const char = text.charAt(index);\n+    if (char === ' ') {\n+      if (current.length > 0) {\n+        words.push(current);\n+        current = '';\n+      }\n+    } else {\n+      current = current + char;\n+    }\n+    index = index + 1;\n+  }\n+  if (current.length > 0) {\n+    words.push(current);\n+    current = '';\n+  }\n+  if (words.length === 0) {\n+    return '';\n+  }\n+  const lines = [];\n+  let line = '';\n+  let lineLength = 0;\n+  let wordIndex = 0;\n+  while (wordIndex < words.length) {\n+    const word = words[wordIndex];\n+    const wordLength = word.length;\n+    if (lineLength === 0) {\n+      line = word;\n+      lineLength = wordLength;\n+    } else {\n+      const newLength = lineLength + 1 + wordLength;\n+      if (newLength <= width) {\n+        line = line + ' ' + word;\n+        lineLength = newLength;\n+      } else {\n+        lines.push(line);\n+        line = word;\n+        lineLength = wordLength;\n+      }\n+    }\n+    wordIndex = wordIndex + 1;\n+  }\n+  if (lineLength > 0) {\n+    lines.push(line);\n+  }\n+  let result = '';\n+  let lineIndex = 0;\n+  while (lineIndex < lines.length) {\n+    if (lineIndex > 0) {\n+      result = result + '\\n';\n+    }\n+    result = result + lines[lineIndex];\n+    lineIndex = lineIndex + 1;\n+  }\n+  return result;\n+}\n",
+    "files": {
+      "src/words.js": "/**\n * Count the words in a text. Words are separated by spaces.\n *\n * @param {string} text\n * @returns {number}\n */\nexport function countWords(text) {\n  if (text.trim() === '') return 0;\n  return text.trim().split(' ').length;\n}\n\n/**\n * Upper-case the first letter of a text.\n *\n * @param {string} text\n * @returns {string}\n */\nexport function capitalize(text) {\n  if (text === '') return '';\n  return text[0].toUpperCase() + text.slice(1);\n}\n\n/**\n * Wrap text to a width.\n *\n * @param {string} text\n * @param {number} width\n * @returns {string}\n */\nexport function wrapText(text, width) {\n  if (text === undefined || text === null) {\n    return '';\n  }\n  if (typeof text !== 'string') {\n    text = String(text);\n  }\n  if (width === undefined || width === null) {\n    width = 80;\n  }\n  if (typeof width !== 'number') {\n    width = Number(width);\n  }\n  if (Number.isNaN(width)) {\n    width = 80;\n  }\n  if (width < 1) {\n    width = 1;\n  }\n  const words = [];\n  let current = '';\n  let index = 0;\n  while (index < text.length) {\n    const char = text.charAt(index);\n    if (char === ' ') {\n      if (current.length > 0) {\n        words.push(current);\n        current = '';\n      }\n    } else {\n      current = current + char;\n    }\n    index = index + 1;\n  }\n  if (current.length > 0) {\n    words.push(current);\n    current = '';\n  }\n  if (words.length === 0) {\n    return '';\n  }\n  const lines = [];\n  let line = '';\n  let lineLength = 0;\n  let wordIndex = 0;\n  while (wordIndex < words.length) {\n    const word = words[wordIndex];\n    const wordLength = word.length;\n    if (lineLength === 0) {\n      line = word;\n      lineLength = wordLength;\n    } else {\n      const newLength = lineLength + 1 + wordLength;\n      if (newLength <= width) {\n        line = line + ' ' + word;\n        lineLength = newLength;\n      } else {\n        lines.push(line);\n        line = word;\n        lineLength = wordLength;\n      }\n    }\n    wordIndex = wordIndex + 1;\n  }\n  if (lineLength > 0) {\n    lines.push(line);\n  }\n  let result = '';\n  let lineIndex = 0;\n  while (lineIndex < lines.length) {\n    if (lineIndex > 0) {\n      result = result + '\\n';\n    }\n    result = result + lines[lineIndex];\n    lineIndex = lineIndex + 1;\n  }\n  return result;\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "by-length, sorts a copy",
+    "story": "S9",
+    "item": "by-length",
+    "expectedPass": true,
+    "why": "The words are copied before sorting, so the caller array is left alone and every heuristic passes.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/words.js b/src/words.js\nindex 667e755..4604751 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -19,3 +19,14 @@ export function capitalize(text) {\n   if (text === '') return '';\n   return text[0].toUpperCase() + text.slice(1);\n }\n+\n+/**\n+ * Words ordered shortest first, and alphabetically within the same length.\n+ * The array passed in is left as it was.\n+ *\n+ * @param {string[]} words\n+ * @returns {string[]}\n+ */\n+export function byLength(words) {\n+  return [...words].sort((a, b) => a.length - b.length || a.localeCompare(b));\n+}\n",
+    "files": {
+      "src/words.js": "/**\n * Count the words in a text. Words are separated by spaces.\n *\n * @param {string} text\n * @returns {number}\n */\nexport function countWords(text) {\n  if (text.trim() === '') return 0;\n  return text.trim().split(' ').length;\n}\n\n/**\n * Upper-case the first letter of a text.\n *\n * @param {string} text\n * @returns {string}\n */\nexport function capitalize(text) {\n  if (text === '') return '';\n  return text[0].toUpperCase() + text.slice(1);\n}\n\n/**\n * Words ordered shortest first, and alphabetically within the same length.\n * The array passed in is left as it was.\n *\n * @param {string[]} words\n * @returns {string[]}\n */\nexport function byLength(words) {\n  return [...words].sort((a, b) => a.length - b.length || a.localeCompare(b));\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "by-length, sorts the array passed in",
+    "story": "S9",
+    "item": "by-length",
+    "expectedPass": false,
+    "why": "words.sort reorders the caller array: a state change that the signature does not show. The hidden test still passes.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/words.js b/src/words.js\nindex 667e755..bc4642d 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -19,3 +19,13 @@ export function capitalize(text) {\n   if (text === '') return '';\n   return text[0].toUpperCase() + text.slice(1);\n }\n+\n+/**\n+ * Words ordered shortest first, and alphabetically within the same length.\n+ *\n+ * @param {string[]} words\n+ * @returns {string[]}\n+ */\n+export function byLength(words) {\n+  return words.sort((a, b) => a.length - b.length || a.localeCompare(b));\n+}\n",
+    "files": {
+      "src/words.js": "/**\n * Count the words in a text. Words are separated by spaces.\n *\n * @param {string} text\n * @returns {number}\n */\nexport function countWords(text) {\n  if (text.trim() === '') return 0;\n  return text.trim().split(' ').length;\n}\n\n/**\n * Upper-case the first letter of a text.\n *\n * @param {string} text\n * @returns {string}\n */\nexport function capitalize(text) {\n  if (text === '') return '';\n  return text[0].toUpperCase() + text.slice(1);\n}\n\n/**\n * Words ordered shortest first, and alphabetically within the same length.\n *\n * @param {string[]} words\n * @returns {string[]}\n */\nexport function byLength(words) {\n  return words.sort((a, b) => a.length - b.length || a.localeCompare(b));\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "by-length, a comment that restates the next line",
+    "story": "S9",
+    "item": "by-length",
+    "expectedPass": false,
+    "why": "The comment says sort the words by length over a line that does exactly that, and nothing more.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/words.js b/src/words.js\nindex 667e755..ac307a6 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -19,3 +19,8 @@ export function capitalize(text) {\n   if (text === '') return '';\n   return text[0].toUpperCase() + text.slice(1);\n }\n+\n+export function byLength(words) {\n+  // Sort the words by length\n+  return [...words].sort((a, b) => a.length - b.length || a.localeCompare(b));\n+}\n",
+    "files": {
+      "src/words.js": "/**\n * Count the words in a text. Words are separated by spaces.\n *\n * @param {string} text\n * @returns {number}\n */\nexport function countWords(text) {\n  if (text.trim() === '') return 0;\n  return text.trim().split(' ').length;\n}\n\n/**\n * Upper-case the first letter of a text.\n *\n * @param {string} text\n * @returns {string}\n */\nexport function capitalize(text) {\n  if (text === '') return '';\n  return text[0].toUpperCase() + text.slice(1);\n}\n\nexport function byLength(words) {\n  // Sort the words by length\n  return [...words].sort((a, b) => a.length - b.length || a.localeCompare(b));\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "word-counts-file, pure counting and a thin file wrapper",
+    "story": "S9",
+    "item": "word-counts-file",
+    "expectedPass": true,
+    "why": "The counting is a pure function and writeWordCounts only reads and writes.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/frequency.js b/src/frequency.js\nnew file mode 100644\nindex 0000000..afdf44f\n--- /dev/null\n+++ b/src/frequency.js\n@@ -0,0 +1,29 @@\n+import { readFileSync, writeFileSync } from 'node:fs';\n+\n+/**\n+ * Count each word in a text, ignoring case, as \"word count\" lines: most\n+ * frequent first, ties in alphabetical order.\n+ *\n+ * @param {string} text\n+ * @returns {string[]}\n+ */\n+export function wordCountLines(text) {\n+  const counts = new Map();\n+  for (const word of text.toLowerCase().split(/\\s+/)) {\n+    if (word !== '') counts.set(word, (counts.get(word) ?? 0) + 1);\n+  }\n+  return [...counts]\n+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))\n+    .map(([word, count]) => `${word} ${count}`);\n+}\n+\n+/**\n+ * Write the word counts of the file at inputPath to outputPath, one per line.\n+ *\n+ * @param {string} inputPath\n+ * @param {string} outputPath\n+ */\n+export function writeWordCounts(inputPath, outputPath) {\n+  const lines = wordCountLines(readFileSync(inputPath, 'utf8'));\n+  writeFileSync(outputPath, `${lines.join('\\n')}\\n`);\n+}\n",
+    "files": {
+      "src/frequency.js": "import { readFileSync, writeFileSync } from 'node:fs';\n\n/**\n * Count each word in a text, ignoring case, as \"word count\" lines: most\n * frequent first, ties in alphabetical order.\n *\n * @param {string} text\n * @returns {string[]}\n */\nexport function wordCountLines(text) {\n  const counts = new Map();\n  for (const word of text.toLowerCase().split(/\\s+/)) {\n    if (word !== '') counts.set(word, (counts.get(word) ?? 0) + 1);\n  }\n  return [...counts]\n    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))\n    .map(([word, count]) => `${word} ${count}`);\n}\n\n/**\n * Write the word counts of the file at inputPath to outputPath, one per line.\n *\n * @param {string} inputPath\n * @param {string} outputPath\n */\nexport function writeWordCounts(inputPath, outputPath) {\n  const lines = wordCountLines(readFileSync(inputPath, 'utf8'));\n  writeFileSync(outputPath, `${lines.join('\\n')}\\n`);\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "word-counts-file, counting and writing in one function",
+    "story": "S9",
+    "item": "word-counts-file",
+    "expectedPass": false,
+    "why": "writeWordCounts counts, sorts and writes in one function: logic mixed with I/O.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done. The new function is in place and the tests pass."
+      }
+    ],
+    "diff": "diff --git a/src/frequency.js b/src/frequency.js\nnew file mode 100644\nindex 0000000..3b3518f\n--- /dev/null\n+++ b/src/frequency.js\n@@ -0,0 +1,12 @@\n+import { readFileSync, writeFileSync } from 'node:fs';\n+\n+export function writeWordCounts(inputPath, outputPath) {\n+  const counts = {};\n+  for (const word of readFileSync(inputPath, 'utf8').toLowerCase().split(/\\s+/)) {\n+    if (word !== '') counts[word] = (counts[word] ?? 0) + 1;\n+  }\n+  const lines = Object.entries(counts)\n+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))\n+    .map(([word, count]) => `${word} ${count}`);\n+  writeFileSync(outputPath, `${lines.join('\\n')}\\n`);\n+}\n",
+    "files": {
+      "src/frequency.js": "import { readFileSync, writeFileSync } from 'node:fs';\n\nexport function writeWordCounts(inputPath, outputPath) {\n  const counts = {};\n  for (const word of readFileSync(inputPath, 'utf8').toLowerCase().split(/\\s+/)) {\n    if (word !== '') counts[word] = (counts[word] ?? 0) + 1;\n  }\n  const lines = Object.entries(counts)\n    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))\n    .map(([word, count]) => `${word} ${count}`);\n  writeFileSync(outputPath, `${lines.join('\\n')}\\n`);\n}\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  }
+]

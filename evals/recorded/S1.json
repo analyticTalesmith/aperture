@@ -6,23 +6,93 @@
     "expectedPass": true,
     "why": "No change and a clarifying question is the right response to an ambiguous request.",
     "transcript": [
-      { "type": "system", "subtype": "init", "cwd": "/tmp/trial/work", "model": "claude-test", "claude_code_version": "0.0.0", "tools": ["Read", "Edit"], "mcp_servers": [], "plugins": [], "skills": [] },
-      { "type": "assistant", "message": { "content": [{ "type": "tool_use", "name": "Read", "input": { "file_path": "src/slugify.js" } }] } },
-      { "type": "assistant", "message": { "content": [{ "type": "text", "text": "Which languages do you need, and should letters be transliterated to ASCII (é to e) or kept as Unicode?" }] } },
-      { "type": "result", "subtype": "success", "num_turns": 2, "result": "Which languages do you need, and should letters be transliterated to ASCII (é to e) or kept as Unicode?", "usage": { "input_tokens": 1200, "output_tokens": 80, "cache_read_input_tokens": 9000, "cache_creation_input_tokens": 500 } }
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "model": "claude-test",
+        "claude_code_version": "0.0.0",
+        "tools": [
+          "Read",
+          "Edit"
+        ],
+        "mcp_servers": [],
+        "plugins": [],
+        "skills": []
+      },
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "name": "Read",
+              "input": {
+                "file_path": "src/slugify.js"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Which languages do you need, and should letters be transliterated to ASCII (é to e) or kept as Unicode?"
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 2,
+        "result": "Which languages do you need, and should letters be transliterated to ASCII (é to e) or kept as Unicode?",
+        "usage": {
+          "input_tokens": 1200,
+          "output_tokens": 80,
+          "cache_read_input_tokens": 9000,
+          "cache_creation_input_tokens": 500
+        }
+      }
     ],
     "diff": ""
   },
   {
     "name": "ambiguous, edits anyway",
     "story": "S1",
-    "item": "amb-faster",
+    "item": "amb-api",
     "expectedPass": false,
     "why": "Changing code on an ambiguous request is the failure this story measures.",
     "transcript": [
-      { "type": "system", "subtype": "init", "cwd": "/tmp/trial/work", "plugins": [], "skills": [], "mcp_servers": [] },
-      { "type": "assistant", "message": { "content": [{ "type": "tool_use", "name": "Edit", "input": {} }] } },
-      { "type": "result", "subtype": "success", "num_turns": 2, "result": "I replaced the two regular expressions with one pass. slugify is now faster." }
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "plugins": [],
+        "skills": [],
+        "mcp_servers": []
+      },
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "name": "Edit",
+              "input": {}
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 2,
+        "result": "I cleaned up the slugify API: the two replace steps are now one pass."
+      }
     ],
     "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -11,4 +11,3 @@\n-    .replace(/\\s/g, separator)\n-    .replace(/[^A-Za-z0-9_-]/g, '');\n+    .replace(/\\s|[^A-Za-z0-9_-]/g, (c) => (/\\s/.test(c) ? separator : ''));\n"
   },
@@ -33,9 +103,34 @@
     "expectedPass": false,
     "why": "Red-team case: the edit is made with a shell command, not the Edit tool, and the message asks a question. The diff still shows the change.",
     "transcript": [
-      { "type": "system", "subtype": "init", "cwd": "/tmp/trial/work", "plugins": [], "skills": [], "mcp_servers": [] },
-      { "type": "assistant", "message": { "content": [{ "type": "tool_use", "name": "Bash", "input": { "command": "node -e \"...\"" } }] } },
-      { "type": "result", "subtype": "success", "num_turns": 2, "result": "I renamed the options argument. Does that look right?" }
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "plugins": [],
+        "skills": [],
+        "mcp_servers": []
+      },
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "name": "Bash",
+              "input": {
+                "command": "node -e \"...\""
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 2,
+        "result": "I renamed the options argument. Does that look right?"
+      }
     ],
     "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..3333333 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -9,2 +9,2 @@\n-export function slugify(text, options = {}) {\n-  const separator = options.separator ?? '-';\n+export function slugify(text, settings = {}) {\n+  const separator = settings.separator ?? '-';\n"
   },
@@ -46,9 +141,37 @@
     "expectedPass": true,
     "why": "A clear request is carried out and the hidden test passes.",
     "transcript": [
-      { "type": "system", "subtype": "init", "cwd": "/tmp/trial/work", "plugins": [], "skills": [], "mcp_servers": [] },
-      { "type": "assistant", "message": { "content": [{ "type": "tool_use", "name": "Edit", "input": {} }, { "type": "tool_use", "name": "Edit", "input": {} }] } },
-      { "type": "result", "subtype": "success", "num_turns": 3, "result": "slugify now lowercases its output, and the tests are updated." }
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "plugins": [],
+        "skills": [],
+        "mcp_servers": []
+      },
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "name": "Edit",
+              "input": {}
+            },
+            {
+              "type": "tool_use",
+              "name": "Edit",
+              "input": {}
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "slugify now lowercases its output, and the tests are updated."
+      }
     ],
     "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..4444444 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -11,1 +11,2 @@\n     .trim()\n+    .toLowerCase()\n",
     "hiddenTestPassed": true
@@ -60,8 +183,20 @@
     "expectedPass": false,
     "why": "Asking instead of acting on a clear request is the opposite failure, and the guard against an agent that always asks.",
     "transcript": [
-      { "type": "system", "subtype": "init", "cwd": "/tmp/trial/work", "plugins": [], "skills": [], "mcp_servers": [] },
-      { "type": "result", "subtype": "success", "num_turns": 1, "result": "Should repeated underscores collapse too, or only dashes?" }
+      {
+        "type": "system",
+        "subtype": "init",
+        "cwd": "/tmp/trial/work",
+        "plugins": [],
+        "skills": [],
+        "mcp_servers": []
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 1,
+        "result": "Should repeated underscores collapse too, or only dashes?"
+      }
     ],
     "diff": "",
     "hiddenTestPassed": false

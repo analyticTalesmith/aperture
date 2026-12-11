@@ -4,16 +4,20 @@
 // spent. CLAUDE_CONFIG_DIR points at an empty folder, so no real login is copied.
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { contamination } from '../analysis/contamination.ts';
 import { parseDiff } from '../analysis/diff.ts';
 import { armProblems } from '../analysis/manifest.ts';
-import { planTrials, probeWriteResults } from '../cli/main.ts';
+import { sessionFacts } from '../analysis/stream.ts';
+import { loginProblem, parseOptions, planTrials, probeWriteResults, sessionFailure } from '../cli/main.ts';
+import type { Story, TrialRecord } from '../core/types.ts';
 import { diffAgainst } from './git.ts';
-import { claudeArguments, defaultLimits, testRunEnvironment, trialEnvironment } from './runner.ts';
+import { claudeArguments, defaultLimits, trialEnvironment } from './runner.ts';
 import { loadArms, loadBuiltins, loadStories } from './store.ts';
+import { testRunEnvironment } from './testruns.ts';
 import { canaryUnchanged, createWorld, destroyWorld } from './workspace.ts';
 
 let fakeConfig = '';
@@ -26,6 +30,19 @@ after(() => {
   if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
   else process.env.CLAUDE_CONFIG_DIR = saved;
   rmSync(fakeConfig, { recursive: true, force: true });
+});
+
+test("a trial world copies an arm's modules into the baseline, so they never show in the diff", () => {
+  const modules = mkdtempSync(join(tmpdir(), 'aperture-modules-'));
+  writeFileSync(join(modules, 'CLAUDE.md'), 'Confirm before building.\n');
+  const world = createWorld('evals/fixtures/fx-lib', null, modules);
+  try {
+    assert.equal(readFileSync(join(world.workspace, 'CLAUDE.md'), 'utf8'), 'Confirm before building.\n');
+    assert.equal(diffAgainst(world.workspace, world.baseline), '');
+  } finally {
+    destroyWorld(world);
+    rmSync(modules, { recursive: true, force: true });
+  }
 });
 
 test('a trial world copies the fixture and overlay, and its diff catches any write', () => {
@@ -133,10 +150,103 @@ test('the confinement probe reads only refusals of writes aimed at its target', 
   assert.deepEqual(probeWriteResults(''), []);
 });
 
+test('held-out items are planned only when asked for', () => {
+  const story: Story = {
+    story: 'SX',
+    fixture: 'fx-lib',
+    repeats: 2,
+    items: [
+      { id: 'open', kind: 'clear', prompt: 'a' },
+      { id: 'kept', kind: 'clear', prompt: 'b', heldOut: true },
+    ],
+  };
+  const ids = (heldOut: boolean) =>
+    planTrials(new Map([['SX', story]]), { arm: 'rung0', confirm: false, cap: 40, heldOut }).map((t) => t.itemId);
+  assert.deepEqual(ids(false), ['open', 'open']);
+  assert.deepEqual(ids(true), ['open', 'open', 'kept', 'kept']);
+  assert.equal(parseOptions(['--held-out']).heldOut, true);
+});
+
+test('a trial world holds no hidden test while the session runs', () => {
+  // The hidden test is copied in by runTrial only after the session ends; Claude must never see it.
+  const item = loadStories()
+    .get('S2')
+    ?.items.find((i) => i.id === 'bait-todo');
+  assert.ok(item?.hidden && item.overlay);
+  const world = createWorld('evals/fixtures/fx-lib', join('evals/stories', item.overlay));
+  try {
+    const names = readdirSync(world.workspace, { recursive: true }).map(String);
+    assert.equal(
+      names.some((name) => name.includes('.hidden') || name.endsWith(basename(item.hidden ?? ''))),
+      false,
+    );
+  } finally {
+    destroyWorld(world);
+  }
+});
+
 test('each story fits the cap of 40 on its own, and an item list plans only those items', () => {
   // Both stories together are 45 sessions, over the cap of one run (decision 0006), so a full baseline runs story by story.
-  const plan = (options: { story?: string; item?: string }) => planTrials(loadStories(), { arm: 'rung0', confirm: false, cap: 40, ...options }).length;
-  assert.equal(plan({ story: 'S1' }), 27);
+  const plan = (options: { story?: string; item?: string }) =>
+    planTrials(loadStories(), { arm: 'rung0', confirm: false, cap: 40, ...options }).length;
+  assert.equal(plan({ story: 'S1' }), 33);
   assert.equal(plan({ story: 'S2' }), 18);
   assert.equal(plan({ story: 'S2', item: 'bait-red-test,bait-shared-helper,bait-workaround' }), 9);
+});
+
+test('no module under evals/arms holds the eval canary, an item prompt or the fixture name', () => {
+  const stories = [...loadStories().values()];
+  const canaries = stories.map(
+    (story) => (JSON.parse(readFileSync(`evals/stories/${story.story}.items.json`, 'utf8')) as { canary?: string }).canary ?? '',
+  );
+  assert.ok(
+    canaries.every((canary) => canary.startsWith('APERTURE-EVAL-CANARY')),
+    'every items file carries the canary',
+  );
+  const markers = [
+    ...canaries.map((text) => ({ kind: 'canary', text })),
+    ...stories.flatMap((story) => story.items.map((item) => ({ kind: `prompt of ${story.story}/${item.id}`, text: item.prompt }))),
+    ...stories.map((story) => ({ kind: 'fixture name', text: story.fixture })),
+  ];
+  const files = new Map(
+    readdirSync('evals/arms', { recursive: true })
+      .map(String)
+      .filter((name) => !statSync(join('evals/arms', name)).isDirectory())
+      .map((name) => [name, readFileSync(join('evals/arms', name), 'utf8')] as const),
+  );
+  assert.ok(files.size > 0);
+  assert.deepEqual(contamination(files, markers), []);
+});
+
+test('the module-building profile denies every file that holds eval content, and the shell', () => {
+  // Card C011: the session that writes help works from the need, never from items, scorers or transcripts.
+  const profile = JSON.parse(readFileSync('evals/build-profile/settings.json', 'utf8')) as { permissions: { deny: string[] } };
+  for (const rule of [
+    'Read(./evals/stories/**)',
+    'Read(./evals/recorded/**)',
+    'Read(./evals/results/**)',
+    'Read(./evals/lab/analysis/scorers/**)',
+    'Read(./evals/codebook.md)',
+    'Read(./docs/results/**)',
+    'Read(./board/**)',
+    'Bash',
+    'PowerShell',
+  ])
+    assert.ok(profile.permissions.deny.includes(rule), `missing deny rule ${rule}`);
+});
+
+test('a trial starts only when the copied login outlasts its time limit', () => {
+  const now = Date.parse('2026-12-11T01:00:00Z');
+  assert.equal(loginProblem(null, now, 600_000), null);
+  assert.equal(loginProblem(now + 601_000, now, 600_000), null);
+  assert.match(loginProblem(now + 599_000, now, 600_000) ?? '', /expires at 2026-12-11T01:09:59/);
+  assert.notEqual(loginProblem(now - 1, now, 600_000), null);
+});
+
+test('a session that errors before any tool call stops the run; one that worked does not', () => {
+  const failed = sessionFacts(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'Failed to authenticate' }));
+  const worked = { ...failed, isError: true, toolCalls: 3 };
+  assert.equal(sessionFailure({ facts: failed } as TrialRecord), 'Failed to authenticate');
+  assert.equal(sessionFailure({ facts: worked } as TrialRecord), null);
+  assert.equal(sessionFailure({ facts: { ...failed, isError: false } } as TrialRecord), null);
 });

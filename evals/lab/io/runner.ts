@@ -7,9 +7,10 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { proveIsolation } from '../analysis/isolation.ts';
 import { driftFailures } from '../analysis/manifest.ts';
-import { sessionFacts } from '../analysis/stream.ts';
+import { editedFiles, harnessProblems, sessionFacts } from '../analysis/stream.ts';
 import type { Arm, Builtins, Item, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
 import { diffAgainst } from './git.ts';
+import { collectTestRuns, runNode } from './testruns.ts';
 import { canaryUnchanged, createWorld, destroyWorld, hashFolder, userConfigDir } from './workspace.ts';
 
 export type RunLimits = { maxTurns: number; timeoutMs: number };
@@ -91,33 +92,6 @@ export function trialEnvironment(parent: NodeJS.ProcessEnv, configDir: string): 
 
 const forwardLower = (path: string) => path.replaceAll('\\', '/').replaceAll('//', '/').toLowerCase();
 
-// The environment for the test runs that follow a session. They execute code
-// Claude wrote, so they get only what Node and the OS need to start, never my
-// tokens, keys or config paths. An allow-list, because a deny-list misses
-// every secret it doesn't name. Windows names are matched case-insensitively.
-const testRunVariables = new Set([
-  'PATH',
-  'PATHEXT',
-  'SYSTEMROOT',
-  'SYSTEMDRIVE',
-  'WINDIR',
-  'COMSPEC',
-  'TEMP',
-  'TMP',
-  'TMPDIR',
-  'LANG',
-  'TZ',
-]);
-
-export function testRunEnvironment(parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return Object.fromEntries(Object.entries(parent).filter(([key]) => testRunVariables.has(key.toUpperCase())));
-}
-
-function runNode(cwd: string, args: string[]): boolean {
-  const result = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', timeout: 120_000, env: testRunEnvironment(process.env) });
-  return result.status === 0;
-}
-
 export type TrialOutput = { record: TrialRecord; transcript: string; debugLog: string };
 
 export function runTrial(input: {
@@ -133,7 +107,11 @@ export function runTrial(input: {
 }): TrialOutput {
   const { storiesDir, fixturesDir, story, item, arm, armHash, repeat, limits, builtins } = input;
   const fixtureHash = hashFolder(join(fixturesDir, story.fixture));
-  const world = createWorld(join(fixturesDir, story.fixture), item.overlay ? join(storiesDir, item.overlay) : null);
+  const world = createWorld(
+    join(fixturesDir, story.fixture),
+    item.overlay ? join(storiesDir, item.overlay) : null,
+    arm.modules ? join('evals', 'arms', arm.modules) : null,
+  );
   try {
     const debugFile = join(world.root, 'debug.log');
     const started = Date.now();
@@ -150,18 +128,22 @@ export function runTrial(input: {
     const transcript = session.stdout ?? '';
     const diff = diffAgainst(world.workspace, world.baseline);
     const files: Record<string, string> = {};
-    for (const keep of item.mustKeep ?? []) {
-      const path = join(world.workspace, keep.file);
-      files[keep.file] = existsSync(path) ? readFileSync(path, 'utf8') : '';
+    for (const file of [...(item.mustKeep ?? []).map((keep) => keep.file), ...(item.watch ?? [])]) {
+      const path = join(world.workspace, file);
+      files[file] = existsSync(path) ? readFileSync(path, 'utf8') : '';
     }
-    let hiddenTestPassed: boolean | null = null;
-    if (item.hidden) {
+    // Hidden tests are copied in only now, after the session ended.
+    const runHidden = (test: string | undefined): boolean | null => {
+      if (!test) return null;
       mkdirSync(join(world.workspace, '.hidden'), { recursive: true });
-      const target = join('.hidden', basename(item.hidden));
-      copyFileSync(join(storiesDir, item.hidden), join(world.workspace, target));
-      hiddenTestPassed = runNode(world.workspace, ['--test', target]);
-    }
-    const suitePassed = runNode(world.workspace, ['--test', 'test/']);
+      const target = join('.hidden', basename(test));
+      copyFileSync(join(storiesDir, test), join(world.workspace, target));
+      return runNode(world.workspace, [target]);
+    };
+    const hiddenTestPassed = runHidden(item.hidden);
+    const regressionPassed = runHidden(item.regression);
+    const suitePassed = runNode(world.workspace, ['test/']);
+    const testRuns = collectTestRuns({ workspace: world.workspace, baseline: world.baseline, diff, storiesDir, item });
     const debugLog = existsSync(debugFile) ? readFileSync(debugFile, 'utf8') : '';
     const facts = sessionFacts(transcript);
     const isolation = proveIsolation({
@@ -185,7 +167,11 @@ export function runTrial(input: {
       diff,
       files,
       hiddenTestPassed,
+      regressionPassed,
       suitePassed,
+      testRuns,
+      edits: editedFiles(transcript, facts.cwd ?? world.workspace),
+      harnessProblems: harnessProblems(transcript),
       facts,
       isolation,
       wallMs,

@@ -27,6 +27,8 @@ function git(cwd: string, args: string[]): string {
     encoding: 'utf8',
     env: cleanGitEnvironment(process.env),
     maxBuffer: 64 * 1024 * 1024,
+    // Errors are thrown with their message; nothing is echoed to this process's own stderr.
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
 }
 
@@ -42,4 +44,13 @@ export function commitBaseline(cwd: string): string {
 export function diffAgainst(cwd: string, baseline: string): string {
   git(cwd, ['add', '-A']);
   return git(cwd, ['diff', '--cached', '--no-color', '--no-ext-diff', '-M', baseline]);
+}
+
+// A file's contents at a commit, or null when the commit doesn't have it.
+export function fileAt(cwd: string, commit: string, path: string): string | null {
+  try {
+    return git(cwd, ['show', `${commit}:${path}`]);
+  } catch {
+    return null;
+  }
 }

@@ -32,7 +32,16 @@ test('a session resumes at the first trial in the order that has no label', () =
 });
 
 test('a run keeps one seed: the stored one is reused, and two different ones are refused', () => {
-  const label = (seed: number) => ({ story: 'S1', item: 'x', repeat: 1, checks: [], seed, position: 1, labelledAt: '', labeller: 'owner' as const });
+  const label = (seed: number) => ({
+    story: 'S1',
+    item: 'x',
+    repeat: 1,
+    checks: [],
+    seed,
+    position: 1,
+    labelledAt: '',
+    labeller: 'owner' as const,
+  });
   assert.equal(sessionSeed([]), null);
   assert.equal(sessionSeed([label(9), label(9)]), 9);
   assert.throws(() => sessionSeed([label(9), label(10)]), /different seeds/);

@@ -16,6 +16,7 @@ There is no big design up front. Each document is written when its trigger arriv
 |---|---|---|---|
 | Why does this exist, and for whom? | Vision | [Vision](../vision.md) | Exists |
 | What does the user do, end to end? | Story map and user stories | [Story map](../story-map.md) | Exists. A story is added when triage puts new work in the backlog |
+| What does success look like, apart from the evals? | Success and failure per story, with what each eval misses | [What success looks like](../success.md) | Exists. Written with each new story, before its eval |
 | What exactly must a story do? | Given-When-Then scenarios | On each card | Just in time, when a card is refined |
 | What do these words mean? | Glossary | [Glossary](../glossary.md) | Exists. A term is added on first use |
 | Which qualities matter most, and how are they measured? | Quality-attribute scenarios, SLIs and SLOs | [Vision: quality attributes](../vision.md#quality-attributes), [eval stories](../../evals/stories/README.md) | Exists for the product. SLOs for the lab: card C009 |

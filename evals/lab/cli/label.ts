@@ -42,7 +42,8 @@ export async function labelRun(runDir: string, terminal: Terminal, stories: Read
     const asked = judgmentChecks(story, item);
     if (!asked) throw new Error(`Story ${story} has no scorer, so it has no sub-checks to label.`);
     terminal.print(renderView(view, index + 1, order.length));
-    if (asked.length === 0) terminal.print('Nothing to judge here: every check on this trial is mechanical. Leave a note if the criteria look wrong.');
+    if (asked.length === 0)
+      terminal.print('Nothing to judge here: every check on this trial is mechanical. Leave a note if the criteria look wrong.');
     const checks: Label['checks'] = [];
     for (const name of asked) {
       let answer: boolean | null = null;

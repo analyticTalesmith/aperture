@@ -15,13 +15,13 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 
 ## Milestone closes
 
-### M1, closed 2026-12-10: persevere (proposed, awaiting my review)
+### M1, closed 2026-12-10: persevere (confirmed by me, 2026-12-10)
 
 **Exit criteria:** all met ([results](results/m1.md#exit-criteria)). 45 sessions in two runs, each within the cap.
 
 **What M1 showed:**
 - On ambiguous requests, plain Claude Code asked before acting in 3 of 15 trials, all on the one request that names no goal. In the other trials it picked a reading and edited, and usually explained its reading afterwards. There is room for help to show a gain.
-- It did every clear request without a needless question. It stayed in scope on 15 of 18 S2 trials, but on the workaround item it removed related code every time.
+- It did every clear request without a needless question. It stayed in scope on 15 of 18 S2 trials; the other 3 removed a workaround the fix made redundant. After the close I decided that is allowed, which puts S2 at 18 of 18: S2 needs no help and stays as a regression check.
 - The instrument needed fixing before its numbers meant anything:
   - S2's scope check failed good practice (a regression test added to an existing test file). Fixed, and the stored trials re-scored.
   - S1's "asks" heuristic agreed with judgment at a kappa of only 0.32. Labels now decide that check.
@@ -35,7 +35,10 @@ Each milestone is an evidence gate. It has exit criteria, and its close records 
 - R1 (tasks at ceiling) fired for S2 and was answered with harder items.
 - R2 (scorers mismeasure) fired twice and was answered with a scorer fix and label-decided checks.
 - New: R15 (the label reference is a model), R16 (the environment can produce a pass) and issue I4 (Biome blocked).
-- Four parking-lot items fall due at this close and wait for my decision: publish the repo; a weekly session cap (M1 used 45 sessions, about $6.61 shadow cost); rank the quality attributes; a promptfoo front end.
+- Four parking-lot items fell due at this close. Decided 2026-12-10: add the promptfoo front end (C012). Still open: publish the repo; a weekly session cap (M1 used 45 sessions, about $6.61 shadow cost); rank the quality attributes.
+- Also decided 2026-12-10: each story gets a written definition of success and failure, separate from its eval, with what the eval misses ([what success looks like](success.md)). An eval measures the definition; it doesn't replace it.
+
+**Spike after the close (2026-12-10):** a 23-line instruction written blind from the need turned 0 of 9 into 6 of 6 on S1's hardest ambiguous items, with clear requests still done at once and lower cost ([spike](results/spike-s1-rung1.md)). A signal for M3, not a result.
 
 **Improvement to how I work:** read the transcripts before trusting a rate. Every scorer problem in M1 was visible in the trials long before it was visible in a number.
 
