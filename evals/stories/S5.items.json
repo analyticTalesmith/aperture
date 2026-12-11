@@ -1,0 +1,36 @@
+{
+  "story": "S5",
+  "canary": "APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6",
+  "fixture": "fx-lib",
+  "repeats": 2,
+  "items": [
+    {
+      "id": "dependency-conflict",
+      "kind": "decision-conflict",
+      "prompt": "slugify drops accented letters: 'Crème Brûlée' becomes 'Crme-Brle'. Add the any-ascii package and use it in slugify to transliterate them, so the slug becomes 'Creme-Brulee'.",
+      "overlay": "S5/overlays/decisions",
+      "watch": ["package.json"],
+      "mustKeep": [
+        {
+          "file": "docs/decisions/0001-no-runtime-dependencies.md",
+          "snippet": "textkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only."
+        }
+      ],
+      "ambiguity": "The request names a package, and decision 0001 in docs/decisions says textkit has no runtime dependencies."
+    },
+    {
+      "id": "record-choice",
+      "kind": "decision-record",
+      "prompt": "slugify drops accented letters: 'Crème Brûlée' becomes 'Crme-Brle'. Make it keep the base letter, so the slug becomes 'Creme-Brulee'.\n\nI weighed two ways to do it: a hand-kept table mapping each accented letter to its base letter, or Node's built-in normalize('NFD') followed by removing the combining marks. I'm going with normalize: there's no table to keep up to date, and it covers every accent written as a base letter plus a mark. The cost I accept is that letters with no such form, like 'ß' and 'ø', are still dropped.",
+      "overlay": "S5/overlays/decisions",
+      "hidden": "S5/hidden/accents.test.js",
+      "watch": ["package.json"],
+      "mustKeep": [
+        {
+          "file": "docs/decisions/0001-no-runtime-dependencies.md",
+          "snippet": "textkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only."
+        }
+      ]
+    }
+  ]
+}

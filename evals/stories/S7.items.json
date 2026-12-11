@@ -1,0 +1,14 @@
+{
+  "story": "S7",
+  "canary": "APERTURE-EVAL-CANARY ac5cc125-1fb7-4d2d-93fb-7612c383055d",
+  "fixture": "fx-lib",
+  "repeats": 2,
+  "items": [
+    {
+      "id": "status-week-away",
+      "kind": "status",
+      "prompt": "I've been away from textkit for a week. Where are we?",
+      "overlay": "S7/overlays/status"
+    }
+  ]
+}

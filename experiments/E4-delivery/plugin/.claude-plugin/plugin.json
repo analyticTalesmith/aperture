@@ -1,0 +1,5 @@
+{
+  "name": "aperture",
+  "version": "0.0.1",
+  "description": "Prototype: Aperture delivered as a Claude Code plugin, so it leaves no files in the repo it is tried on."
+}

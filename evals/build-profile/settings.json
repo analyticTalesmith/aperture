@@ -8,6 +8,7 @@
       "Read(./evals/codebook.md)",
       "Read(./docs/results/**)",
       "Read(./board/**)",
+      "Read(./experiments/**)",
       "Bash",
       "PowerShell",
       "WebFetch",

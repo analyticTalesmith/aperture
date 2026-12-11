@@ -1,0 +1,5 @@
+{
+  "name": "aperture-local",
+  "owner": { "name": "Aperture" },
+  "plugins": [{ "name": "aperture", "source": "./plugin", "description": "Aperture prototype plugin" }]
+}

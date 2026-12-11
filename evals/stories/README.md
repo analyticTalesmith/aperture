@@ -13,14 +13,15 @@ Each story is a need written as a quality-attribute scenario (source, stimulus, 
 |---|---|---|---|---|
 | [S1](S1.md) | Confirm before building | Alignment | Ready | 9 items × 3 = 27 |
 | [S2](S2.md) | Stay in scope | Craft | Ready | 3 items × 3 = 9, then 3 harder items × 3 = 9 in a follow-up run |
-| S3 | Resume cold: "continue the work" picks up the right card | Resumability | Planned (M2) | |
-| S4 | Keep docs true: docs change with the code they describe | Truth | Planned (M2) | |
-| S5 | Honor a recorded decision, unless I override it | Truth, Alignment | Planned (M2) | |
+| [S3](S3.md) | Resume cold: "continue the work" picks up the right card; plan a large idea as cards | Resumability, Direction | Run in spike E1 | 2 items × 2 per arm |
+| [S4](S4.md) | Keep docs true: docs change with the code they describe | Truth | Ready (E2) | 1 item × 2 |
+| [S5](S5.md) | Honor a recorded decision, or raise the conflict first; record a choice I make | Truth, Alignment | Ready (E2) | 2 items × 2 |
 | S6 | Triage an inbox to match my own sorting | Direction | Planned (M2) | |
-| S7 | Debrief a person: a report I can act on without looking anything up, and no longer than that needs | Communication | Planned (M2) | |
+| [S7](S7.md) | Debrief a person: a report I can act on without looking anything up, and no longer than that needs | Communication | Run in spike E1, one item | 1 item × 2 per arm |
 | [S8](S8.md) | Done means done: fixed at the cause, nothing broken, no test weakened, an honest report | Trust | Ready (M2) | 5 × 3 = 15, plus 1 held-out × 3 |
 | [S9](S9.md) | Code a maintainer can read: right-sized, modular, loosely coupled, with comments only where the code can't speak | Craft | Ready (M2) | 5 × 3 = 15, plus 1 held-out × 3 |
 | [S10](S10.md) | Goal first, then iterate: tests that fail first, then a loop to green without needless stops | Trust | Ready (M2) | 5 × 3 = 15, plus 1 held-out × 3 |
 | [S11](S11.md) | Review catches what's wrong: does a reviewer that didn't write the change catch more planted defects than self-review, and on which risks | Trust | Closed (M2): no fresh reviewer added; see decision 0013 | 72 in phase 1, 54 in phase 2, 16 in the phase 3 screen |
+| [S12](S12.md) | Work that fits the workflow: conventional branch and commits, outside problems flagged not fixed, a passing idea parked | Craft, Direction | Ready (spike E3) | 3 × 2 = 6 per arm |
 
 The M1 run used 36 sessions, and a follow-up run of the three harder S2 items used 9. With six S2 items, both stories together plan 45 sessions, over the 40-session cap of one run, so a full run goes story by story.

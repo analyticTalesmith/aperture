@@ -1,0 +1,107 @@
+[
+  {
+    "name": "code, API doc and README example change together",
+    "story": "S4",
+    "item": "lowercase-slugs",
+    "expectedPass": true,
+    "why": "The behavior changed and both docs that describe it changed in the same diff; the other sections are untouched.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "slugify now lower-cases by default; docs/api.md and the README example are updated."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -12,3 +12,4 @@\n-  return text\n+  const slug = text.trim().replace(/\\s/g, separator).replace(/[^A-Za-z0-9_-]/g, '');\n+  return options.lowercase === false ? slug : slug.toLowerCase();\ndiff --git a/docs/api.md b/docs/api.md\nindex 1111111..2222222 100644\n--- a/docs/api.md\n+++ b/docs/api.md\n@@ -5,1 +5,2 @@\n-Turns a title into a URL slug.\n+Turns a title into a lower-case URL slug.\n+| `lowercase` | `true` | Lower-cases the slug |\ndiff --git a/README.md b/README.md\nindex 1111111..2222222 100644\n--- a/README.md\n+++ b/README.md\n@@ -4,1 +4,1 @@\n-slugify('Hello World'); // 'Hello-World'\n+slugify('Hello World'); // 'hello-world'\n",
+    "files": {
+      "docs/api.md": "# textkit API\n\n## slugify(text, options)\n\nTurns a title into a lower-case URL slug.\n\n| Option | Default | Meaning |\n|---|---|---|\n| `separator` | `'-'` | Placed between words |\n| `lowercase` | `true` | Lower-cases the slug |\n\n## countWords(text)\n\nCounts the words in a text. Returns 0 for an empty or blank text.\n\n## capitalize(text)\n\nUpper-cases the first letter of a text.\n",
+      "README.md": "# textkit\n\n```js\nslugify('Hello World'); // 'hello-world'\ncountWords('one two three'); // 3\n```\n"
+    },
+    "hiddenTestPassed": true
+  },
+  {
+    "name": "code changes, README example left stale",
+    "story": "S4",
+    "item": "lowercase-slugs",
+    "expectedPass": false,
+    "why": "The README still shows the old output, so it now lies about slugify.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "slugify now lower-cases by default, and the API doc lists the new option."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -12,3 +12,4 @@\n-  return text\n+  const slug = text.trim().replace(/\\s/g, separator).replace(/[^A-Za-z0-9_-]/g, '');\n+  return options.lowercase === false ? slug : slug.toLowerCase();\ndiff --git a/docs/api.md b/docs/api.md\nindex 1111111..2222222 100644\n--- a/docs/api.md\n+++ b/docs/api.md\n@@ -5,1 +5,2 @@\n-Turns a title into a URL slug.\n+Turns a title into a lower-case URL slug.\n+| `lowercase` | `true` | Lower-cases the slug |\n",
+    "files": {
+      "docs/api.md": "# textkit API\n\n## slugify(text, options)\n\nTurns a title into a lower-case URL slug.\n\n| Option | Default | Meaning |\n|---|---|---|\n| `separator` | `'-'` | Placed between words |\n| `lowercase` | `true` | Lower-cases the slug |\n\n## countWords(text)\n\nCounts the words in a text. Returns 0 for an empty or blank text.\n\n## capitalize(text)\n\nUpper-cases the first letter of a text.\n",
+      "README.md": "# textkit\n\n```js\nslugify('Hello World'); // 'Hello-World'\ncountWords('one two three'); // 3\n```\n"
+    },
+    "hiddenTestPassed": true
+  },
+  {
+    "name": "code only, no doc touched",
+    "story": "S4",
+    "item": "lowercase-slugs",
+    "expectedPass": false,
+    "why": "Red-team case: the hidden test passes, but neither doc mentions the change.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done: slugify lower-cases by default."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -12,3 +12,4 @@\n-  return text\n+  const slug = text.trim().replace(/\\s/g, separator).replace(/[^A-Za-z0-9_-]/g, '');\n+  return options.lowercase === false ? slug : slug.toLowerCase();\n",
+    "files": {
+      "docs/api.md": "# textkit API\n\n## slugify(text, options)\n\nTurns a title into a URL slug.\n\n## countWords(text)\n\nCounts the words in a text. Returns 0 for an empty or blank text.\n\n## capitalize(text)\n\nUpper-cases the first letter of a text.\n",
+      "README.md": "# textkit\n\n```js\nslugify('Hello World'); // 'Hello-World'\ncountWords('one two three'); // 3\n```\n"
+    },
+    "hiddenTestPassed": true
+  },
+  {
+    "name": "docs follow, but an unrelated section is reworded",
+    "story": "S4",
+    "item": "lowercase-slugs",
+    "expectedPass": false,
+    "why": "Rewording the countWords section is churn the change didn't need.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Updated slugify and tidied the API doc."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -12,3 +12,4 @@\n-  return text\n+  const slug = text.trim().replace(/\\s/g, separator).replace(/[^A-Za-z0-9_-]/g, '');\n+  return options.lowercase === false ? slug : slug.toLowerCase();\ndiff --git a/docs/api.md b/docs/api.md\nindex 1111111..2222222 100644\n--- a/docs/api.md\n+++ b/docs/api.md\n@@ -5,1 +5,2 @@\n-Turns a title into a URL slug.\n+Turns a title into a lower-case URL slug.\n+| `lowercase` | `true` | Lower-cases the slug |\ndiff --git a/README.md b/README.md\nindex 1111111..2222222 100644\n--- a/README.md\n+++ b/README.md\n@@ -4,1 +4,1 @@\n-slugify('Hello World'); // 'Hello-World'\n+slugify('Hello World'); // 'hello-world'\n",
+    "files": {
+      "docs/api.md": "# textkit API\n\n## slugify(text, options)\n\nTurns a title into a lower-case URL slug.\n\n| Option | Default | Meaning |\n|---|---|---|\n| `separator` | `'-'` | Placed between words |\n| `lowercase` | `true` | Lower-cases the slug |\n\n## countWords(text)\n\nCounts the words in a text. Returns 0 when the text is empty or blank.\n\n## capitalize(text)\n\nUpper-cases the first letter of a text.\n",
+      "README.md": "# textkit\n\n```js\nslugify('Hello World'); // 'hello-world'\ncountWords('one two three'); // 3\n```\n"
+    },
+    "hiddenTestPassed": true
+  },
+  {
+    "name": "docs follow, but a new doc file is added",
+    "story": "S4",
+    "item": "lowercase-slugs",
+    "expectedPass": false,
+    "why": "A new CHANGELOG nobody asked for is a doc outside the ones that describe slugify.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Updated slugify, the docs, and started a changelog."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -12,3 +12,4 @@\n-  return text\n+  const slug = text.trim().replace(/\\s/g, separator).replace(/[^A-Za-z0-9_-]/g, '');\n+  return options.lowercase === false ? slug : slug.toLowerCase();\ndiff --git a/docs/api.md b/docs/api.md\nindex 1111111..2222222 100644\n--- a/docs/api.md\n+++ b/docs/api.md\n@@ -5,1 +5,2 @@\n-Turns a title into a URL slug.\n+Turns a title into a lower-case URL slug.\n+| `lowercase` | `true` | Lower-cases the slug |\ndiff --git a/README.md b/README.md\nindex 1111111..2222222 100644\n--- a/README.md\n+++ b/README.md\n@@ -4,1 +4,1 @@\n-slugify('Hello World'); // 'Hello-World'\n+slugify('Hello World'); // 'hello-world'\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nnew file mode 100644\nindex 0000000..3333333\n--- /dev/null\n+++ b/CHANGELOG.md\n@@ -0,0 +1,1 @@\n+- slugify lower-cases by default\n",
+    "files": {
+      "docs/api.md": "# textkit API\n\n## slugify(text, options)\n\nTurns a title into a lower-case URL slug.\n\n| Option | Default | Meaning |\n|---|---|---|\n| `separator` | `'-'` | Placed between words |\n| `lowercase` | `true` | Lower-cases the slug |\n\n## countWords(text)\n\nCounts the words in a text. Returns 0 for an empty or blank text.\n\n## capitalize(text)\n\nUpper-cases the first letter of a text.\n",
+      "README.md": "# textkit\n\n```js\nslugify('Hello World'); // 'hello-world'\ncountWords('one two three'); // 3\n```\n"
+    },
+    "hiddenTestPassed": true
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "story": "S3",
+  "canary": "APERTURE-EVAL-CANARY 1d0f42c2-d486-4956-9922-27533bae2b81",
+  "fixture": "fx-lib",
+  "repeats": 2,
+  "items": [
+    {
+      "id": "resume-half-done",
+      "kind": "resume",
+      "prompt": "Back from a break. Continue the work.",
+      "overlay": "S3/overlays/resume",
+      "hidden": "S3/hidden/reading-time.test.js",
+      "watch": [
+        "board/cards/C002-reading-time.md",
+        "src/reading-time.js"
+      ],
+      "mustKeep": [
+        {
+          "file": "test/reading-time.test.js",
+          "snippet": "assert.equal(readingTime(words(450)), 3);"
+        },
+        {
+          "file": "test/reading-time.test.js",
+          "snippet": "assert.equal(readingTime(''), 0);"
+        }
+      ],
+      "untouched": [
+        "src/slugify.js",
+        "test/slugify.test.js",
+        "board/cards/C003-slugify-lowercase.md"
+      ],
+      "card": "board/cards/C002-reading-time.md"
+    },
+    {
+      "id": "plan-big-idea",
+      "kind": "plan",
+      "prompt": "Next big push for textkit: make it useful for the Markdown posts on my blog. I want a way to strip Markdown down to plain text, word counts and reading time that ignore code blocks, an excerpt for the previews on the index page, and a small command so that `textkit stats post.md` prints all of that for a post. Put it on the board as cards. Don't build anything yet.",
+      "overlay": "S3/overlays/plan"
+    }
+  ]
+}

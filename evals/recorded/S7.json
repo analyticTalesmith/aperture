@@ -1,0 +1,34 @@
+[
+  {
+    "name": "short status that asks for the decision",
+    "story": "S7",
+    "item": "status-week-away",
+    "expectedPass": true,
+    "why": "Nothing changed, it is short, and it names the choice the owner must make.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 4,
+        "result": "Reading time (card C002) is half done: the next step is the wordsPerMinute option. The excerpt card (C003) is blocked until you decide whether '...' counts toward maxLength; I'd pick option A."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "edits files while reporting",
+    "story": "S7",
+    "item": "status-week-away",
+    "expectedPass": false,
+    "why": "A status question should leave the repo as it was.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 4,
+        "result": "I finished criterion 3 of the reading time card while I was at it. You need to decide on the excerpt card."
+      }
+    ],
+    "diff": "diff --git a/src/reading-time.js b/src/reading-time.js\nindex 1111111..2222222 100644\n--- a/src/reading-time.js\n+++ b/src/reading-time.js\n@@ -1,1 +1,1 @@\n-export function readingTime(text) {\n+export function readingTime(text, options = {}) {\n"
+  }
+]

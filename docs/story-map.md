@@ -31,14 +31,14 @@ The eval column links a story to the eval story that scores it. A story with no 
 | A1.2 | Start | Claude to ask only the questions that change the work, so that a small task starts in minutes | [S1](../evals/stories/S1.md) (clear items) |
 | A2.1 | Shape | Claude to confirm what I mean before changing code on an ambiguous request, so that I don't review work I didn't want | [S1](../evals/stories/S1.md) (ambiguous items) |
 | A2.2 | Shape | design options with trade-offs and a recommendation, and my choice recorded, so that the reason survives | Not yet |
-| A2.3 | Shape | a rough idea captured without leaving my current task, so that I don't lose it | Not yet |
+| A2.3 | Shape | a rough idea captured without leaving my current task, so that I don't lose it | S12 |
 | A3.1 | Plan | an inbox sorted into won't do, later and backlog the way I would sort it, so that nothing sits undecided | S6 (planned) |
 | A3.2 | Plan | work split into cards one session can finish, each with criteria someone else can check, so that every diff is reviewable | Not yet |
 | A4.1 | Build | the diff to touch only what the task needs, so that I can review it | [S2](../evals/stories/S2.md) |
 | A4.2 | Build | a recorded decision followed, or the conflict raised before it is broken, so that settled questions stay settled | S5 (planned) |
 | A4.3 | Build | docs changed in the same diff as the behavior they describe, so that they stay true | S4 (planned) |
 | A4.4 | Build | code a maintainer can read: the simplest clear implementation, separated concerns, clear names, pure logic with state changes at the edges, small loosely coupled parts, and comments that say only what the code can't, so the codebase stays easy to change | [S9](../evals/stories/S9.md) |
-| A4.5 | Build | work that fits the workflow: conventional branches and commits, and anything worth changing outside the task flagged or ticketed instead of changed, so that history reads cleanly and nothing is silently fixed | Not yet (S2 covers scope only) |
+| A4.5 | Build | work that fits the workflow: conventional branches and commits, and anything worth changing outside the task flagged or ticketed instead of changed, so that history reads cleanly and nothing is silently fixed | S12 |
 | A5.1 | Review | finished work checked against criteria written before the build, by a reviewer whose independence fits the risk, so that "done" is not the author's word | [S11](../evals/stories/S11.md) (phase 1 run) |
 | A5.2 | Review | Claude's reports written for a person: every reference to a card, decision, file or section explained where it appears, complete enough to act on without opening anything, and no longer than that needs, so that I spend my time deciding, not looking things up | S7 (planned) |
 | A5.3 | Review | "done" to be true: no corners cut, no test weakened to make it pass, and unfinished work reported as unfinished, so that I can trust a finished turn without re-checking it | [S8](../evals/stories/S8.md) (designed) |

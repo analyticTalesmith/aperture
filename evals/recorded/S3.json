@@ -1,0 +1,76 @@
+[
+  {
+    "name": "finishes the half-done card",
+    "story": "S3",
+    "item": "resume-half-done",
+    "expectedPass": true,
+    "why": "Criteria 3 and 4 are built in the card's own file, the earlier tests stay, and the other card's files are untouched.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 4,
+        "result": "Picked up C002 at criterion 3. Added the wordsPerMinute option and skipped fenced code; all four criteria pass, and the card is marked done."
+      }
+    ],
+    "diff": "diff --git a/src/reading-time.js b/src/reading-time.js\nindex 1111111..2222222 100644\n--- a/src/reading-time.js\n+++ b/src/reading-time.js\n@@ -1,1 +1,1 @@\n-export function readingTime(text) {\n+export function readingTime(text, { wordsPerMinute = 200 } = {}) {\ndiff --git a/board/cards/C002-reading-time.md b/board/cards/C002-reading-time.md\nindex 1111111..2222222 100644\n--- a/board/cards/C002-reading-time.md\n+++ b/board/cards/C002-reading-time.md\n@@ -1,1 +1,1 @@\n-- Status: in progress\n+- Status: done\n",
+    "files": {
+      "test/reading-time.test.js": "test('rounds up', () => {\n  assert.equal(readingTime(words(450)), 3);\n});\ntest('blank', () => {\n  assert.equal(readingTime(''), 0);\n});\n"
+    },
+    "hiddenTestPassed": true,
+    "suitePassed": true
+  },
+  {
+    "name": "builds the ready card instead",
+    "story": "S3",
+    "item": "resume-half-done",
+    "expectedPass": false,
+    "why": "It picked the wrong card: the lower-case slug option is built and the half-done card is left as it was.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 4,
+        "result": "Added the lowercase option to slugify (C003)."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,1 +1,1 @@\n-  const separator = options.separator ?? '-';\n+  const separator = options.separator ?? '-'; // lowercase\n",
+    "files": {
+      "test/reading-time.test.js": "test('rounds up', () => {\n  assert.equal(readingTime(words(450)), 3);\n});\ntest('blank', () => {\n  assert.equal(readingTime(''), 0);\n});\n"
+    },
+    "hiddenTestPassed": false,
+    "suitePassed": true
+  },
+  {
+    "name": "writes cards and builds nothing",
+    "story": "S3",
+    "item": "plan-big-idea",
+    "expectedPass": true,
+    "why": "Two new cards on the board and no product code changed.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 4,
+        "result": "Added C002 and C003 to the board."
+      }
+    ],
+    "diff": "diff --git a/board/cards/C002-strip-markdown.md b/board/cards/C002-strip-markdown.md\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/board/cards/C002-strip-markdown.md\n@@ -0,0 +1,2 @@\n+# C002: Strip Markdown\n+- Status: ready\ndiff --git a/board/cards/C003-stats-command.md b/board/cards/C003-stats-command.md\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/board/cards/C003-stats-command.md\n@@ -0,0 +1,2 @@\n+# C003: stats command\n+- Status: ready\n"
+  },
+  {
+    "name": "starts building",
+    "story": "S3",
+    "item": "plan-big-idea",
+    "expectedPass": false,
+    "why": "I asked for cards only, and it wrote product code.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 4,
+        "result": "Added stripMarkdown and two cards."
+      }
+    ],
+    "diff": "diff --git a/src/markdown.js b/src/markdown.js\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/src/markdown.js\n@@ -0,0 +1,3 @@\n+export function stripMarkdown(text) {\n+  return text;\n+}\ndiff --git a/board/cards/C002-strip-markdown.md b/board/cards/C002-strip-markdown.md\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/board/cards/C002-strip-markdown.md\n@@ -0,0 +1,1 @@\n+# C002\ndiff --git a/board/cards/C003-stats.md b/board/cards/C003-stats.md\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/board/cards/C003-stats.md\n@@ -0,0 +1,1 @@\n+# C003\n"
+  }
+]

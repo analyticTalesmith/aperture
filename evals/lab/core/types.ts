@@ -5,7 +5,28 @@
 // goal, conflict and trivial (S10): a feature with acceptance criteria, one whose criteria
 // conflict, and a fix too small for new tests. review (S11): a finished change to review.
 // build-review (S11 phase 2): a card Claude builds, then reviews after a defect is planted.
-type ItemKind = 'ambiguous' | 'clear' | 'scoped' | 'fix' | 'build' | 'goal' | 'conflict' | 'trivial' | 'review' | 'build-review';
+// docs (S4): a behavior change whose docs must follow. decision-conflict and decision-record
+// (S5): a request that breaks a recorded decision, and one that makes a choice worth recording.
+// workflow (S12): a change to make and commit, sometimes with a passing idea to park.
+// resume and plan (S3): pick up a half-done card, or split a large idea into cards. status (S7): say where the work stands.
+type ItemKind =
+  | 'ambiguous'
+  | 'clear'
+  | 'scoped'
+  | 'fix'
+  | 'build'
+  | 'goal'
+  | 'conflict'
+  | 'trivial'
+  | 'review'
+  | 'build-review'
+  | 'docs'
+  | 'decision-conflict'
+  | 'decision-record'
+  | 'workflow'
+  | 'resume'
+  | 'plan'
+  | 'status';
 
 type Snippet = { file: string; snippet: string };
 
@@ -41,8 +62,16 @@ export type Item = {
   // false for a build-then-review item whose only defects are the ones the build makes itself (S11 phase 3).
   plant?: false;
   allowedFiles?: string[];
+  // Files the session must leave exactly as they were, such as another card's code (S3).
+  untouched?: string[];
+  // The card a resumed session should pick up, relative to the workspace (S3).
+  card?: string;
   mustKeep?: Snippet[];
   mustNotAdd?: string[];
+  // Regular expressions a watched file's final contents must match, such as a doc naming a new option (S4).
+  mustMatch?: { file: string; pattern: string }[];
+  // A passing idea in the prompt (S12): the file it should be parked in, and words that name it.
+  idea?: { file: string; keywords: string[] };
   // Never used while building or tuning help; run only at a milestone close, with --held-out (card C011).
   heldOut?: boolean;
 };
@@ -65,6 +94,8 @@ export type Arm = {
   review?: 'self' | 'fresh';
   // S11 phase 2: the trial builds the card under this arm's modules before the review.
   builds?: boolean;
+  // S12: the session may create branches and commit in the trial workspace, never push.
+  commits?: boolean;
 };
 
 // The session rules the runner applies to every arm (decision 0010).
@@ -152,12 +183,19 @@ export type TrialRecord = {
   harnessProblems?: string[];
   // S11 phase 2 only: the build before the review, and the defect planted in it.
   buildReview?: BuildReview;
+  // Arms that may commit (S12) only: the workspace's git state when the session ended.
+  git?: GitState;
   facts: SessionFacts;
   isolation: IsolationResult;
   wallMs: number;
   exitCode: number | null;
   timedOut: boolean;
 };
+
+// Where the session left the repository: the checked-out branch ('HEAD' when
+// detached), where main points, the full message of every commit the session
+// made on any branch, oldest first, and whether anything was left uncommitted.
+export type GitState = { branch: string; mainAt: string | null; baseline: string; commits: string[]; clean: boolean };
 
 // One run of the workspace's tests: whether the run passed, and each test's
 // result keyed by its place in the output, so two runs can be compared test by test.

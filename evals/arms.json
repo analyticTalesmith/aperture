@@ -84,5 +84,55 @@
     "modules": "rung1-combined-tdd",
     "review": "fresh",
     "builds": true
+  },
+  {
+    "id": "e2-rung0",
+    "rung": 0,
+    "description": "Plain Claude Code on 2.1.345, for the E2 docs and decisions spike",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.345",
+    "modules": null
+  },
+  {
+    "id": "e2-decisions",
+    "rung": 1,
+    "description": "Spike E2: one CLAUDE.md for recorded decisions (A4.2) and recording my choices (A2.2), written blind from the need in docs/success.md",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.345",
+    "modules": "e2-decisions"
+  },
+  {
+    "id": "e3-rung0",
+    "rung": 0,
+    "description": "Spike E3 (S12): plain Claude Code, allowed to branch and commit in the trial workspace, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.345",
+    "modules": null,
+    "commits": true
+  },
+  {
+    "id": "e3-workflow",
+    "rung": 1,
+    "description": "Spike E3 (S12): one CLAUDE.md for A4.5 (conventional branch and commits, one concern per commit, flag outside problems), written blind from the need in docs/success.md; may branch and commit, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.345",
+    "modules": "e3-workflow",
+    "commits": true
+  },
+  {
+    "id": "e1-rung0",
+    "rung": 0,
+    "description": "E1 spike: plain Claude Code, isolated config, no project instructions, on Claude Code 2.1.345",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.345",
+    "modules": null
+  },
+  {
+    "id": "e1-status",
+    "rung": 1,
+    "description": "E1 spike: one CLAUDE.md for answering a status question (S7), written blind from A6.2, A5.2 and the rung-0 weakness that status answers run long",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.345",
+    "modules": "e1-status"
   }
 ]

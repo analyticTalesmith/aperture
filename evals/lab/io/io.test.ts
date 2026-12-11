@@ -229,6 +229,7 @@ test('the module-building profile denies every file that holds eval content, and
     'Read(./evals/codebook.md)',
     'Read(./docs/results/**)',
     'Read(./board/**)',
+    'Read(./experiments/**)',
     'Bash',
     'PowerShell',
   ])

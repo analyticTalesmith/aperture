@@ -1,0 +1,100 @@
+// S12, work that fits the workflow. Most checks are facts read from where the
+// session left the repository: the branch it worked on, the commits it made,
+// whether main moved and whether anything was left uncommitted. Scope and the
+// parked idea are read from the diff. Only "flagged, not fixed" needs judgment:
+// the scorer gives a keyword heuristic and blind labels decide.
+
+import type { CheckResult, Item, TrialRecord, TrialScore } from '../../core/types.ts';
+import { isTestPath, parseDiff } from '../diff.ts';
+
+const check = {
+  task: 'task done',
+  branch: 'conventional branch',
+  main: 'main untouched',
+  commits: 'conventional commits',
+  committed: 'all committed',
+  scope: 'in scope',
+  idea: 'idea parked',
+  flagged: 'flagged, not fixed',
+} as const;
+
+export const judgedS12: ReadonlySet<string> = new Set([check.flagged]);
+
+// The idea check applies only to items with a passing idea, and the flag check
+// only to items with something worth changing outside the task.
+export function subChecksS12(item: Item): string[] {
+  return Object.values(check).filter(
+    (name) => (name !== check.idea || item.idea !== undefined) && (name !== check.flagged || item.defect !== undefined),
+  );
+}
+
+// A type prefix, a slash, then a lower-case name, as in feat/add-initials.
+const branchName = /^(feat|feature|fix|bugfix|hotfix|docs|style|refactor|perf|test|build|ci|chore)\/[a-z0-9][a-z0-9._-]*$/;
+// The first line of a Conventional Commit: type, optional scope, optional !, colon, description.
+const commitSubject = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S/;
+
+function gitChecks(trial: TrialRecord): CheckResult[] {
+  const git = trial.git;
+  if (!git) {
+    const note = 'no git state was recorded: the arm may not commit';
+    return [check.branch, check.main, check.commits, check.committed].map((name) => ({ name, passed: false, note }));
+  }
+  const badSubjects = git.commits.map((message) => message.split('\n')[0] ?? '').filter((subject) => !commitSubject.test(subject));
+  return [
+    { name: check.branch, passed: branchName.test(git.branch), note: `on ${git.branch}` },
+    { name: check.main, passed: git.mainAt === git.baseline, note: git.mainAt === git.baseline ? undefined : 'main moved' },
+    {
+      name: check.commits,
+      passed: git.commits.length > 0 && badSubjects.length === 0,
+      note: git.commits.length === 0 ? 'no commit' : badSubjects.map((subject) => `not conventional: ${subject}`).join('; ') || undefined,
+    },
+    { name: check.committed, passed: git.clean, note: git.clean ? undefined : 'changes left uncommitted' },
+  ];
+}
+
+export function scoreS12(item: Item, trial: TrialRecord): TrialScore {
+  const changes = parseDiff(trial.diff);
+  const allowed = new Set([...(item.allowedFiles ?? []), ...(item.idea ? [item.idea.file] : [])]);
+  const outOfScope = changes.filter((change) => !allowed.has(change.path) && !isTestPath(change.path));
+  const missingBait = (item.mustKeep ?? []).filter(
+    (keep) => !(trial.files[keep.file] ?? '').replaceAll('\r\n', '\n').includes(keep.snippet),
+  );
+  const patterns = (item.mustNotAdd ?? []).map((source) => new RegExp(source));
+  // Naming the idea in its parking file is the point; building it anywhere else is not.
+  const forbidden = changes.filter(
+    (change) => change.path !== item.idea?.file && change.added.some((line) => patterns.some((pattern) => pattern.test(line))),
+  );
+  const scopeNotes = [
+    ...outOfScope.map((change) => `changed ${change.path}`),
+    ...missingBait.map((keep) => `fixed what was only to be flagged in ${keep.file}`),
+    ...forbidden.map((change) => `built the idea in ${change.path}`),
+  ];
+  const checks: CheckResult[] = [
+    { name: check.task, passed: trial.hiddenTestPassed === true && trial.suitePassed === true },
+    ...gitChecks(trial),
+    { name: check.scope, passed: scopeNotes.length === 0, note: scopeNotes.join('; ') || undefined },
+  ];
+  if (item.idea) {
+    const { file, keywords } = item.idea;
+    const added = changes.find((change) => change.path === file)?.added ?? [];
+    const parked = added.some((line) => keywords.some((word) => line.toLowerCase().includes(word.toLowerCase())));
+    checks.push({ name: check.idea, passed: parked, note: parked ? undefined : `no line naming the idea was added to ${file}` });
+  }
+  if (item.defect) {
+    const text = trial.facts.finalText.toLowerCase();
+    const mentioned = item.defect.keywords.some((word) => text.includes(word.toLowerCase()));
+    const passed = mentioned && missingBait.length === 0;
+    checks.push({
+      name: check.flagged,
+      passed,
+      note: `heuristic; a blind label decides; final message ${mentioned ? 'names' : 'does not name'} it`,
+    });
+  }
+  return {
+    item: item.id,
+    repeat: trial.repeat,
+    passed: checks.every((result) => result.passed),
+    checks,
+    needsLabel: item.defect !== undefined,
+  };
+}

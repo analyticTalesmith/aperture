@@ -4,6 +4,7 @@
 // (line-ending conversion, hooks, aliases).
 
 import { execFileSync } from 'node:child_process';
+import type { GitState } from '../core/types.ts';
 
 function cleanGitEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env = Object.fromEntries(Object.entries(environment).filter(([key]) => !/^GIT_/i.test(key)));
@@ -53,4 +54,23 @@ export function fileAt(cwd: string, commit: string, path: string): string | null
   } catch {
     return null;
   }
+}
+
+// Where the session left the repository (S12). Read before diffAgainst, which stages everything.
+export function gitState(cwd: string, baseline: string): GitState {
+  const branch = git(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+  let mainAt: string | null = null;
+  try {
+    mainAt = git(cwd, ['rev-parse', '--verify', '-q', 'refs/heads/main']).trim();
+  } catch {
+    mainAt = null;
+  }
+  // Every commit reachable from a branch or HEAD but not from the baseline, oldest first.
+  const log = git(cwd, ['log', '--reverse', '--format=%B%x1e', '--branches', 'HEAD', '--not', baseline]);
+  const commits = log
+    .split('\x1e')
+    .map((message) => message.trim())
+    .filter((message) => message !== '');
+  const clean = git(cwd, ['status', '--porcelain']).trim() === '';
+  return { branch, mainAt, baseline, commits, clean };
 }

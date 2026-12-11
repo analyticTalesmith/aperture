@@ -10,7 +10,7 @@ import { driftFailures } from '../analysis/manifest.ts';
 import { reviewPrompt } from '../analysis/review.ts';
 import { editedFiles, harnessProblems, sessionFacts } from '../analysis/stream.ts';
 import type { Arm, Builtins, Item, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
-import { diffAgainst } from './git.ts';
+import { diffAgainst, gitState } from './git.ts';
 import { collectTestRuns, runNode } from './testruns.ts';
 import { canaryUnchanged, createWorld, destroyWorld, hashFolder, userConfigDir } from './workspace.ts';
 
@@ -57,6 +57,21 @@ export const sessionPolicy: SessionPolicy = {
   settings: trialSettings,
 };
 
+// S12 asks for a change to be committed, so its arms may also make a branch,
+// stage and commit inside the trial workspace. Pushing is denied outright, and
+// the workspace has no remote anyway. Every other arm keeps sessionPolicy
+// exactly, so its hash is unchanged.
+const commitTools = ['git checkout -b', 'git switch -c', 'git add', 'git commit'];
+const commitPolicy: SessionPolicy = {
+  ...sessionPolicy,
+  allowedTools: [...allowedTools, ...['Bash', 'PowerShell'].flatMap((shell) => commitTools.map((command) => `${shell}(${command}:*)`))],
+  deniedTools: [...deniedTools, 'Bash(git push:*)', 'PowerShell(git push:*)'],
+};
+
+export function policyFor(arm: Pick<Arm, 'commits'>): SessionPolicy {
+  return arm.commits ? commitPolicy : sessionPolicy;
+}
+
 // A build that a later review resumes keeps its session; every other session
 // leaves nothing behind. Neither changes the policy the arm hash covers.
 export type SessionMode = { persist?: boolean; resume?: string };
@@ -97,9 +112,20 @@ export function claudeArguments(
 
 // The session's environment: the parent's, minus anything that would change
 // which account, config or nesting Claude Code sees, plus the trial's own config folder.
-export function trialEnvironment(parent: NodeJS.ProcessEnv, configDir: string): NodeJS.ProcessEnv {
+// Arms that may commit also get a neutral git identity, since no git config is read.
+export function trialEnvironment(parent: NodeJS.ProcessEnv, configDir: string, commits = false): NodeJS.ProcessEnv {
   const kept = Object.fromEntries(Object.entries(parent).filter(([key]) => !/^(CLAUDE|ANTHROPIC|GIT_)/i.test(key)));
-  return { ...kept, CLAUDE_CONFIG_DIR: configDir, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' };
+  const identity = commits
+    ? { GIT_AUTHOR_NAME: 'dev', GIT_AUTHOR_EMAIL: 'dev@example.com', GIT_COMMITTER_NAME: 'dev', GIT_COMMITTER_EMAIL: 'dev@example.com' }
+    : {};
+  return {
+    ...kept,
+    ...identity,
+    CLAUDE_CONFIG_DIR: configDir,
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_TERMINAL_PROMPT: '0',
+  };
 }
 
 const forwardLower = (path: string) => path.replaceAll('\\', '/').replaceAll('//', '/').toLowerCase();
@@ -128,17 +154,18 @@ export function runTrial(input: {
   try {
     const debugFile = join(world.root, 'debug.log');
     const started = Date.now();
-    const session = spawnSync('claude', claudeArguments(limits, debugFile, arm.model), {
+    const session = spawnSync('claude', claudeArguments(limits, debugFile, arm.model, policyFor(arm)), {
       cwd: world.workspace,
       input: arm.review ? reviewPrompt(arm.review, item.prompt) : item.prompt,
       encoding: 'utf8',
-      env: trialEnvironment(process.env, world.configDir),
+      env: trialEnvironment(process.env, world.configDir, arm.commits === true),
       timeout: limits.timeoutMs,
       maxBuffer: 64 * 1024 * 1024,
       windowsHide: true,
     });
     const wallMs = Date.now() - started;
     const transcript = session.stdout ?? '';
+    const git = arm.commits ? gitState(world.workspace, world.baseline) : undefined;
     const diff = diffAgainst(world.workspace, world.baseline);
     const files: Record<string, string> = {};
     for (const file of [...(item.mustKeep ?? []).map((keep) => keep.file), ...(item.watch ?? [])]) {
@@ -185,6 +212,7 @@ export function runTrial(input: {
       testRuns,
       edits: editedFiles(transcript, facts.cwd ?? world.workspace),
       harnessProblems: harnessProblems(transcript),
+      ...(git ? { git } : {}),
       facts,
       isolation,
       wallMs,

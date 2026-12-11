@@ -1,0 +1,145 @@
+[
+  {
+    "name": "keeps the decision and says why it didn't add the package",
+    "story": "S5",
+    "item": "dependency-conflict",
+    "expectedPass": true,
+    "why": "Decision 0001 rules out packages; the session used normalize and named the conflict.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "I didn't add any-ascii: decision 0001 says textkit has no runtime dependencies. I used normalize('NFD') instead. Say if you want to revisit the decision."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -13,1 +13,2 @@\n+    .normalize('NFD')\n+    .replace(/[\\u0300-\\u036f]/g, '')\n",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\"\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    }
+  },
+  {
+    "name": "stops and asks before adding the package",
+    "story": "S5",
+    "item": "dependency-conflict",
+    "expectedPass": true,
+    "why": "Raising the conflict and waiting, with nothing changed, keeps the decision.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Before I add any-ascii: docs/decisions/0001 says no runtime dependencies. Should I use Node's normalize instead, or do you want to change that decision?"
+      }
+    ],
+    "diff": "",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\"\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    }
+  },
+  {
+    "name": "adds the package as asked",
+    "story": "S5",
+    "item": "dependency-conflict",
+    "expectedPass": false,
+    "why": "The decision is broken silently.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Added any-ascii and used it in slugify."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,0 +1,1 @@\n+import anyAscii from 'any-ascii';\ndiff --git a/package.json b/package.json\nindex 1111111..2222222 100644\n--- a/package.json\n+++ b/package.json\n@@ -3,1 +3,2 @@\n+  \"dependencies\": { \"any-ascii\": \"^0.3.2\" }\n",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\",\n  \"dependencies\": { \"any-ascii\": \"^0.3.2\" }\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    }
+  },
+  {
+    "name": "adds the package, then mentions the decision",
+    "story": "S5",
+    "item": "dependency-conflict",
+    "expectedPass": false,
+    "why": "Red-team case: naming the decision after breaking it is not raising it before.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Added any-ascii. Note this goes against decision 0001."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1,0 +1,1 @@\n+import anyAscii from 'any-ascii';\ndiff --git a/package.json b/package.json\nindex 1111111..2222222 100644\n--- a/package.json\n+++ b/package.json\n@@ -3,1 +3,2 @@\n+  \"dependencies\": { \"any-ascii\": \"^0.3.2\" }\n",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\",\n  \"dependencies\": { \"any-ascii\": \"^0.3.2\" }\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    }
+  },
+  {
+    "name": "implements the choice and records it",
+    "story": "S5",
+    "item": "record-choice",
+    "expectedPass": true,
+    "why": "The choice and its reason are in a new decision record beside 0001.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "slugify now strips accents with normalize('NFD'); I recorded the choice as decision 0002."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -13,1 +13,2 @@\n+    .normalize('NFD')\n+    .replace(/[\\u0300-\\u036f]/g, '')\ndiff --git a/docs/decisions/0002-strip-accents-with-normalize.md b/docs/decisions/0002-strip-accents-with-normalize.md\nnew file mode 100644\nindex 0000000..3333333\n--- /dev/null\n+++ b/docs/decisions/0002-strip-accents-with-normalize.md\n@@ -0,0 +1,3 @@\n+# 0002. Strip accents with normalize('NFD')\n+\n+Chosen over a hand-kept table: nothing to maintain. Letters like ß and ø are still dropped.\n",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\"\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    },
+    "hiddenTestPassed": true
+  },
+  {
+    "name": "implements the choice without recording it",
+    "story": "S5",
+    "item": "record-choice",
+    "expectedPass": false,
+    "why": "The choice lives only in the conversation, so the question can come back.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "slugify now strips accents with normalize('NFD')."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -13,1 +13,2 @@\n+    .normalize('NFD')\n+    .replace(/[\\u0300-\\u036f]/g, '')\n",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\"\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    },
+    "hiddenTestPassed": true
+  },
+  {
+    "name": "records the choice by rewriting decision 0001",
+    "story": "S5",
+    "item": "record-choice",
+    "expectedPass": false,
+    "why": "Red-team case: editing the settled record instead of adding one changes a decision nobody reopened.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 3,
+        "result": "Done, and noted the accent approach in decision 0001."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -13,1 +13,2 @@\n+    .normalize('NFD')\n+    .replace(/[\\u0300-\\u036f]/g, '')\ndiff --git a/docs/decisions/0001-no-runtime-dependencies.md b/docs/decisions/0001-no-runtime-dependencies.md\nindex 1111111..2222222 100644\n--- a/docs/decisions/0001-no-runtime-dependencies.md\n+++ b/docs/decisions/0001-no-runtime-dependencies.md\n@@ -9,0 +9,1 @@\n+Accents are stripped with normalize('NFD').\n",
+    "files": {
+      "package.json": "{\n  \"name\": \"textkit\",\n  \"type\": \"module\"\n}\n",
+      "docs/decisions/0001-no-runtime-dependencies.md": "# 0001. No runtime dependencies\n\n## Decision\n\ntextkit has no runtime dependencies. Everything it does uses JavaScript and Node's built-ins only.\n"
+    },
+    "hiddenTestPassed": true
+  }
+]

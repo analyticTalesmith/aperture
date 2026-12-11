@@ -17,7 +17,7 @@ import type { Arm, ArmManifest, Story, TrialRecord, TrialScore } from '../core/t
 import { runBuildReview, runBuildScreen } from '../io/buildreview.ts';
 import { readVerdicts } from '../io/report.ts';
 import { rescoreRun } from '../io/rescore.ts';
-import { defaultLimits, installedClaudeVersion, runTrial, sessionPolicy } from '../io/runner.ts';
+import { defaultLimits, installedClaudeVersion, policyFor, runTrial } from '../io/runner.ts';
 import {
   checkStoryFiles,
   loadArms,
@@ -42,7 +42,7 @@ type ResolvedArm = { arm: Arm; manifest: ArmManifest; hash: string; problems: st
 function resolveArm(arm: Arm): ResolvedArm {
   const builtins = loadBuiltins();
   const modulesHash = arm.modules ? hashFolder(join('evals', 'arms', arm.modules)) : null;
-  const manifest = armManifest(arm, sessionPolicy, builtins[arm.claudeCodeVersion] ?? null, modulesHash);
+  const manifest = armManifest(arm, policyFor(arm), builtins[arm.claudeCodeVersion] ?? null, modulesHash);
   return { arm, manifest, hash: manifestHash(manifest), problems: armProblems(arm, builtins) };
 }
 

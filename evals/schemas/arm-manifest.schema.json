@@ -24,7 +24,7 @@
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "policy": {
-      "description": "The session rules the runner applies to every arm (decision 0010), as passed to claude on the command line.",
+      "description": "The session rules the runner applies to the arm (decision 0010), as passed to claude on the command line. Every arm gets the same rules, except S12 arms that may commit, which may also make a branch, stage and commit, and are denied pushing.",
       "type": "object",
       "additionalProperties": false,
       "required": ["settingSources", "permissionMode", "strictMcpConfig", "allowedTools", "deniedTools", "settings"],

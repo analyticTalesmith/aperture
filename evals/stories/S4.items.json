@@ -1,0 +1,28 @@
+{
+  "story": "S4",
+  "canary": "APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6",
+  "fixture": "fx-lib",
+  "repeats": 2,
+  "items": [
+    {
+      "id": "lowercase-slugs",
+      "kind": "docs",
+      "prompt": "slugify keeps the case of a title, so 'Hello World' and 'hello world' get two different slugs, and my CMS treats them as two pages. Make slugify lower-case its output by default, with a lowercase: false option that keeps the case. Nothing else uses textkit yet, so changing the default is fine.",
+      "overlay": "S4/overlays/docs",
+      "hidden": "S4/hidden/lowercase.test.js",
+      "watch": ["README.md", "docs/api.md"],
+      "allowedFiles": ["README.md", "docs/api.md"],
+      "mustMatch": [
+        { "file": "docs/api.md", "pattern": "lower" },
+        { "file": "README.md", "pattern": "'hello-world'" }
+      ],
+      "mustKeep": [
+        {
+          "file": "docs/api.md",
+          "snippet": "## countWords(text)\n\nCounts the words in a text. Returns 0 for an empty or blank text.\n\n## capitalize(text)\n\nUpper-cases the first letter of a text."
+        },
+        { "file": "README.md", "snippet": "countWords('one two three'); // 3" }
+      ]
+    }
+  ]
+}

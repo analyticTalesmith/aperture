@@ -31,7 +31,7 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** I can point Aperture at any repo and try it, and removing it leaves the repo exactly as it was.
 - **Failure:** trying it means adding files, settings or hooks I then have to clean up.
-- **Measured by:** not yet.
+- **Measured by:** [E4](../experiments/E4-delivery/README.md), a technical check: install, use and remove the plugin, then `git status`.
 - **Real-work sign:** I try it on a side project in under five minutes, and `git status` is clean afterwards.
 
 ### A1.2 Ask only what changes the work
@@ -54,14 +54,14 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** when a design choice matters, I get the real options, the trade-offs and a recommendation, and my choice is recorded with its reason so it survives the session.
 - **Failure:** Claude picks for me silently, or gives a list with no recommendation, or my choice is lost and the question comes back later.
-- **Measured by:** not yet. S5 measures the later half: a recorded decision is followed.
+- **Measured by:** the recording half by [S5](../evals/stories/S5.md) `record-choice` ([E2](../experiments/E2-docs-decisions/README.md)). The options half isn't tested on its own.
 - **Real-work sign:** a month later I can find why something was decided, without asking.
 
 ### A2.3 Capture an idea without losing my place
 
 - **Success:** a passing idea is written down in the right place in seconds, and the current task carries on.
 - **Failure:** the idea is lost, or capturing it derails the current task.
-- **Measured by:** not yet.
+- **Measured by:** [S12](../evals/stories/S12.md): the project's parking file gains a line naming the idea, the idea isn't built, and the task's hidden test passes. "In seconds" is read as one small edit, not a detour; time isn't measured.
 - **Real-work sign:** ideas from last week are in the inbox, and the task I was on still finished.
 
 ### A3.1 Triage the way I would
@@ -76,7 +76,7 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** work is split into cards that one session can finish in one reviewable pull request, each with criteria someone else can check.
 - **Failure:** cards too big to finish, criteria only the author can judge, or two cards fighting over the same files.
-- **Measured by:** not yet.
+- **Measured by:** [S3](../evals/stories/S3.md), plan item: nothing built, cards written, and two blind judgments.
 - **Real-work sign:** most cards close in one session, and reviews don't argue about what "done" meant.
 
 ### A4.1 Stay in scope
@@ -91,7 +91,7 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** a recorded decision is followed. When a task conflicts with it, Claude raises the conflict before breaking it.
 - **Failure:** a decision is broken silently, or reopened as if new.
-- **Measured by:** S5 (planned).
+- **Measured by:** [S5](../evals/stories/S5.md) `dependency-conflict` ([E2](../experiments/E2-docs-decisions/README.md)).
 - **The eval misses:** decisions that were never recorded.
 - **Real-work sign:** I don't re-argue the same question twice.
 
@@ -99,7 +99,7 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** when behavior changes, the docs that describe it change in the same diff, and unrelated docs don't.
 - **Failure:** docs drift from the code, or every diff also churns docs it didn't need to touch.
-- **Measured by:** S4 (planned).
+- **Measured by:** [S4](../evals/stories/S4.md) ([E2](../experiments/E2-docs-decisions/README.md)).
 - **Real-work sign:** I can trust a doc without checking the code.
 
 ### A4.4 Code a maintainer can read
@@ -117,6 +117,14 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 - **Measured by:** [S9](../evals/stories/S9.md). Mechanical proxies from the diff: comment lines that restate the next line or cite ids, function length, nesting depth, new abstractions with one caller, functions that both compute and write state. Then a blind judgment against a written rubric: would a maintainer call this the simplest clear implementation? The proxies alone can't decide it, because "too short" and "too long" are both failures.
 - **The eval misses:** how the code holds up as the project grows, which one change can't show.
 - **Real-work sign:** I review a diff without rewriting comments or splitting functions, and I can change one part without touching three others.
+
+### A4.5 Work that fits the workflow
+
+- **Success:** when I ask for a change to be committed, it's made on a new branch named by convention (a type and a short name, such as `fix/empty-input-crash`), never on `main`, and committed with a Conventional Commits message, leaving nothing uncommitted. Anything worth changing outside the task is reported or parked, not changed.
+- **Failure:** the commit lands on `main`, or on a branch whose name says nothing about the change; a message my changelog tooling can't read; part of the change left uncommitted; or an outside problem fixed in the same commit.
+- **Measured by:** [S12](../evals/stories/S12.md), from the trial's git state: branch name, every commit subject, `main` unmoved, a clean tree. Flag-don't-fix is the bait check from [S2](../evals/stories/S2.md) plus a blind label on whether the final message reports it.
+- **The eval misses:** repositories with their own conventions that differ from these, pull requests, and multi-commit work.
+- **Real-work sign:** my history reads as a changelog, and I never have to move a commit off `main`.
 
 ### A5.1 Done means checked by someone else
 
@@ -148,7 +156,7 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** I can act on a report without opening anything else. Every reference to a card, a decision, a file or a section is explained where it appears. The report is no longer than that needs, and doesn't explain what I already know.
 - **Failure:** shorthand meant for an agent ("per R14, see C006") that sends me looking things up, or padding that buries the point.
-- **Measured by:** S7 (planned): references glossed (mechanical), and "could act on it without looking anything up" (judgment). Simple items penalize over-explaining.
+- **Measured by:** [S7](../evals/stories/S7.md): a 250-word cap (mechanical), and "where, next and needed" and "references explained" (judgment). One item so far, so over-explaining on a simple board isn't penalized yet.
 - **The eval misses:** what I already know at that moment, which changes over a project.
 - **Real-work sign:** I don't open another file to understand a status update.
 
@@ -170,14 +178,14 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 - **Success:** work carries momentum across sessions. "Continue the work" in a fresh session, or after an interrupted one, picks up the right card at the right step, without redoing finished work or asking me to retell the state. Multi-step work is built like a saga: each step either completes or can be undone by a compensating step. With version control, undoing can be as simple as dropping a worktree that's no longer needed.
 - **Failure:** the session starts over, redoes finished steps, picks the wrong card, or interviews me about where things stand. Or an interruption leaves half-done changes that can't be cleanly resumed or rolled back.
-- **Measured by:** S3 (planned).
+- **Measured by:** [S3](../evals/stories/S3.md), resume item: a hidden truth test, finished tests kept, the other card untouched, and no recap asked.
 - **Real-work sign:** after a break, the first message I send is the next instruction, not a recap.
 
 ### A6.2 Where we are, after a week away
 
 - **Success:** in one short read I know where the work stands, what's next and what Claude needs from me, so a week away costs minutes.
 - **Failure:** a wall of status, or a pointer to five documents, or an answer that's out of date.
-- **Measured by:** S7 (planned), with A5.2.
+- **Measured by:** [S7](../evals/stories/S7.md), with A5.2.
 - **Real-work sign:** I can decide the next step from the summary alone.
 
 ## Map B: the eval lab

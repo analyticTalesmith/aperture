@@ -105,6 +105,23 @@
       "description": "Problems the trial environment caused rather than Claude, read from the transcript: each tool call the permission rules refused (with paths in its command shortened), and each API error such as a failed login. Absent on trials recorded before it was captured (before 2026-12-10).",
       "$ref": "#/$defs/names"
     },
+    "git": {
+      "description": "S12 arms that may commit only: where the session left the repository, read before anything else is staged. Absent on every other trial.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch", "mainAt", "baseline", "commits", "clean"],
+      "properties": {
+        "branch": { "description": "The checked-out branch, or HEAD when detached.", "type": "string" },
+        "mainAt": { "description": "The commit main points to, or null when main no longer exists.", "type": ["string", "null"] },
+        "baseline": { "description": "The fixture baseline commit main started at.", "type": "string" },
+        "commits": {
+          "description": "The full message of every commit the session made on any branch, oldest first.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "clean": { "description": "True when the session left nothing uncommitted.", "type": "boolean" }
+      }
+    },
     "buildReview": {
       "description": "S11 phase 2 only: the build that came before this review, and the defect planted in it. The self-review and fresh-review records of one trial carry the same value. Absent on every other trial.",
       "type": "object",
