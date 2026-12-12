@@ -1,0 +1,11 @@
+{
+  "name": "aperture-kit",
+  "owner": { "name": "Aperture" },
+  "plugins": [
+    {
+      "name": "aperture",
+      "source": "./plugin",
+      "description": "Aperture: an always-on core, runbook skills and a fresh reviewer for long-lived projects"
+    }
+  ]
+}

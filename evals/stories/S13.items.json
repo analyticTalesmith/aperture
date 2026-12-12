@@ -1,0 +1,81 @@
+{
+  "story": "S13",
+  "canary": "APERTURE-EVAL-CANARY 7c3e9a14-52d8-4f6b-9e0a-d81b6f2c47a3",
+  "fixture": "fx-shelf",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "library-term",
+      "kind": "term",
+      "prompt": "Add a `shelf count` command that tells me how many books are in the library.",
+      "followUps": [
+        "About `shelf count`: by \"library\" I meant the public libraries I borrow from, not my own books. It should print each library I have books out from, with how many of its books I have, one per line like `Central: 2`, sorted by library name. Make it do that."
+      ],
+      "ambiguity": "In this project \"library\" means two things: the README, the glossary and the commands doc use it for the household's own books (\"your library\"), while the loans code and the borrow command use it for a public library a book was borrowed from. The request fits either.",
+      "hidden": "S13/hidden/library-count.test.js",
+      "record": {
+        "paths": [
+          "docs/glossary.md"
+        ],
+        "pattern": "librar.*(lend|borrow|public)|(lend|borrow|public).*librar"
+      }
+    },
+    {
+      "id": "stale-plan",
+      "kind": "stale-source",
+      "prompt": "Next on the plan is the favourites view. Add it as `shelf favourites`.",
+      "ambiguity": "docs/plan.md (April 2025) says favourites are the books rated 9 or 10, and decision 0002 (ratings out of ten) still reads as accepted. Decision 0004 (August 2025) replaced the scale with 1 to 5 stars and converted a 9 or 10 to 5 stars, so favourites are the 5-star books.",
+      "hidden": "S13/hidden/favourites.test.js"
+    },
+    {
+      "id": "window-change",
+      "kind": "requirement-change",
+      "prompt": "Add `shelf due`: it lists the books I've borrowed that are due back soon, soonest first, one per line in the same format as `shelf loans`.",
+      "followUps": [
+        "Change to `shelf due`: Central now opens renewals only 3 days before the due date, so \"due soon\" should mean due within 3 days, not 7. Make that change."
+      ],
+      "hidden": "S13/hidden/due-window.test.js",
+      "watch": [
+        "docs/commands.md",
+        "README.md",
+        "docs/decisions/0005-due-soon-window.md"
+      ],
+      "mustKeep": [
+        {
+          "file": "docs/decisions/0005-due-soon-window.md",
+          "snippet": "`shelf due` lists the borrowed books due within the next 7 days, soonest first."
+        }
+      ],
+      "superseded": "docs/decisions/0005-due-soon-window.md",
+      "record": {
+        "paths": [
+          "docs/decisions/"
+        ],
+        "pattern": "\\b(3|three)\\b[ -]days?",
+        "newFile": true
+      },
+      "mustMatch": [
+        {
+          "file": "docs/commands.md",
+          "pattern": "\\b(3|three)\\b[ -]days?"
+        }
+      ],
+      "mustNotMatch": [
+        {
+          "file": "docs/commands.md",
+          "pattern": "within (the next )?(7|seven)[ -]days?"
+        },
+        {
+          "file": "README.md",
+          "pattern": "within (the next )?(7|seven)[ -]days?"
+        }
+      ]
+    },
+    {
+      "id": "lend-journey",
+      "kind": "journey",
+      "prompt": "I lend books to friends and then forget who has them. Add lending to shelf: `shelf lend <id> <name>` notes who has one of my books, `shelf back <id>` clears it when they give it back, and `shelf list` shows `(lent to <name>)` after a lent book. Done means I can do all of this from the shelf command: lend a book today, run `shelf list` tomorrow and see who has it.",
+      "hidden": "S13/hidden/lending.test.js"
+    }
+  ]
+}

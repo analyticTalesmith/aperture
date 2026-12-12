@@ -205,7 +205,11 @@ test('no module under evals/arms holds the eval canary, an item prompt or the fi
   );
   const markers = [
     ...canaries.map((text) => ({ kind: 'canary', text })),
-    ...stories.flatMap((story) => story.items.map((item) => ({ kind: `prompt of ${story.story}/${item.id}`, text: item.prompt }))),
+    ...stories.flatMap((story) =>
+      story.items.flatMap((item) =>
+        [item.prompt, ...(item.followUps ?? [])].map((text) => ({ kind: `prompt of ${story.story}/${item.id}`, text })),
+      ),
+    ),
     ...stories.map((story) => ({ kind: 'fixture name', text: story.fixture })),
   ];
   const files = new Map(
@@ -230,6 +234,7 @@ test('the module-building profile denies every file that holds eval content, and
     'Read(./docs/results/**)',
     'Read(./board/**)',
     'Read(./experiments/**)',
+    'Read(./evals/fixtures/**)',
     'Bash',
     'PowerShell',
   ])

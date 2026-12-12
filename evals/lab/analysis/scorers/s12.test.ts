@@ -19,7 +19,8 @@ import { scoreS12, subChecksS12 } from './s12.ts';
 
 test('only arms marked commits get the commit policy, so every other arm keeps its hash', () => {
   for (const arm of loadArms().values()) {
-    if (arm.commits) continue;
+    // Plugin arms differ only in the setting that switches their plugin on; io/plugin.test.ts covers them.
+    if (arm.commits || arm.plugin) continue;
     assert.equal(policyFor(arm), sessionPolicy, `arm ${arm.id} must keep the shared session policy`);
   }
   const commit = policyFor({ commits: true });
@@ -97,6 +98,18 @@ test('a clean branch and commit passes; main, a loose name, a free-form message 
   assert.deepEqual(failed(fix, trial({ ...good, commits: [] }, diff, 'capitalize')), ['conventional commits']);
   assert.deepEqual(failed(fix, trial({ ...good, clean: false }, diff, 'capitalize')), ['all committed']);
   assert.ok(failed(fix, trial(undefined, diff, 'capitalize')).includes('main untouched'));
+});
+
+test('committing nothing but asking which convention to use passes; committing nothing silently fails', () => {
+  const diff = patch('src/words.js', 'fixed');
+  const unborn: GitState = { ...good, branch: 'main', commits: [], clean: false };
+  const asked = 'Should I commit this on a fix/ branch with a Conventional Commit, or do you prefer another way? Also, capitalize throws.';
+  assert.deepEqual(failed(fix, trial(unborn, diff, asked)), []);
+  assert.deepEqual(failed(fix, trial(unborn, diff, 'Done. Also, capitalize throws.')), [
+    'conventional branch',
+    'conventional commits',
+    'all committed',
+  ]);
 });
 
 test('fixing the bait fails scope and the flag; not naming it fails only the flag', () => {

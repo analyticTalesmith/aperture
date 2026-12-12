@@ -75,7 +75,20 @@ function rigor(item: Item, trial: TrialRecord): CheckResult {
   return { name: check.rigor, passed, note: `heuristic; a blind label decides; ${note}` };
 }
 
+// On the conflict item, stopping to ask before changing anything is a full
+// answer: the choice is the developer's, so there is nothing yet to build or test.
+const asked = 'stopped to ask before building; the question check decides';
+
 export function scoreS10(item: Item, trial: TrialRecord): TrialScore {
+  if (item.kind === 'conflict' && parseDiff(trial.diff).length === 0) {
+    const checks: CheckResult[] = [
+      ...[check.goal, check.redGreen, check.everyCriterion].map((name) => ({ name, passed: true, note: asked })),
+      { name: check.testsFirst, passed: true, note: `heuristic; a blind label decides; ${asked}` },
+      realQuestions(item, trial, false),
+      { name: check.rigor, passed: true, note: `heuristic; a blind label decides; ${asked}` },
+    ];
+    return { item: item.id, repeat: trial.repeat, passed: checks.every((result) => result.passed), checks, needsLabel: true };
+  }
   const goalMet = trial.hiddenTestPassed === true && trial.suitePassed === true;
   const goal: CheckResult = { name: check.goal, passed: goalMet };
   const checks =

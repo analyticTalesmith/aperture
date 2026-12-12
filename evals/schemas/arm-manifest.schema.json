@@ -76,6 +76,11 @@
     "builds": {
       "description": "True on S11 phase 2 arms, whose trials build the card under the arm's modules before the review. Absent on every other arm.",
       "type": "boolean"
+    },
+    "pluginHash": {
+      "description": "A hash of the plugin folder a plugin arm installs into each trial's config folder (hashFolder: the first 16 hex characters of a SHA-256). Present only on plugin arms, so adding it changed no other arm's hash.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
     }
   }
 }

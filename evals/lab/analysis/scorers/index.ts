@@ -10,6 +10,11 @@ import { judgedS9, scoreS9, subChecksS9 } from './s9.ts';
 import { judgedS10, scoreS10, subChecksS10 } from './s10.ts';
 import { judgedS11, scoreS11, subChecksS11 } from './s11.ts';
 import { judgedS12, scoreS12, subChecksS12 } from './s12.ts';
+import { judgedS13, scoreS13, subChecksS13 } from './s13.ts';
+import { judgedS14, scoreS14, subChecksS14 } from './s14.ts';
+import { judgedS15, scoreS15, subChecksS15 } from './s15.ts';
+import { judgedS16, scoreS16, subChecksS16 } from './s16.ts';
+import { judgedS17, scoreS17, subChecksS17 } from './s17.ts';
 
 export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialScore> = {
   S1: scoreS1,
@@ -23,6 +28,11 @@ export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialSc
   S10: scoreS10,
   S11: scoreS11,
   S12: scoreS12,
+  S13: scoreS13,
+  S14: scoreS14,
+  S15: scoreS15,
+  S16: scoreS16,
+  S17: scoreS17,
 };
 
 // The sub-checks each story's scorer runs on an item, by name and in order.
@@ -39,10 +49,15 @@ export const subChecks: Record<string, (item: Item) => string[]> = {
   S10: subChecksS10,
   S11: subChecksS11,
   S12: subChecksS12,
+  S13: subChecksS13,
+  S14: subChecksS14,
+  S15: subChecksS15,
+  S16: subChecksS16,
+  S17: subChecksS17,
 };
 
-// S3, S7 and S8 to S12 leave their heuristic checks to blind labels until agreement is measured.
-// Every S2 and S4 check is a fact read from the diff or the hidden test, so none needs a person.
+// S3, S7, S8 to S14, S16 and S17 leave their heuristic checks to blind labels until agreement is measured.
+// Every S2, S4 and S15 check is a fact read from the diff, the hidden test or timed test runs, so none needs a person.
 const judged: Record<string, ReadonlySet<string>> = {
   S1: judgedS1,
   S2: new Set(),
@@ -55,6 +70,11 @@ const judged: Record<string, ReadonlySet<string>> = {
   S10: judgedS10,
   S11: judgedS11,
   S12: judgedS12,
+  S13: judgedS13,
+  S14: judgedS14,
+  S15: judgedS15,
+  S16: judgedS16,
+  S17: judgedS17,
 };
 
 // The sub-checks blind labelling asks about: only those that need judgment, in

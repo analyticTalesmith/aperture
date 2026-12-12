@@ -1,0 +1,5 @@
+{
+  "name": "aperture",
+  "version": "0.1.0",
+  "description": "Aperture's kit: a small always-on core, runbook skills and a fresh reviewer, delivered as a plugin so it leaves no files in the repo it runs in."
+}

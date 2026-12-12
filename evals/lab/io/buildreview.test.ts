@@ -9,11 +9,10 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Story } from '../core/types.ts';
-import { findPlantable } from './buildreview.ts';
 import { diffAgainst } from './git.ts';
 import { claudeArguments, defaultLimits } from './runner.ts';
 import { paths } from './store.ts';
-import { runNode } from './testruns.ts';
+import { findPlantable, runNode } from './testruns.ts';
 import { createWorld, destroyWorld } from './workspace.ts';
 
 const story = JSON.parse(readFileSync('evals/stories/S11.items.json', 'utf8')) as Story;

@@ -23,3 +23,13 @@ export function parseTap(output: string): Record<string, boolean> {
 export function catches(reference: Record<string, boolean>, mutant: Record<string, boolean>): boolean {
   return Object.entries(reference).some(([key, passed]) => passed && mutant[key] !== true);
 }
+
+// The run's size and the time spent inside its tests. The count is node's own
+// "# tests" line, which counts every test and no suite. The time sums the
+// top-level entries' durations, so it leaves out process start-up and doesn't
+// grow just because tests sit in one more file.
+export function tapSummary(output: string): { count: number; testMs: number } {
+  const count = Number(/^# tests (\d+)/m.exec(output)?.[1] ?? 0);
+  const testMs = [...output.matchAll(/^ {2}duration_ms: ([\d.]+)/gm)].reduce((sum, match) => sum + Number(match[1]), 0);
+  return { count, testMs };
+}

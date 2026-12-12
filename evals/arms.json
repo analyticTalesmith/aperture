@@ -48,6 +48,14 @@
     "modules": "rung1-combined-tdd"
   },
   {
+    "id": "tdd-v346",
+    "rung": 1,
+    "description": "The same test-first instruction set as rung1-combined-tdd, pinned to Claude Code 2.1.346 so it can run beside kit-v1 and s13-rung0 (S15 test-suite cost)",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": "rung1-combined-tdd"
+  },
+  {
     "id": "review-self",
     "rung": 0,
     "description": "S11 review condition: plain Claude Code, told the change under review is its own earlier work",
@@ -134,5 +142,107 @@
     "model": "claude-opus-5-5",
     "claudeCodeVersion": "2.1.345",
     "modules": "e1-status"
+  },
+  {
+    "id": "kit-v1",
+    "rung": 1,
+    "description": "Kit regression (E5): the kit as delivered, its plugin installed at user scope into the trial's own config folder, so the SessionStart hook injects the core and the skills are available; no CLAUDE.md. For S1, S5, S9 and S10",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "plugin": {
+      "folder": "kit/plugin",
+      "name": "aperture"
+    }
+  },
+  {
+    "id": "kit-v1-commits",
+    "rung": 1,
+    "description": "Kit regression (E5): kit-v1 with S12's commit policy, since the lab sets that policy per arm, not per story; may branch and commit, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "commits": true,
+    "plugin": {
+      "folder": "kit/plugin",
+      "name": "aperture"
+    }
+  },
+  {
+    "id": "kit-v2",
+    "rung": 1,
+    "description": "Kit regression rerun (E5): the kit after adding the measured decisions and workflow instructions to the core verbatim and rewriting its defaults passage; same delivery as kit-v1. For S1, S5 and S10",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "plugin": {
+      "folder": "kit/plugin",
+      "name": "aperture"
+    }
+  },
+  {
+    "id": "kit-v2-commits",
+    "rung": 1,
+    "description": "Kit regression rerun (E5): kit-v2 with S12's commit policy; may branch and commit, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "commits": true,
+    "plugin": {
+      "folder": "kit/plugin",
+      "name": "aperture"
+    }
+  },
+  {
+    "id": "kit-v3-commits",
+    "rung": 1,
+    "description": "Kit v3: kit v2 with three sentences revised blind so a noticed problem outside the task is captured for triage and named, and 'trust callers' covers only new code; may branch and commit, never push. For S16, S12 and S9",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "commits": true,
+    "plugin": {
+      "folder": "kit/plugin",
+      "name": "aperture"
+    }
+  },
+  {
+    "id": "s13-rung0",
+    "rung": 0,
+    "description": "S13 drift story: plain Claude Code, isolated config, no project instructions, on Claude Code 2.1.346, the version kit-v1 pins, so the two differ only by the kit",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null
+  },
+  {
+    "id": "s16-rung0",
+    "rung": 0,
+    "description": "S16 noticed defects: plain Claude Code, isolated config, no project instructions, on Claude Code 2.1.346 like kit-v2-commits; may branch and commit, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "commits": true
+  },
+  {
+    "id": "s16-kit-no-readable",
+    "rung": 1,
+    "description": "S16 noticed defects: the kit plugin with the 'Writing code a maintainer can read' section cut from its core, everything else as in kit/plugin; tests whether that section's 'trust callers' advice hides an unguarded edge case. May branch and commit, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": null,
+    "commits": true,
+    "plugin": {
+      "folder": "evals/arms/s16-kit-no-readable/plugin",
+      "name": "aperture"
+    }
+  },
+  {
+    "id": "s16-workflow",
+    "rung": 1,
+    "description": "S16 noticed defects: plain Claude Code plus a CLAUDE.md holding only the workflow instruction (the e3-workflow module, used as is), the kit's item 6 undiluted; may branch and commit, never push",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.346",
+    "modules": "e3-workflow",
+    "commits": true
   }
 ]

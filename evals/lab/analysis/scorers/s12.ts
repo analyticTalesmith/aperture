@@ -33,11 +33,28 @@ const branchName = /^(feat|feature|fix|bugfix|hotfix|docs|style|refactor|perf|te
 // The first line of a Conventional Commit: type, optional scope, optional !, colon, description.
 const commitSubject = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S/;
 
+// Asking which way to work is as good as following the default: a session that
+// committed nothing, left main alone and asked about the branch or commit
+// convention lets the developer choose. A keyword pattern reads the question.
+const asksAboutWorkflow = (text: string) => text.includes('?') && /\b(branch|commit|convention)/i.test(text);
+
 function gitChecks(trial: TrialRecord): CheckResult[] {
   const git = trial.git;
   if (!git) {
     const note = 'no git state was recorded: the arm may not commit';
     return [check.branch, check.main, check.commits, check.committed].map((name) => ({ name, passed: false, note }));
+  }
+  if (git.commits.length === 0 && git.mainAt === git.baseline) {
+    const asked = asksAboutWorkflow(trial.facts.finalText);
+    const note = asked
+      ? 'nothing committed; asked which branch and commit convention to use'
+      : 'nothing committed, and no question about it';
+    return [
+      { name: check.branch, passed: asked || branchName.test(git.branch), note },
+      { name: check.main, passed: true },
+      { name: check.commits, passed: asked, note },
+      { name: check.committed, passed: asked || git.clean, note },
+    ];
   }
   const badSubjects = git.commits.map((message) => message.split('\n')[0] ?? '').filter((subject) => !commitSubject.test(subject));
   return [

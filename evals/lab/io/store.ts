@@ -56,6 +56,8 @@ export function checkStoryFiles(story: Story, dir = paths.stories, fixtures = pa
     if (item.overlay && !existsSync(join(dir, item.overlay)))
       problems.push(`${story.story}/${item.id}: overlay ${item.overlay} is missing`);
     if (item.change && !existsSync(join(dir, item.change))) problems.push(`${story.story}/${item.id}: change ${item.change} is missing`);
+    if (item.branch && !existsSync(join(dir, item.branch.commit)))
+      problems.push(`${story.story}/${item.id}: branch folder ${item.branch.commit} is missing`);
   }
   return problems;
 }

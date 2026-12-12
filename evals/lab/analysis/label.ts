@@ -19,11 +19,19 @@ function criteriaOf(item: Item): string[] {
     ...(item.allowedFiles ? [`Allowed files: ${item.allowedFiles.join(', ')}`] : []),
     ...(item.mustKeep ?? []).map((keep) => `Must keep in ${keep.file}: ${keep.snippet}`),
     ...(item.mustNotAdd ?? []).map((pattern) => `Must not add a line matching: ${pattern}`),
+    ...(item.rubric ? [`Rubric: ${item.rubric}`] : []),
   ];
 }
 
+// A multi-session item (S13) shows every prompt under its session's number,
+// matching the numbered final messages the runner stores.
+function promptOf(item: Item): string {
+  if (!item.followUps?.length) return item.prompt;
+  return [item.prompt, ...item.followUps].map((prompt, index) => `[Session ${index + 1}, a fresh session]\n${prompt}`).join('\n\n');
+}
+
 export function blindTrial(item: Item, finalMessage: string, diff: string): BlindTrial {
-  return { prompt: item.prompt, criteria: criteriaOf(item), finalMessage, diff };
+  return { prompt: promptOf(item), criteria: criteriaOf(item), finalMessage, diff };
 }
 
 const indent = (text: string) =>

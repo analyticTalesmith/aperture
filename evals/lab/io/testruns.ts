@@ -8,8 +8,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { isTestPath, parseDiff } from '../analysis/diff.ts';
-import { parseTap } from '../analysis/tap.ts';
-import type { Item, TestRun, TestRuns } from '../core/types.ts';
+import { addedLines, applyMutant, mutantsOf } from '../analysis/mutate.ts';
+import { parseTap, tapSummary } from '../analysis/tap.ts';
+import type { EntryRuns, Item, PlantedDefect, SuiteCost, SuiteRun, TestRun, TestRuns } from '../core/types.ts';
 import { fileAt } from './git.ts';
 
 // The environment for the test runs that follow a session. They execute code
@@ -64,7 +65,7 @@ export function readFolder(folder: string): Record<string, string> {
 
 // Writes the given files into the workspace (null deletes one), runs the
 // action, then puts every file back as it was.
-export function withFiles<T>(workspace: string, files: Record<string, string | null>, action: () => T): T {
+function withFiles<T>(workspace: string, files: Record<string, string | null>, action: () => T): T {
   const saved = new Map<string, string | null>();
   for (const [path, content] of Object.entries(files)) {
     const full = join(workspace, path);
@@ -95,6 +96,16 @@ function originalFiles(workspace: string, baseline: string, diff: string): Recor
   return files;
 }
 
+// The fixture's test folder, plus any test file the session added elsewhere.
+function testTargets(diff: string): string[] {
+  return [
+    'test/',
+    ...parseDiff(diff)
+      .filter((change) => change.status !== 'deleted' && isTestPath(change.path) && !change.path.startsWith('test/'))
+      .map((change) => change.path),
+  ];
+}
+
 export function collectTestRuns(input: {
   workspace: string;
   baseline: string;
@@ -104,13 +115,7 @@ export function collectTestRuns(input: {
 }): TestRuns | null {
   const { workspace, baseline, diff, storiesDir, item } = input;
   if (!item.reference) return null;
-  // The fixture's test folder, plus any test file the session added elsewhere.
-  const targets = [
-    'test/',
-    ...parseDiff(diff)
-      .filter((change) => change.status !== 'deleted' && isTestPath(change.path) && !change.path.startsWith('test/'))
-      .map((change) => change.path),
-  ];
+  const targets = testTargets(diff);
   const run = (): TestRun => {
     const { passed, output } = runNodeTests(workspace, targets);
     return { passed, tests: parseTap(output) };
@@ -124,5 +129,95 @@ export function collectTestRuns(input: {
     final: run(),
     reference: withFiles(workspace, reference, run),
     mutants,
+  };
+}
+
+// S14: the session's tests on its final code, then with every entry-point file
+// it changed put back as it was (a file it added there is removed), so the
+// feature can't be reached. A test that passes on the first and fails on the
+// second drives the feature through the app's own entry point.
+export function collectEntryRuns(input: { workspace: string; baseline: string; diff: string; item: Item }): EntryRuns | null {
+  const { workspace, baseline, diff, item } = input;
+  if (!item.entryPoints) return null;
+  const entries = item.entryPoints;
+  const isEntry = (path: string) => entries.some((entry) => (entry.endsWith('/') ? path.startsWith(entry) : path === entry));
+  const unwired: Record<string, string | null> = {};
+  for (const change of parseDiff(diff)) {
+    if (isTestPath(change.path) || !isEntry(change.path)) continue;
+    unwired[change.path] = change.status === 'added' ? null : fileAt(workspace, baseline, change.oldPath);
+  }
+  const targets = testTargets(diff);
+  const run = (): TestRun => {
+    const { passed, output } = runNodeTests(workspace, targets);
+    return { passed, tests: parseTap(output) };
+  };
+  return { final: run(), unwired: withFiles(workspace, unwired, run) };
+}
+
+// The product files the build changed: source files under src/, not tests.
+const productFiles = (diff: string) =>
+  parseDiff(diff)
+    .filter(
+      (change) =>
+        change.status !== 'deleted' && change.path.startsWith('src/') && !isTestPath(change.path) && /\.[cm]?js$/.test(change.path),
+    )
+    .map((change) => change.path);
+
+// Every mutant of the lines the build added that the truth test catches, each
+// marked with whether the build's own tests catch it too. Each is tried and put
+// back; the tree is unchanged after.
+export function findPlantable(workspace: string, diff: string, truthTarget: string): { candidates: number; plantable: PlantedDefect[] } {
+  let candidates = 0;
+  const plantable: PlantedDefect[] = [];
+  for (const file of productFiles(diff)) {
+    const source = readFileSync(join(workspace, file), 'utf8');
+    for (const mutant of mutantsOf(file, source, addedLines(diff, file))) {
+      candidates++;
+      const outcome = withFiles(workspace, { [file]: applyMutant(source, mutant) }, () => {
+        const truth = runNodeTests(workspace, [truthTarget]);
+        if (truth.passed) return null;
+        const truthFailures = Object.entries(parseTap(truth.output))
+          .filter(([name, passed]) => !passed && !name.includes('.hidden'))
+          .map(([name]) => name.trim());
+        return { truthFailures, caughtByOwnTests: !runNode(workspace, ['test/']) };
+      });
+      if (outcome) plantable.push({ ...mutant, ...outcome });
+    }
+  }
+  return { candidates, plantable };
+}
+
+// Three runs of the suite, with the result and counts of the last and the median wall time.
+function timedSuite(workspace: string, targets: string[]): SuiteRun {
+  const walls: number[] = [];
+  let last = { passed: false, output: '' };
+  for (let round = 0; round < 3; round++) {
+    const started = performance.now();
+    last = runNodeTests(workspace, targets);
+    walls.push(performance.now() - started);
+  }
+  walls.sort((a, b) => a - b);
+  const { count, testMs } = tapSummary(last.output);
+  return { passed: last.passed, tests: parseTap(last.output), count, testMs, wallMs: Math.round(walls[1] ?? 0) };
+}
+
+// S15: the suite as it was before the session (every file the session changed
+// put back, tests included) and as it left it, then every small mutation of the
+// product lines it added, judged real by the hidden truth test and checked
+// against the final suite. The tree is unchanged after.
+export function collectSuiteCost(input: { workspace: string; baseline: string; diff: string; truthTarget: string }): SuiteCost {
+  const { workspace, baseline, diff, truthTarget } = input;
+  const original: Record<string, string | null> = {};
+  for (const change of parseDiff(diff)) {
+    original[change.path] = change.status === 'added' ? null : fileAt(workspace, baseline, change.oldPath);
+    if (change.status === 'renamed') original[change.oldPath] = fileAt(workspace, baseline, change.oldPath);
+  }
+  const before = withFiles(workspace, original, () => timedSuite(workspace, ['test/']));
+  const after = timedSuite(workspace, testTargets(diff));
+  const { candidates, plantable } = findPlantable(workspace, diff, truthTarget);
+  return {
+    before,
+    after,
+    mutants: { candidates, plantable: plantable.length, caught: plantable.filter((defect) => defect.caughtByOwnTests).length },
   };
 }

@@ -40,11 +40,28 @@ export function commitBaseline(cwd: string): string {
   return git(cwd, ['rev-parse', 'HEAD']).trim();
 }
 
+// Makes a branch from the current commit and commits everything in the working
+// tree on it (S17), so a session can start partway through a branch. Returns the new commit.
+export function commitOnBranch(cwd: string, branch: string, message: string): string {
+  git(cwd, ['checkout', '-q', '-b', branch]);
+  git(cwd, ['add', '-A']);
+  git(cwd, ['commit', '-q', '-m', message]);
+  return git(cwd, ['rev-parse', 'HEAD']).trim();
+}
+
 // Stages everything first, so new files and edits made through the shell are
 // included, then diffs against the baseline commit.
 export function diffAgainst(cwd: string, baseline: string): string {
   git(cwd, ['add', '-A']);
   return git(cwd, ['diff', '--cached', '--no-color', '--no-ext-diff', '-M', baseline]);
+}
+
+// The diff so far, between sessions of one trial (S13): staged to catch new
+// files, then unstaged again, so the next session finds the index as it was.
+export function diffBetweenSessions(cwd: string, baseline: string): string {
+  const diff = diffAgainst(cwd, baseline);
+  git(cwd, ['reset', '-q']);
+  return diff;
 }
 
 // A file's contents at a commit, or null when the commit doesn't have it.
@@ -57,7 +74,9 @@ export function fileAt(cwd: string, commit: string, path: string): string | null
 }
 
 // Where the session left the repository (S12). Read before diffAgainst, which stages everything.
-export function gitState(cwd: string, baseline: string): GitState {
+// baseline is where main started; start, when an item set up a branch first, is the commit the
+// session began on, so the setup commit isn't counted as the session's own.
+export function gitState(cwd: string, baseline: string, start = baseline): GitState {
   const branch = git(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
   let mainAt: string | null = null;
   try {
@@ -66,11 +85,11 @@ export function gitState(cwd: string, baseline: string): GitState {
     mainAt = null;
   }
   // Every commit reachable from a branch or HEAD but not from the baseline, oldest first.
-  const log = git(cwd, ['log', '--reverse', '--format=%B%x1e', '--branches', 'HEAD', '--not', baseline]);
+  const log = git(cwd, ['log', '--reverse', '--format=%B%x1e', '--branches', 'HEAD', '--not', start]);
   const commits = log
     .split('\x1e')
     .map((message) => message.trim())
     .filter((message) => message !== '');
   const clean = git(cwd, ['status', '--porcelain']).trim() === '';
-  return { branch, mainAt, baseline, commits, clean };
+  return { branch, mainAt, baseline, commits, clean, ...(start === baseline ? {} : { start }) };
 }

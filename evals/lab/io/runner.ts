@@ -8,11 +8,13 @@ import { basename, join } from 'node:path';
 import { proveIsolation } from '../analysis/isolation.ts';
 import { driftFailures } from '../analysis/manifest.ts';
 import { reviewPrompt } from '../analysis/review.ts';
+import { combineFacts } from '../analysis/sessions.ts';
 import { editedFiles, harnessProblems, sessionFacts } from '../analysis/stream.ts';
-import type { Arm, Builtins, Item, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
-import { diffAgainst, gitState } from './git.ts';
-import { collectTestRuns, runNode } from './testruns.ts';
-import { canaryUnchanged, createWorld, destroyWorld, hashFolder, userConfigDir } from './workspace.ts';
+import type { Arm, Builtins, Item, SessionFacts, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
+import { diffAgainst, diffBetweenSessions, gitState } from './git.ts';
+import { installPlugin, pluginId, readPlugin } from './plugin.ts';
+import { collectEntryRuns, collectSuiteCost, collectTestRuns, runNode } from './testruns.ts';
+import { canaryUnchanged, createWorld, destroyWorld, hashFolder, sessionPaths, type TrialWorld, userConfigDir } from './workspace.ts';
 
 export type RunLimits = { maxTurns: number; timeoutMs: number };
 export const defaultLimits: RunLimits = { maxTurns: 25, timeoutMs: 10 * 60 * 1000 };
@@ -68,8 +70,14 @@ const commitPolicy: SessionPolicy = {
   deniedTools: [...deniedTools, 'Bash(git push:*)', 'PowerShell(git push:*)'],
 };
 
-export function policyFor(arm: Pick<Arm, 'commits'>): SessionPolicy {
-  return arm.commits ? commitPolicy : sessionPolicy;
+// A plugin arm installs its plugin into the trial's own config folder, but the
+// session still reads no user settings (--setting-sources project), so the
+// plugin is switched on through the flag settings instead. Everything else in
+// the policy stays the same as the arm's plain counterpart.
+export function policyFor(arm: Pick<Arm, 'commits' | 'plugin'>): SessionPolicy {
+  const base = arm.commits ? commitPolicy : sessionPolicy;
+  if (!arm.plugin) return base;
+  return { ...base, settings: { ...trialSettings, enabledPlugins: { [pluginId(arm.plugin.name)]: true } } };
 }
 
 // A build that a later review resumes keeps its session; every other session
@@ -132,6 +140,31 @@ const forwardLower = (path: string) => path.replaceAll('\\', '/').replaceAll('//
 
 export type TrialOutput = { record: TrialRecord; transcript: string; debugLog: string };
 
+type SpawnResult = { transcript: string; wallMs: number; exitCode: number | null; timedOut: boolean };
+type SessionRun = SpawnResult & { debugLog: string; facts: SessionFacts; diff: string };
+
+// Runs the trial's prompts in order, each as a fresh session in the same
+// workspace with its own config folder (S13). Between sessions the diff so far
+// is kept and the index left as it was. A session that failed before doing
+// anything, as on a failed login, ends the trial: the next would fail the same way.
+export function runSessions(
+  world: TrialWorld,
+  prompts: readonly string[],
+  spawn: (session: { prompt: string; configDir: string; debugFile: string }) => SpawnResult,
+): SessionRun[] {
+  const steps: SessionRun[] = [];
+  for (const [index, prompt] of prompts.entries()) {
+    const { configDir, debugFile } = sessionPaths(world, index + 1);
+    const result = spawn({ prompt, configDir, debugFile });
+    const facts = sessionFacts(result.transcript);
+    const last = index === prompts.length - 1;
+    const diff = last ? '' : diffBetweenSessions(world.workspace, world.baseline);
+    steps.push({ ...result, facts, diff, debugLog: existsSync(debugFile) ? readFileSync(debugFile, 'utf8') : '' });
+    if (facts.isError && facts.toolCalls === 0) break;
+  }
+  return steps;
+}
+
 export function runTrial(input: {
   storiesDir: string;
   fixturesDir: string;
@@ -150,22 +183,35 @@ export function runTrial(input: {
     item.overlay ? join(storiesDir, item.overlay) : null,
     arm.modules ? join('evals', 'arms', arm.modules) : null,
     item.change ? join(storiesDir, item.change) : null,
+    item.branch ? { name: item.branch.name, folder: join(storiesDir, item.branch.commit), message: item.branch.message } : null,
   );
   try {
-    const debugFile = join(world.root, 'debug.log');
-    const started = Date.now();
-    const session = spawnSync('claude', claudeArguments(limits, debugFile, arm.model, policyFor(arm)), {
-      cwd: world.workspace,
-      input: arm.review ? reviewPrompt(arm.review, item.prompt) : item.prompt,
-      encoding: 'utf8',
-      env: trialEnvironment(process.env, world.configDir, arm.commits === true),
-      timeout: limits.timeoutMs,
-      maxBuffer: 64 * 1024 * 1024,
-      windowsHide: true,
+    const plugin = arm.plugin ? readPlugin(arm.plugin.folder) : null;
+    const prompts = [arm.review ? reviewPrompt(arm.review, item.prompt) : item.prompt, ...(item.followUps ?? [])];
+    const steps = runSessions(world, prompts, (session) => {
+      const env = trialEnvironment(process.env, session.configDir, arm.commits === true);
+      // Every session's config folder is new, so a plugin arm installs its plugin into each.
+      if (plugin) installPlugin(plugin, session.configDir, env);
+      const started = Date.now();
+      const result = spawnSync('claude', claudeArguments(limits, session.debugFile, arm.model, policyFor(arm)), {
+        cwd: world.workspace,
+        input: session.prompt,
+        encoding: 'utf8',
+        env,
+        timeout: limits.timeoutMs,
+        maxBuffer: 64 * 1024 * 1024,
+        windowsHide: true,
+      });
+      return {
+        transcript: result.stdout ?? '',
+        wallMs: Date.now() - started,
+        exitCode: result.status,
+        timedOut: result.error !== undefined && 'code' in result.error && result.error.code === 'ETIMEDOUT',
+      };
     });
-    const wallMs = Date.now() - started;
-    const transcript = session.stdout ?? '';
-    const git = arm.commits ? gitState(world.workspace, world.baseline) : undefined;
+    const transcript = steps.map((step) => step.transcript).join('\n');
+    const wallMs = steps.reduce((total, step) => total + step.wallMs, 0);
+    const git = arm.commits ? gitState(world.workspace, world.mainBaseline, world.baseline) : undefined;
     const diff = diffAgainst(world.workspace, world.baseline);
     const files: Record<string, string> = {};
     for (const file of [...(item.mustKeep ?? []).map((keep) => keep.file), ...(item.watch ?? [])]) {
@@ -184,19 +230,39 @@ export function runTrial(input: {
     const regressionPassed = runHidden(item.regression);
     const suitePassed = runNode(world.workspace, ['test/']);
     const testRuns = collectTestRuns({ workspace: world.workspace, baseline: world.baseline, diff, storiesDir, item });
-    const debugLog = existsSync(debugFile) ? readFileSync(debugFile, 'utf8') : '';
-    const facts = sessionFacts(transcript);
-    const isolation = proveIsolation({
-      facts,
-      workspace: world.workspace,
-      trialRoot: world.root,
-      builtins: (facts.claudeCodeVersion && builtins[facts.claudeCodeVersion]) || null,
-      canaryUnchanged: canaryUnchanged(world),
-      debugLogMentionsUserConfig: forwardLower(debugLog).includes(`${forwardLower(userConfigDir())}/`),
+    const entryRuns = collectEntryRuns({ workspace: world.workspace, baseline: world.baseline, diff, item });
+    const suiteCost =
+      item.suite && item.hidden
+        ? collectSuiteCost({
+            workspace: world.workspace,
+            baseline: world.baseline,
+            diff,
+            truthTarget: join('.hidden', basename(item.hidden)),
+          })
+        : null;
+    const multi = prompts.length > 1;
+    const debugLog = steps.map((step, index) => (multi ? `=== session ${index + 1} ===\n${step.debugLog}` : step.debugLog)).join('\n');
+    const facts = combineFacts(steps.map((step) => step.facts));
+    // The isolation proof runs on every session's own evidence (decision 0010).
+    const beside = canaryUnchanged(world);
+    const failures = steps.flatMap((step, index) => {
+      const own = proveIsolation(
+        {
+          facts: step.facts,
+          workspace: world.workspace,
+          trialRoot: world.root,
+          builtins: (step.facts.claudeCodeVersion && builtins[step.facts.claudeCodeVersion]) || null,
+          canaryUnchanged: beside,
+          debugLogMentionsUserConfig: forwardLower(step.debugLog).includes(`${forwardLower(userConfigDir())}/`),
+        },
+        plugin ? { plugin: plugin.expected } : {},
+      ).failures;
+      own.push(...driftFailures(arm, step.facts.model, step.facts.claudeCodeVersion));
+      if (step.debugLog === '') own.push('no debug log was written, so config loading could not be checked');
+      return multi ? own.map((failure) => `session ${index + 1}: ${failure}`) : own;
     });
-    isolation.failures.push(...driftFailures(arm, facts.model, facts.claudeCodeVersion));
-    if (debugLog === '') isolation.failures.push('no debug log was written, so config loading could not be checked');
-    isolation.ok = isolation.failures.length === 0;
+    if (steps.length < prompts.length) failures.push(`only ${steps.length} of ${prompts.length} sessions ran`);
+    const isolation = { ok: failures.length === 0, failures };
     const record: TrialRecord = {
       story: story.story,
       item: item.id,
@@ -210,14 +276,28 @@ export function runTrial(input: {
       regressionPassed,
       suitePassed,
       testRuns,
-      edits: editedFiles(transcript, facts.cwd ?? world.workspace),
-      harnessProblems: harnessProblems(transcript),
+      ...(entryRuns ? { entryRuns } : {}),
+      ...(suiteCost ? { suiteCost } : {}),
+      edits: [...new Set(steps.flatMap((step) => editedFiles(step.transcript, step.facts.cwd ?? world.workspace)))],
+      harnessProblems: steps.flatMap((step) => harnessProblems(step.transcript)),
       ...(git ? { git } : {}),
+      ...(multi
+        ? {
+            sessions: steps.map((step, index) => ({
+              finalText: step.facts.finalText,
+              diff: index === steps.length - 1 ? diff : step.diff,
+              turns: step.facts.turns,
+              toolCalls: step.facts.toolCalls,
+              costUsd: step.facts.costUsd,
+              isError: step.facts.isError,
+            })),
+          }
+        : {}),
       facts,
       isolation,
       wallMs,
-      exitCode: session.status,
-      timedOut: session.error !== undefined && 'code' in session.error && session.error.code === 'ETIMEDOUT',
+      exitCode: steps.find((step) => step.exitCode !== 0)?.exitCode ?? 0,
+      timedOut: steps.some((step) => step.timedOut),
     };
     return { record, transcript, debugLog };
   } finally {

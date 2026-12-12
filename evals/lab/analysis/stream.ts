@@ -38,6 +38,29 @@ export function parseEvents(transcript: string): Json[] {
     });
 }
 
+// The additionalContext a SessionStart hook printed, counted only when the hook exited 0.
+function sessionStartContext(event: Json): number {
+  if (event.type !== 'system' || event.subtype !== 'hook_response' || event.hook_event !== 'SessionStart') return 0;
+  if (event.exit_code !== 0) return 0;
+  try {
+    const context = asObject(asObject(JSON.parse(asString(event.output) ?? '')).hookSpecificOutput).additionalContext;
+    return typeof context === 'string' ? context.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+// Claude Code names the subagent tool Task in some releases and Agent in others.
+const agentTools = new Set(['Task', 'Agent']);
+
+// A skill as the Skill tool call names it: the input's skill field (command or name in other
+// releases), without a leading slash or any arguments typed after the name.
+function skillOf(input: Json): string | null {
+  const raw = asString(input.skill) ?? asString(input.command) ?? asString(input.name);
+  const name = raw?.trim().replace(/^\//, '').split(/\s+/)[0] ?? '';
+  return name === '' ? null : name;
+}
+
 export function sessionFacts(transcript: string): SessionFacts {
   const events = parseEvents(transcript);
   const init = events.find((event) => event.type === 'system' && event.subtype === 'init') ?? {};
@@ -45,13 +68,22 @@ export function sessionFacts(transcript: string): SessionFacts {
   const usage = asObject(result.usage);
   let toolCalls = 0;
   let lastText = '';
+  const skillCalls: string[] = [];
+  const agentCalls: string[] = [];
   for (const event of events) {
     if (event.type !== 'assistant') continue;
     const content = asObject(event.message).content;
     if (!Array.isArray(content)) continue;
     const texts: string[] = [];
     for (const block of content.map(asObject)) {
-      if (block.type === 'tool_use') toolCalls++;
+      if (block.type === 'tool_use') {
+        toolCalls++;
+        const input = asObject(block.input);
+        const skill = block.name === 'Skill' ? skillOf(input) : null;
+        if (skill) skillCalls.push(skill);
+        const agent = agentTools.has(asString(block.name) ?? '') ? asString(input.subagent_type) : null;
+        if (agent) agentCalls.push(agent.trim());
+      }
       if (block.type === 'text' && typeof block.text === 'string') texts.push(block.text);
     }
     if (texts.length > 0) lastText = texts.join('\n');
@@ -61,11 +93,17 @@ export function sessionFacts(transcript: string): SessionFacts {
     claudeCodeVersion: asString(init.claude_code_version),
     cwd: asString(init.cwd),
     plugins: names(Array.isArray(init.plugins) ? init.plugins.filter((entry) => !isBuiltin(entry)) : []),
+    pluginSources: Array.isArray(init.plugins)
+      ? init.plugins.filter((entry) => !isBuiltin(entry)).map((entry) => asString(asObject(entry).source) ?? '')
+      : [],
+    sessionStartContextChars: events.reduce((sum, event) => sum + sessionStartContext(event), 0),
     builtinPlugins: names(Array.isArray(init.plugins) ? init.plugins.filter(isBuiltin) : []),
     memoryPaths: Object.values(asObject(init.memory_paths)).filter((path): path is string => typeof path === 'string'),
     mcpServers: names(init.mcp_servers),
     skills: names(init.skills),
     tools: names(init.tools),
+    skillCalls,
+    agentCalls,
     finalText: asString(result.result) ?? lastText,
     turns: asNumber(result.num_turns),
     toolCalls,

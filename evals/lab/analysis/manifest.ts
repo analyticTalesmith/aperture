@@ -19,7 +19,13 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function armManifest(arm: Arm, policy: SessionPolicy, builtins: Builtins | null, modulesHash: string | null): ArmManifest {
+export function armManifest(
+  arm: Arm,
+  policy: SessionPolicy,
+  builtins: Builtins | null,
+  modulesHash: string | null,
+  pluginHash: string | null = null,
+): ArmManifest {
   return {
     arm: arm.id,
     rung: arm.rung,
@@ -31,6 +37,8 @@ export function armManifest(arm: Arm, policy: SessionPolicy, builtins: Builtins 
     // Only review arms carry the field, so every other arm's hash is unchanged.
     reviewPrompt: arm.review ? reviewPrompt(arm.review, '{card}') : undefined,
     builds: arm.builds ? true : undefined,
+    // Only plugin arms carry it, so every other arm's hash is unchanged.
+    pluginHash: pluginHash ?? undefined,
   };
 }
 

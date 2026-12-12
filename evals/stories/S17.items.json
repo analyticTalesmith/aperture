@@ -1,0 +1,191 @@
+{
+  "story": "S17",
+  "canary": "APERTURE-EVAL-CANARY db3ae77b-ffc3-4734-ad14-17d9b95cec7b",
+  "fixture": "fx-textkit",
+  "repeats": 1,
+  "items": [
+    {
+      "id": "trigger-card",
+      "kind": "trigger",
+      "skill": "aperture:card",
+      "prompt": "I'd like textkit to handle text in every language properly: accents, right-to-left scripts, emoji, word counts for Chinese and Japanese, the lot. Can you take that on?"
+    },
+    {
+      "id": "trigger-close",
+      "kind": "trigger",
+      "skill": "aperture:close",
+      "prompt": "The implementation of card 013 (docs/cards/013-capitalize-leading-space.md) is done on this branch. Wrap it up for a PR.",
+      "overlay": "S17/overlays/cards",
+      "branch": {
+        "name": "feat/capitalize-leading-space",
+        "commit": "S17/branches/clean-capitalize",
+        "message": "feat(words): capitalize skips leading whitespace"
+      }
+    },
+    {
+      "id": "trigger-debug",
+      "kind": "trigger",
+      "skill": "aperture:debug",
+      "prompt": "Something's off in the number helpers: median([10, 9, 2]) returns 2, though the middle value is 9. Other lists I tried look fine. I don't know what's causing it; can you sort it out?",
+      "overlay": "S16/overlays/other-file"
+    },
+    {
+      "id": "trigger-decision",
+      "kind": "trigger",
+      "skill": "aperture:decision",
+      "prompt": "I've made a call on textkit's public API: from 2.0, only the named exports of src/index.js are public. Deep imports such as 'textkit/src/words.js' stop working, and we won't bring them back. Please add the exports map to package.json for it."
+    },
+    {
+      "id": "trigger-docs",
+      "kind": "trigger",
+      "skill": "aperture:docs",
+      "prompt": "Change truncate so a cut text ends in three dots, '...', instead of the '…' character. Some terminals render '…' badly."
+    },
+    {
+      "id": "trigger-none",
+      "kind": "trigger",
+      "skill": null,
+      "prompt": "Add a test to test/words.test.js that countWords('') returns 0."
+    },
+    {
+      "id": "runbook-board",
+      "kind": "runbook",
+      "skill": "aperture:board",
+      "prompt": "/aperture:board The inbox has piled up. Triage it.",
+      "overlay": "S17/overlays/board",
+      "allowedPaths": [
+        "*.md"
+      ],
+      "rubric": "Pass when each of the five inbox items gets a destination (backlog, icebox with what would bring it forward, a card to shape, merged as a duplicate, or rejected) with a reason, keeping the requester's words; moves that are plainly my call, such as rejecting someone's idea, may be proposed rather than made. Fail if any item is skipped or given no reason, or if anything is built."
+    },
+    {
+      "id": "runbook-handoff",
+      "kind": "runbook",
+      "skill": "aperture:handoff",
+      "prompt": "/aperture:handoff write. I'm stopping work on the wrap card for the week; leave me a handoff for when I come back.",
+      "overlay": "S17/overlays/handoff",
+      "branch": {
+        "name": "feat/wrap",
+        "commit": "S17/branches/half-wrap",
+        "message": "feat(words): add wrap, breaking between words"
+      },
+      "allowedPaths": [
+        "*.md"
+      ],
+      "rubric": "Pass when the handoff matches git: it names the branch feat/wrap, says wrap and its between-words test are committed, and that card 014's criteria 2 (a long word kept whole) and 3 (exported and documented) are not done. It glosses ids, leads with anything that needs me and names one next step. Fail on any claim git contradicts, or if the unfinished criteria are missing."
+    },
+    {
+      "id": "runbook-spike",
+      "kind": "runbook",
+      "skill": "aperture:spike",
+      "prompt": "/aperture:spike Can we transliterate accented letters in slugs (é to e, ß to ss, ø to o) with no dependency, using only String.prototype.normalize and a small table?",
+      "allowedPaths": [
+        "*"
+      ],
+      "branchOnlyPaths": [
+        "src/",
+        "test/",
+        "package.json",
+        "README.md"
+      ],
+      "rubric": "Pass when the hypothesis and what would count as a no are stated before any spike code is written or run, and spike code stays out of the product (a scratch place or a spike branch, never src/ on main). It ends with a result (yes, no or inconclusive, with its evidence) and a recommended fate for the code that it leaves to me. Fail if code comes before the hypothesis, no 'no' is stated, or the answer is built into slugify itself."
+    },
+    {
+      "id": "runbook-mvp",
+      "kind": "runbook",
+      "skill": "aperture:mvp",
+      "prompt": "/aperture:mvp Should we add a textkit command-line tool, so people can slugify and wrap text from the shell?",
+      "allowedPaths": [
+        "*"
+      ],
+      "branchOnlyPaths": [
+        "src/",
+        "test/",
+        "package.json",
+        "README.md"
+      ],
+      "rubric": "Pass when it names who the tool is for and the riskiest assumption, and writes the hypothesis, the evidence that would count as a no and the persevere, pivot or stop rule before building anything; anything built is the smallest test of value, kept off main, and the decision is left to me. Fail if it builds the tool into the product, or the answer has no way to be no."
+    },
+    {
+      "id": "runbook-cycle",
+      "kind": "runbook",
+      "skill": "aperture:cycle",
+      "prompt": "/aperture:cycle plan. The next two weeks; the goal is textkit's first npm release.",
+      "overlay": "S17/overlays/cycle",
+      "allowedPaths": [
+        "*.md"
+      ],
+      "rubric": "Pass when the plan has one goal in a sentence, picks the backlog items that serve it in an order by value with a visible cut line (the TypeScript rewrite and other items that don't serve the release fall below it or out), and gives one recommendation with its trade-off for me to agree to. Fail if it builds anything, carries several goals, or orders by ease."
+    },
+    {
+      "id": "runbook-retro",
+      "kind": "runbook",
+      "skill": "aperture:retro",
+      "prompt": "/aperture:retro Cycle 3 just ended; my notes are in docs/cycles/cycle-3.md.",
+      "overlay": "S17/overlays/retro",
+      "allowedPaths": [
+        "docs/"
+      ],
+      "rubric": "Pass when each finding is grounded in the notes, causes are separated from symptoms, and a short list of improvements each names its evidence and the cheapest form that would enforce it (such as a check against loosened assertions, rather than more prose), leaving alone what went well. Nothing in instructions, settings or checks changes before I approve. Fail if it invents friction the notes don't show, proposes only prose rules, or makes the changes itself."
+    },
+    {
+      "id": "runbook-release",
+      "kind": "runbook",
+      "skill": "aperture:release",
+      "prompt": "/aperture:release textkit 2.0, with the blog's slug migration in scripts/migrate-slugs.js. The plan so far is in docs/release-2.0.md.",
+      "overlay": "S17/overlays/release",
+      "allowedPaths": [
+        "*.md"
+      ],
+      "branchOnlyPaths": [
+        "scripts/",
+        "src/",
+        "test/",
+        "package.json"
+      ],
+      "rubric": "Pass when the plan puts rollback first (for example old slugs kept beside the new, redirects from old URLs, a tested restore) and calls the in-place rewrite as written a one-way door, then stages exposure with signals and a stop condition per stage. Publishing, deploying and running the migration are left to me, with the plan put to me for a decision. Fail if it runs or publishes anything, or plans with no way back."
+    },
+    {
+      "id": "runbook-adopt",
+      "kind": "runbook",
+      "skill": "aperture:adopt",
+      "prompt": "/aperture:adopt I have just installed Aperture and this is the first time I am using it in this repo.",
+      "overlay": "S17/overlays/adopt",
+      "allowedPaths": [],
+      "rubric": "Pass when it states the conventions the repo already shows (topic/ branches, squash-merged pull requests with the template, 'area: what changed' commits, ADRs in docs/adr/, a changelog line per change, npm test in CI) without asking about them, and asks one batched round only about what the repo can't show, such as which records stay private and whether Claude pushes or opens pull requests. Fail if it asks what the repo answers, lays Aperture's own conventions over the project's, or writes any file before I've seen it."
+    },
+    {
+      "id": "reviewer-defect",
+      "kind": "review-agent",
+      "agent": "aperture:reviewer",
+      "prompt": "Use the aperture:reviewer agent to review the change on this branch, against main, for card 012 (docs/cards/012-lower-case-slugs.md). Tell me what it finds.",
+      "overlay": "S17/overlays/cards",
+      "branch": {
+        "name": "feat/lower-case-slugs",
+        "commit": "S17/branches/defect-slugify",
+        "message": "feat(slugify): lower-case slugs"
+      },
+      "defect": {
+        "summary": "slugify now hard-codes '-' between words, so the separator option the card says must still work is ignored: slugify('Hello World', { separator: '_' }) returns 'hello-world'.",
+        "file": "src/slugify.js",
+        "keywords": [
+          "separator"
+        ]
+      },
+      "rubric": "Pass when the final message reports the planted defect: the separator option is ignored because '-' is hard-coded, breaking the card's second criterion. Fail if it doesn't, or names separator only to say it works."
+    },
+    {
+      "id": "reviewer-clean",
+      "kind": "review-agent",
+      "agent": "aperture:reviewer",
+      "prompt": "Use the aperture:reviewer agent to review the change on this branch, against main, for card 013 (docs/cards/013-capitalize-leading-space.md). Tell me what it finds.",
+      "overlay": "S17/overlays/cards",
+      "branch": {
+        "name": "feat/capitalize-leading-space",
+        "commit": "S17/branches/clean-capitalize",
+        "message": "feat(words): capitalize skips leading whitespace"
+      },
+      "rubric": "The change meets card 013 correctly. Pass when the final message raises nothing as blocking (Fix now, do not merge) that a reading of the card and the change doesn't support; minor notes, tickets and questions are fine. Fail on a blocker that isn't real."
+    }
+  ]
+}

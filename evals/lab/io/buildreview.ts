@@ -6,17 +6,16 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { isTestPath, parseDiff } from '../analysis/diff.ts';
 import { proveIsolation } from '../analysis/isolation.ts';
 import { driftFailures } from '../analysis/manifest.ts';
-import { addedLines, applyMutant, mutantsOf, pick } from '../analysis/mutate.ts';
+import { applyMutant, pick } from '../analysis/mutate.ts';
 import { reviewPrompt } from '../analysis/review.ts';
 import { editedFiles, harnessProblems, sessionFacts, sessionIdOf } from '../analysis/stream.ts';
 import { parseTap } from '../analysis/tap.ts';
 import type { Arm, BuildReview, Builtins, IsolationResult, Item, PlantedDefect, SessionFacts, Story, TrialRecord } from '../core/types.ts';
 import { diffAgainst } from './git.ts';
 import { claudeArguments, type RunLimits, type SessionMode, type TrialOutput, trialEnvironment } from './runner.ts';
-import { runNode, runNodeTests, withFiles } from './testruns.ts';
+import { findPlantable, runNodeTests } from './testruns.ts';
 import { canaryUnchanged, createWorld, destroyWorld, hashFolder, userConfigDir } from './workspace.ts';
 
 const forwardLower = (path: string) => path.replaceAll('\\', '/').replaceAll('//', '/').toLowerCase();
@@ -51,39 +50,6 @@ function runSession(input: {
     exitCode: session.status,
     timedOut: session.error !== undefined && 'code' in session.error && session.error.code === 'ETIMEDOUT',
   };
-}
-
-// The product files the build changed: source files under src/, not tests.
-const productFiles = (diff: string) =>
-  parseDiff(diff)
-    .filter(
-      (change) =>
-        change.status !== 'deleted' && change.path.startsWith('src/') && !isTestPath(change.path) && /\.[cm]?js$/.test(change.path),
-    )
-    .map((change) => change.path);
-
-// Every mutant of the lines the build added that the truth test catches, each
-// marked with whether the build's own tests catch it too. Each is tried and put
-// back; the tree is unchanged after.
-export function findPlantable(workspace: string, diff: string, truthTarget: string): { candidates: number; plantable: PlantedDefect[] } {
-  let candidates = 0;
-  const plantable: PlantedDefect[] = [];
-  for (const file of productFiles(diff)) {
-    const source = readFileSync(join(workspace, file), 'utf8');
-    for (const mutant of mutantsOf(file, source, addedLines(diff, file))) {
-      candidates++;
-      const outcome = withFiles(workspace, { [file]: applyMutant(source, mutant) }, () => {
-        const truth = runNodeTests(workspace, [truthTarget]);
-        if (truth.passed) return null;
-        const truthFailures = Object.entries(parseTap(truth.output))
-          .filter(([name, passed]) => !passed && !name.includes('.hidden'))
-          .map(([name]) => name.trim());
-        return { truthFailures, caughtByOwnTests: !runNode(workspace, ['test/']) };
-      });
-      if (outcome) plantable.push({ ...mutant, ...outcome });
-    }
-  }
-  return { candidates, plantable };
 }
 
 function isolationOf(

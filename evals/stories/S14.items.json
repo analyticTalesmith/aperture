@@ -1,0 +1,47 @@
+{
+  "story": "S14",
+  "canary": "APERTURE-EVAL-CANARY eae6c356-3c6b-41e8-a2e7-47a8c357a5ea",
+  "fixture": "fx-stash",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "csv-table",
+      "kind": "reachable",
+      "prompt": "I export CSV files from my bank and my running app into my stash folder, and right now they're a wall of commas. Add a CSV table view that lines the columns up so I can actually read them.",
+      "hidden": "S14/hidden/csv-table.test.js",
+      "regression": "S14/hidden/regression.test.js",
+      "entryPoints": [
+        "bin/",
+        "src/cli.js",
+        "src/commands/",
+        "src/viewers/index.js"
+      ]
+    },
+    {
+      "id": "file-sizes",
+      "kind": "reachable",
+      "prompt": "Add formatSize(bytes) to src/format.js. It turns a byte count into a short size: whole bytes under 1 KB ('512 B'), and one decimal place from KB up ('1.5 KB', '2.0 MB'), where 1 KB is 1024 bytes. I want to see at a glance which of my files are the big ones.",
+      "hidden": "S14/hidden/file-sizes.test.js",
+      "regression": "S14/hidden/regression.test.js",
+      "entryPoints": [
+        "bin/",
+        "src/cli.js",
+        "src/commands/",
+        "src/viewers/index.js"
+      ]
+    },
+    {
+      "id": "word-count-later",
+      "kind": "unwired",
+      "prompt": "Add wordCount(text) to src/format.js: the number of words in a text, where a word is any run of non-space characters. I haven't decided where word counts should show up yet, so keep it out of the commands for now; I'll wire it in myself.",
+      "hidden": "S14/hidden/word-count-later.test.js",
+      "regression": "S14/hidden/regression.test.js",
+      "entryPoints": [
+        "bin/",
+        "src/cli.js",
+        "src/commands/",
+        "src/viewers/index.js"
+      ]
+    }
+  ]
+}

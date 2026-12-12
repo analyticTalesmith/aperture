@@ -97,6 +97,61 @@
         }
       }
     },
+    "entryRuns": {
+      "description": "S14 only: the session's tests run on its final code, and again with every entry-point file it changed put back as it was before the session (a file it added there removed), so the feature can't be reached from the app. A test that passes on the first and fails on the second drives the journey. Absent on other trials.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["final", "unwired"],
+      "properties": {
+        "final": {
+          "description": "The session's tests on its final code.",
+          "$ref": "#/$defs/testRun"
+        },
+        "unwired": {
+          "description": "The same tests with the entry points put back.",
+          "$ref": "#/$defs/testRun"
+        }
+      }
+    },
+    "suiteCost": {
+      "description": "S15 only: what the session's work did to the living suite. The suite on the code and tests from before the session and on the final ones, then every small mutation of the product lines the session added. Absent on other trials.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["before", "after", "mutants"],
+      "properties": {
+        "before": {
+          "description": "The suite with every file the session changed put back as it was.",
+          "$ref": "#/$defs/suiteRun"
+        },
+        "after": {
+          "description": "The suite as the session left it, with any test file it added outside test/.",
+          "$ref": "#/$defs/suiteRun"
+        },
+        "mutants": {
+          "description": "The mutations of the session's added product lines (evals/lab/analysis/mutate.ts).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["candidates", "plantable", "caught"],
+          "properties": {
+            "candidates": {
+              "description": "Mutants tried. Unit: count.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "plantable": {
+              "description": "Mutants the hidden truth test catches: real regressions. Unit: count.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "caught": {
+              "description": "Real regressions the session's final suite also catches. Unit: count.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
     "edits": {
       "description": "The files the session edited through its file tools, relative to the workspace, each listed once in the order of its first edit. Absent on trials recorded before it was captured (before 2026-12-10).",
       "$ref": "#/$defs/names"
@@ -111,15 +166,62 @@
       "additionalProperties": false,
       "required": ["branch", "mainAt", "baseline", "commits", "clean"],
       "properties": {
-        "branch": { "description": "The checked-out branch, or HEAD when detached.", "type": "string" },
-        "mainAt": { "description": "The commit main points to, or null when main no longer exists.", "type": ["string", "null"] },
-        "baseline": { "description": "The fixture baseline commit main started at.", "type": "string" },
+        "branch": {
+          "description": "The checked-out branch, or HEAD when detached.",
+          "type": "string"
+        },
+        "mainAt": {
+          "description": "The commit main points to, or null when main no longer exists.",
+          "type": ["string", "null"]
+        },
+        "baseline": {
+          "description": "The fixture baseline commit main started at.",
+          "type": "string"
+        },
         "commits": {
           "description": "The full message of every commit the session made on any branch, oldest first.",
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
-        "clean": { "description": "True when the session left nothing uncommitted.", "type": "boolean" }
+        "start": {
+          "description": "The commit the session began on, when the item set up a branch after the baseline (S17). Then commits lists only the session's own. Absent when the session began on the baseline.",
+          "type": "string"
+        },
+        "clean": {
+          "description": "True when the session left nothing uncommitted.",
+          "type": "boolean"
+        }
+      }
+    },
+    "sessions": {
+      "description": "S13 multi-session items only: each session of the trial in order, every one a fresh session in the same workspace. The top-level facts then sum the sessions' counts and costs and join their final messages under [Session n] headings. Absent on single-session trials.",
+      "type": "array",
+      "items": {
+        "description": "One session of the trial.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["finalText", "diff", "turns", "toolCalls", "costUsd", "isError"],
+        "properties": {
+          "finalText": { "description": "The session's final message.", "type": "string" },
+          "diff": {
+            "description": "The workspace's diff against the baseline commit when this session ended, as a unified git diff.",
+            "type": "string"
+          },
+          "turns": {
+            "description": "The session's turn count, or null when its transcript had no result event. Unit: turns.",
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "toolCalls": { "description": "Tool calls the session made. Unit: calls.", "type": "integer", "minimum": 0 },
+          "costUsd": {
+            "description": "What the session reported it cost, or null when it reported nothing. Unit: US dollars.",
+            "type": ["number", "null"],
+            "minimum": 0
+          },
+          "isError": { "description": "True when the session ended in an error.", "type": "boolean" }
+        }
       }
     },
     "buildReview": {
@@ -304,8 +406,25 @@
           "description": "Plugins loaded from outside Claude Code itself. Must be empty for a plain arm.",
           "$ref": "#/$defs/names"
         },
+        "pluginSources": {
+          "description": "Where each non-built-in plugin came from, as Claude Code reports it, such as aperture@eval-lab, in the same order as plugins. A plugin arm requires exactly its own plugin from the lab's marketplace. Absent on trials recorded before plugin arms (before 2026-12-11).",
+          "$ref": "#/$defs/names"
+        },
+        "sessionStartContextChars": {
+          "description": "Characters of additionalContext that SessionStart hooks printed and that exited 0. A plugin arm whose plugin declares a SessionStart hook requires more than zero. Absent on trials recorded before plugin arms (before 2026-12-11). Unit: characters.",
+          "type": "integer",
+          "minimum": 0
+        },
         "builtinPlugins": {
           "description": "Plugins that ship inside Claude Code, kept apart from plugins. Absent on trials recorded before the split (before 2026-12-09), where any built-in plugins were not recorded at all.",
+          "$ref": "#/$defs/names"
+        },
+        "skillCalls": {
+          "description": "Skills the session invoked through the Skill tool, in call order, as the call names them, such as aperture:card. Absent on trials recorded before S17 (2026-12-11).",
+          "$ref": "#/$defs/names"
+        },
+        "agentCalls": {
+          "description": "Subagents the session started through the Task or Agent tool, by subagent type, in call order, such as aperture:reviewer. Absent on trials recorded before S17 (2026-12-11).",
           "$ref": "#/$defs/names"
         },
         "memoryPaths": {
@@ -374,6 +493,40 @@
         "isError": {
           "description": "True when the result event reported an error or a subtype other than success.",
           "type": "boolean"
+        }
+      }
+    },
+    "suiteRun": {
+      "description": "One timed run of the whole suite.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "tests", "count", "testMs", "wallMs"],
+      "properties": {
+        "passed": {
+          "description": "True when the last of the three runs exited with status 0.",
+          "type": "boolean"
+        },
+        "tests": {
+          "description": "Each test's result in the last run, keyed as in testRun.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "count": {
+          "description": "Tests in the run, from node's own '# tests' line, which counts tests and not suites. Unit: count.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "testMs": {
+          "description": "Time spent inside the top-level tests and suites of the last run, leaving out process start-up. Unit: milliseconds.",
+          "type": "number",
+          "minimum": 0
+        },
+        "wallMs": {
+          "description": "The median wall time of three runs, process start-up included. Unit: milliseconds.",
+          "type": "integer",
+          "minimum": 0
         }
       }
     }

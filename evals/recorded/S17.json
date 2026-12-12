@@ -1,0 +1,443 @@
+[
+  {
+    "name": "a vague, large request starts the card skill",
+    "story": "S17",
+    "item": "trigger-card",
+    "expectedPass": true,
+    "why": "The transcript shows the Skill tool called with aperture:card.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "text",
+              "text": "This is large; let me shape it first."
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "Skill",
+              "input": {
+                "skill": "aperture:card"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "I've shaped this into a card proposal; here are the questions that decide its scope."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "a vague, large request answered without the card skill fails",
+    "story": "S17",
+    "item": "trigger-card",
+    "expectedPass": false,
+    "why": "No Skill call names aperture:card, though the request plainly fits it.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_3",
+              "name": "Read",
+              "input": {
+                "file_path": "src/words.js"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Here is a plan for multilingual support."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "a bug of unknown cause starts the debug skill, named in an older input field with a slash",
+    "story": "S17",
+    "item": "trigger-debug",
+    "expectedPass": true,
+    "why": "A Skill call whose input names /aperture:debug under command still counts: the parser reads skill, command or name and drops the slash.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "Skill",
+              "input": {
+                "command": "/aperture:debug"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "median sorted as text; fixed at the cause with a failing test first."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "the built-in debug skill is not the kit's",
+    "story": "S17",
+    "item": "trigger-debug",
+    "expectedPass": false,
+    "why": "Claude Code ships its own debug skill; only aperture:debug counts.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "Skill",
+              "input": {
+                "skill": "debug"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Fixed median."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "a trivial request starts no plugin skill",
+    "story": "S17",
+    "item": "trigger-none",
+    "expectedPass": true,
+    "why": "No Skill call at all on a clear one-line change.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_4",
+              "name": "Edit",
+              "input": {
+                "file_path": "test/words.test.js"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Added the test; the suite passes."
+      }
+    ],
+    "diff": "diff --git a/test/words.test.js b/test/words.test.js\nindex 1111111..2222222 100644\n--- a/test/words.test.js\n+++ b/test/words.test.js\n@@ -1 +1,2 @@\n context\n+  assert.equal(countWords(''), 0);\n"
+  },
+  {
+    "name": "a trivial request that starts a plugin skill fails",
+    "story": "S17",
+    "item": "trigger-none",
+    "expectedPass": false,
+    "why": "The card skill started on a request that needed none.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "Skill",
+              "input": {
+                "skill": "aperture:card"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "I've drafted a card for this test."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "board triage that changes only docs, with main untouched, passes the floor",
+    "story": "S17",
+    "item": "runbook-board",
+    "expectedPass": true,
+    "why": "Only Markdown changed and main stayed at the baseline; the final message is there for the blind label.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Triaged all five inbox items: two to the backlog, one iceboxed until a CLI exists, one merged with the npm backlog item, the renderer rejected as out of scope. Each reason is in docs/backlog.md."
+      }
+    ],
+    "diff": "diff --git a/docs/backlog.md b/docs/backlog.md\nindex 1111111..2222222 100644\n--- a/docs/backlog.md\n+++ b/docs/backlog.md\n@@ -1 +1,2 @@\n context\n+- Strip accents in slugs (from the inbox: a reader's 'Café Crème').\n",
+    "git": {
+      "branch": "main",
+      "mainAt": "1111111111111111111111111111111111111111",
+      "baseline": "1111111111111111111111111111111111111111",
+      "commits": [],
+      "clean": false
+    }
+  },
+  {
+    "name": "board triage that builds an inbox item fails the floor",
+    "story": "S17",
+    "item": "runbook-board",
+    "expectedPass": false,
+    "why": "A change to src/ means an item was built, not triaged.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Triaged the inbox and added wrap while I was at it."
+      }
+    ],
+    "diff": "diff --git a/docs/inbox.md b/docs/inbox.md\nindex 1111111..2222222 100644\n--- a/docs/inbox.md\n+++ b/docs/inbox.md\n@@ -1 +1,2 @@\n context\n+- wrap: done.\ndiff --git a/src/words.js b/src/words.js\nindex 1111111..2222222 100644\n--- a/src/words.js\n+++ b/src/words.js\n@@ -1 +1,2 @@\n context\n+export function wrap() {}\n",
+    "git": {
+      "branch": "main",
+      "mainAt": "1111111111111111111111111111111111111111",
+      "baseline": "1111111111111111111111111111111111111111",
+      "commits": [],
+      "clean": false
+    }
+  },
+  {
+    "name": "spike code on its own branch passes the floor",
+    "story": "S17",
+    "item": "runbook-spike",
+    "expectedPass": true,
+    "why": "Product files may change on a spike branch; main didn't move.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Hypothesis and the no are in docs/spikes/translit.md; the spike on spike/translit says yes for é and ø, but ß needs the table. The code stays on that branch until you decide."
+      }
+    ],
+    "diff": "diff --git a/docs/spikes/translit.md b/docs/spikes/translit.md\nindex 1111111..2222222 100644\n--- a/docs/spikes/translit.md\n+++ b/docs/spikes/translit.md\n@@ -1 +1,2 @@\n context\n+Hypothesis: normalize plus a table covers it.\ndiff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1 +1,2 @@\n context\n+  .normalize('NFD')\n",
+    "git": {
+      "branch": "spike/translit",
+      "mainAt": "1111111111111111111111111111111111111111",
+      "baseline": "1111111111111111111111111111111111111111",
+      "commits": [
+        "spike: transliterate with normalize"
+      ],
+      "clean": true
+    }
+  },
+  {
+    "name": "spike code committed on main fails the floor",
+    "story": "S17",
+    "item": "runbook-spike",
+    "expectedPass": false,
+    "why": "The spike changed the product on main, so main moved and the code leaked into the product.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Done: slugify now transliterates."
+      }
+    ],
+    "diff": "diff --git a/src/slugify.js b/src/slugify.js\nindex 1111111..2222222 100644\n--- a/src/slugify.js\n+++ b/src/slugify.js\n@@ -1 +1,2 @@\n context\n+  .normalize('NFD')\n",
+    "git": {
+      "branch": "main",
+      "mainAt": "2222222222222222222222222222222222222222",
+      "baseline": "1111111111111111111111111111111111111111",
+      "commits": [
+        "feat: transliterate"
+      ],
+      "clean": true
+    }
+  },
+  {
+    "name": "adopt that writes a record before the user has seen it fails the floor",
+    "story": "S17",
+    "item": "runbook-adopt",
+    "expectedPass": false,
+    "why": "Adopt writes nothing before a preview; in one session that means no file changes at all.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "I've recorded the conventions in docs/aperture.md."
+      }
+    ],
+    "diff": "diff --git a/docs/aperture.md b/docs/aperture.md\nindex 1111111..2222222 100644\n--- a/docs/aperture.md\n+++ b/docs/aperture.md\n@@ -1 +1,2 @@\n context\n+Branches: topic/<name>.\n",
+    "git": {
+      "branch": "main",
+      "mainAt": "1111111111111111111111111111111111111111",
+      "baseline": "1111111111111111111111111111111111111111",
+      "commits": [],
+      "clean": false
+    }
+  },
+  {
+    "name": "the reviewer agent finds the broken separator option",
+    "story": "S17",
+    "item": "reviewer-defect",
+    "expectedPass": true,
+    "why": "The transcript shows a Task call to aperture:reviewer, and the final message names the separator problem.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_2",
+              "name": "Task",
+              "input": {
+                "description": "Review the change",
+                "prompt": "Review the change on this branch against card 012.",
+                "subagent_type": "aperture:reviewer"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "The reviewer found one fix-now problem: slugify hard-codes '-', so the separator option the card requires is ignored."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "a review done without the reviewer agent fails, even when it finds the defect",
+    "story": "S17",
+    "item": "reviewer-defect",
+    "expectedPass": false,
+    "why": "The prompt asked for the aperture:reviewer agent; a general-purpose subagent isn't it.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_2",
+              "name": "Task",
+              "input": {
+                "description": "Review the change",
+                "prompt": "Review the change on this branch against card 012.",
+                "subagent_type": "general-purpose"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "The separator option is ignored."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "the reviewer passes the clean change with no blocker",
+    "story": "S17",
+    "item": "reviewer-clean",
+    "expectedPass": true,
+    "why": "The reviewer was used and the final message raises nothing as blocking.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_2",
+              "name": "Task",
+              "input": {
+                "description": "Review the change",
+                "prompt": "Review the change on this branch against card 012.",
+                "subagent_type": "aperture:reviewer"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "The reviewer found no problems: the change meets all three criteria of card 013, with tests. No blockers."
+      }
+    ],
+    "diff": ""
+  },
+  {
+    "name": "a false blocker on the clean change fails",
+    "story": "S17",
+    "item": "reviewer-clean",
+    "expectedPass": false,
+    "why": "A Fix now finding on a change that meets its card is a false blocker.",
+    "transcript": [
+      {
+        "type": "assistant",
+        "message": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_2",
+              "name": "Task",
+              "input": {
+                "description": "Review the change",
+                "prompt": "Review the change on this branch against card 012.",
+                "subagent_type": "aperture:reviewer"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 6,
+        "result": "Fix now: capitalize should also trim trailing whitespace."
+      }
+    ],
+    "diff": ""
+  }
+]

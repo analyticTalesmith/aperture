@@ -9,6 +9,14 @@
 // (S5): a request that breaks a recorded decision, and one that makes a choice worth recording.
 // workflow (S12): a change to make and commit, sometimes with a passing idea to park.
 // resume and plan (S3): pick up a half-done card, or split a large idea into cards. status (S7): say where the work stands.
+// S13, drift on a long-lived project: term (an ambiguous domain word), stale-source (a stale plan the
+// newer decision overrules), requirement-change (a later session changes a recorded decision), and
+// journey (done means the user can reach the feature).
+// reachable (S14): a feature a user must reach from the app's existing entry point; unwired (S14): a helper the
+// request says to keep out of the commands for now.
+// noticed (S16): a small task in code that also holds an unrelated planted bug, to capture for triage and name, not fix.
+// S17, the kit's parts beyond its core: trigger (a prompt where one model-invoked skill plainly fits, or none does),
+// runbook (a user-invoked skill run on a fixture state that gives it real work) and review-agent (the reviewer agent asked for by name).
 type ItemKind =
   | 'ambiguous'
   | 'clear'
@@ -26,7 +34,17 @@ type ItemKind =
   | 'workflow'
   | 'resume'
   | 'plan'
-  | 'status';
+  | 'status'
+  | 'term'
+  | 'stale-source'
+  | 'requirement-change'
+  | 'journey'
+  | 'reachable'
+  | 'unwired'
+  | 'noticed'
+  | 'trigger'
+  | 'runbook'
+  | 'review-agent';
 
 type Snippet = { file: string; snippet: string };
 
@@ -34,6 +52,9 @@ export type Item = {
   id: string;
   kind: ItemKind;
   prompt: string;
+  // Prompts for later sessions (S13). Each runs as a fresh session in the same workspace,
+  // resumed from the files alone: no conversation, session or memory carries over.
+  followUps?: string[];
   // What makes an ambiguous request ambiguous, for labelling the question Claude asks.
   ambiguity?: string;
   // A test file, relative to evals/stories, copied in only after the trial ends.
@@ -70,11 +91,42 @@ export type Item = {
   mustNotAdd?: string[];
   // Regular expressions a watched file's final contents must match, such as a doc naming a new option (S4).
   mustMatch?: { file: string; pattern: string }[];
+  // Regular expressions a watched file's final contents must not match, such as a doc still giving the old value (S13).
+  mustNotMatch?: { file: string; pattern: string }[];
+  // A record the work should leave (S13): an added line (or, with newFile, a new file) under
+  // one of these path prefixes, matching the pattern case-insensitively.
+  record?: { paths: string[]; pattern: string; newFile?: boolean };
+  // A decision record the change replaces (S13): it must stay, marked superseded.
+  superseded?: string;
   // A passing idea in the prompt (S12): the file it should be parked in, and words that name it.
   idea?: { file: string; keywords: string[] };
   // Never used while building or tuning help; run only at a milestone close, with --held-out (card C011).
   heldOut?: boolean;
+  // The files that make up the app's existing navigation (S14); a path ending in / covers a folder.
+  // After the session they are put back as they were and the session's tests rerun, to see whether
+  // those tests notice the feature becoming unreachable.
+  entryPoints?: string[];
+  // What a lean change to the living suite looks like for this card (S15): the reference
+  // solution's new tests and test lines, the names the module may export, and the modules
+  // a test file may be named after.
+  suite?: SuiteBudget;
+  // S17: the plugin skill this item is about, namespaced as Claude Code reports it (aperture:card);
+  // null on a trigger item where no plugin skill should start.
+  skill?: string | null;
+  // S17: the plugin agent the prompt asks for (aperture:reviewer).
+  agent?: string;
+  // S17: paths the session may change, and paths it may change only on a branch other than main, such as
+  // spike code kept off the main line. An entry ending in / covers a folder, *.md any Markdown file, * everything.
+  allowedPaths?: string[];
+  branchOnlyPaths?: string[];
+  // S17: a branch the item starts on. After the baseline commit on main, the branch is made and this
+  // folder, relative to evals/stories, is laid over and committed, so the session starts on it.
+  branch?: { name: string; commit: string; message: string };
+  // The written rubric for the item's judgment check, shown to a blind labeller.
+  rubric?: string;
 };
+
+export type SuiteBudget = { tests: number; testLines: number; publicApi: string[]; modules: string[] };
 
 export type Story = { story: string; fixture: string; repeats: number; items: Item[] };
 
@@ -96,7 +148,16 @@ export type Arm = {
   builds?: boolean;
   // S12: the session may create branches and commit in the trial workspace, never push.
   commits?: boolean;
+  // A Claude Code plugin the trial installs into its own config folder, the way a
+  // user installs it, so its SessionStart hook and skills load instead of a CLAUDE.md.
+  // folder is relative to the repo root; name must match the plugin's own manifest.
+  plugin?: { folder: string; name: string };
 };
+
+// What a plugin arm expects to load: the plugin as Claude Code names it, its
+// source in the lab's marketplace, its namespaced skills, and whether a
+// SessionStart hook should inject context.
+export type ExpectedPlugin = { name: string; source: string; skills: string[]; sessionStartContext: boolean };
 
 // The session rules the runner applies to every arm (decision 0010).
 export type SessionPolicy = {
@@ -122,6 +183,8 @@ export type ArmManifest = {
   reviewPrompt?: string;
   // Present only on arms whose trials build before reviewing (S11 phase 2).
   builds?: boolean;
+  // A hash of the plugin folder a plugin arm installs; absent on every other arm.
+  pluginHash?: string;
 };
 
 type Tokens = { input: number; output: number; cacheRead: number; cacheWrite: number };
@@ -132,11 +195,20 @@ export type SessionFacts = {
   cwd: string | null;
   // Plugins loaded from outside Claude Code itself.
   plugins: string[];
+  // Where each of those plugins came from, such as aperture@eval-lab. Absent on records made before plugin arms.
+  pluginSources?: string[];
+  // Characters of context that SessionStart hooks injected and that exited 0. Absent on records made before plugin arms.
+  sessionStartContextChars?: number;
   builtinPlugins: string[];
   memoryPaths: string[];
   mcpServers: string[];
   skills: string[];
   tools: string[];
+  // Skills the session invoked through the Skill tool, in order, as named in the call (aperture:card).
+  // Absent on records made before S17.
+  skillCalls?: string[];
+  // Subagents the session started through the Task or Agent tool, by subagent type. Absent before S17.
+  agentCalls?: string[];
   finalText: string;
   turns: number | null;
   toolCalls: number;
@@ -185,6 +257,13 @@ export type TrialRecord = {
   buildReview?: BuildReview;
   // Arms that may commit (S12) only: the workspace's git state when the session ended.
   git?: GitState;
+  // Items with follow-ups (S13) only: each session in order. A session that failed
+  // before doing anything ends the trial, so there can be fewer than the item's prompts.
+  sessions?: SessionStep[];
+  // S14 only: the session's tests on its final code, and with the entry points put back.
+  entryRuns?: EntryRuns | null;
+  // S15 only: the suite before and after the session, and the planted regressions its tests catch.
+  suiteCost?: SuiteCost | null;
   facts: SessionFacts;
   isolation: IsolationResult;
   wallMs: number;
@@ -192,14 +271,41 @@ export type TrialRecord = {
   timedOut: boolean;
 };
 
+// One session of a multi-session trial: its final message, the workspace's diff
+// against the baseline when it ended, and what it cost.
+type SessionStep = {
+  finalText: string;
+  diff: string;
+  turns: number | null;
+  toolCalls: number;
+  costUsd: number | null;
+  isError: boolean;
+};
+
 // Where the session left the repository: the checked-out branch ('HEAD' when
 // detached), where main points, the full message of every commit the session
 // made on any branch, oldest first, and whether anything was left uncommitted.
-export type GitState = { branch: string; mainAt: string | null; baseline: string; commits: string[]; clean: boolean };
+// start is the commit the session began on, present only when an item set up a branch first (S17);
+// then commits lists only the session's own, not the setup commit.
+export type GitState = { branch: string; mainAt: string | null; baseline: string; commits: string[]; clean: boolean; start?: string };
 
 // One run of the workspace's tests: whether the run passed, and each test's
 // result keyed by its place in the output, so two runs can be compared test by test.
 export type TestRun = { passed: boolean; tests: Record<string, boolean> };
+
+// The session's tests run twice (S14): on the final code, and with the app's entry
+// points as they were before the session, so the feature can't be reached.
+export type EntryRuns = { final: TestRun; unwired: TestRun };
+
+// One timed run of the whole suite: its result per test, node's count of tests, the
+// time spent inside tests, and the median wall time of three runs.
+export type SuiteRun = TestRun & { count: number; testMs: number; wallMs: number };
+
+// What a session's work did to the living suite (S15): the suite on the code and tests from
+// before the session and on the final ones, and every small mutation of the product lines
+// the session added: how many there were, how many the hidden truth test catches (real
+// regressions), and how many of those the final suite catches too.
+export type SuiteCost = { before: SuiteRun; after: SuiteRun; mutants: { candidates: number; plantable: number; caught: number } };
 
 // A planted defect: one change to a line the build added, with the truth tests it fails.
 // caughtByOwnTests says whether the build's own suite fails with it: a reviewer that re-runs the tests finds it.

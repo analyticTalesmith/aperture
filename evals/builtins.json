@@ -50,5 +50,32 @@
       "verify",
       "workflow-authoring"
     ]
+  },
+  "2.1.346": {
+    "observed": "2026-12-11, from init events of sessions started with an empty config folder and no login, so no model call was made: the same five plugins, and 18 of these 20 skills with nothing new. claude-approvals and schedule are not offered before login, so they are kept from 2.1.345 unconfirmed. The first real trial on 2.1.346 confirms the list; a new skill fails its isolation proof before scoring. eval-builder appeared on 2026-12-11 between 19:52 and 20:03 UTC with no version change, listed as a built-in skill beside the others, so it was rolled out on the server side; it is added here after its first appearance failed 15 trials' isolation proof",
+    "plugins": ["cc-plugin-agents-md", "cc-plugin-plugin-authoring", "cc-plugin-privacy", "cc-plugin-telemetry", "cc-plugin-verbs"],
+    "skills": [
+      "batch",
+      "claude-api",
+      "claude-approvals",
+      "code-review",
+      "dataviz",
+      "debug",
+      "deep-research",
+      "design",
+      "design-sync",
+      "doctor",
+      "eval-builder",
+      "fewer-permission-prompts",
+      "loop",
+      "plugin-authoring",
+      "run",
+      "run-skill-generator",
+      "schedule",
+      "simplify",
+      "update-config",
+      "verify",
+      "workflow-authoring"
+    ]
   }
 }

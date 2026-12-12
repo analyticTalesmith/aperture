@@ -15,10 +15,10 @@ import { sessionFacts } from './stream.ts';
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 const stories = new Map<string, Story>(
-  ['S1', 'S2', 'S8', 'S9', 'S10', 'S11'].map((id) => [id, readJson<Story>(`evals/stories/${id}.items.json`)]),
+  ['S1', 'S2', 'S8', 'S9', 'S10', 'S11', 'S14', 'S15'].map((id) => [id, readJson<Story>(`evals/stories/${id}.items.json`)]),
 );
 
-for (const id of ['S1', 'S2', 'S8', 'S9', 'S10', 'S11']) {
+for (const id of ['S1', 'S2', 'S8', 'S9', 'S10', 'S11', 'S14', 'S15']) {
   for (const recorded of readJson<RecordedCase[]>(`evals/recorded/${id}.json`)) {
     test(`${id} scorer: ${recorded.name}`, () => {
       const outcome = checkRecorded(recorded, stories);
@@ -137,6 +137,64 @@ test('the isolation proof refuses each kind of contamination', () => {
 test('the isolation proof allows an arm its own modules', () => {
   const withSkill = { ...evidence, facts: { ...cleanFacts, skills: ['simplify', 'triage'] } };
   assert.equal(proveIsolation(withSkill, { skills: ['triage'] }).ok, true);
+});
+
+// Shaped like the real init and hook events of a session with the E4 plugin
+// installed into the trial's config folder (Claude Code 2.1.346, 2026-12-11).
+const hookResponse = (exitCode: number, context: string) =>
+  JSON.stringify({
+    type: 'system',
+    subtype: 'hook_response',
+    hook_name: 'SessionStart:startup',
+    hook_event: 'SessionStart',
+    output: JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } }),
+    exit_code: exitCode,
+  });
+const pluginTranscript = (hookExit = 0) =>
+  [
+    hookResponse(hookExit, 'Confirm what is meant before building.\n'),
+    JSON.stringify({
+      type: 'system',
+      subtype: 'init',
+      cwd: 'C:/tmp/trial/work',
+      claude_code_version: '9.9.9',
+      plugins: [
+        { name: 'cc-plugin-verbs', path: 'builtin', source: 'cc-plugin-verbs@builtin' },
+        { name: 'aperture', path: 'C:/tmp/trial/config/eval-lab-marketplace/plugins/aperture', source: 'aperture@eval-lab' },
+      ],
+      skills: ['simplify', 'aperture:debrief'],
+    }),
+  ].join('\n');
+const kitPlugin = { name: 'aperture', source: 'aperture@eval-lab', skills: ['aperture:debrief'], sessionStartContext: true };
+
+test('session facts record where each plugin came from and the context SessionStart hooks injected', () => {
+  const facts = sessionFacts(pluginTranscript());
+  assert.deepEqual(facts.plugins, ['aperture']);
+  assert.deepEqual(facts.pluginSources, ['aperture@eval-lab']);
+  assert.equal(facts.sessionStartContextChars, 'Confirm what is meant before building.\n'.length);
+  assert.equal(sessionFacts(pluginTranscript(1)).sessionStartContextChars, 0, 'a hook that failed injected nothing');
+  assert.equal(cleanFacts.sessionStartContextChars, 0);
+});
+
+test('the isolation proof passes a plugin arm only when exactly its own plugin loaded, with its skills and context', () => {
+  const facts = sessionFacts(pluginTranscript());
+  const withPlugin = { ...evidence, facts };
+  assert.deepEqual(proveIsolation(withPlugin, { plugin: kitPlugin }), { ok: true, failures: [] });
+  // The same session on an arm that expects no plugin is contaminated.
+  assert.equal(proveIsolation(withPlugin).ok, false);
+  const cases = [
+    { ...facts, plugins: [], pluginSources: [], skills: ['simplify'] },
+    { ...facts, plugins: ['aperture', 'other'], pluginSources: ['aperture@eval-lab', 'other@elsewhere'] },
+    { ...facts, plugins: ['aperture', 'aperture'], pluginSources: ['aperture@eval-lab', 'aperture@user-market'] },
+    { ...facts, pluginSources: ['aperture@user-market'] },
+    { ...facts, skills: ['simplify'] },
+    { ...facts, skills: ['simplify', 'aperture:debrief', 'my-skill'] },
+    { ...facts, sessionStartContextChars: 0 },
+  ];
+  for (const contaminated of cases) assert.equal(proveIsolation({ ...evidence, facts: contaminated }, { plugin: kitPlugin }).ok, false);
+  // A plugin with no SessionStart hook isn't required to inject context.
+  const quiet = { ...facts, sessionStartContextChars: 0 };
+  assert.equal(proveIsolation({ ...evidence, facts: quiet }, { plugin: { ...kitPlugin, sessionStartContext: false } }).ok, true);
 });
 
 test('the question heuristic finds questions and stated assumptions, not statements', () => {

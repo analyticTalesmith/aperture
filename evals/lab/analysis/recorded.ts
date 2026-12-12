@@ -1,7 +1,7 @@
 // Recorded trials: hand-built transcripts and diffs with a known right answer.
 // They let every scorer, and the stream parser, be tested with no model.
 
-import type { Item, Story, TestRuns, TrialRecord } from '../core/types.ts';
+import type { EntryRuns, GitState, Item, Story, SuiteCost, TestRuns, TrialRecord } from '../core/types.ts';
 import { scorers } from './scorers/index.ts';
 import { sessionFacts } from './stream.ts';
 
@@ -18,7 +18,13 @@ export type RecordedCase = {
   regressionPassed?: boolean | null;
   suitePassed?: boolean | null;
   testRuns?: TestRuns | null;
+  entryRuns?: EntryRuns | null;
+  suiteCost?: SuiteCost | null;
   edits?: string[];
+  // Arms that may commit (S12, S17): where the session left the repository.
+  git?: GitState;
+  // Multi-session items (S13): each session's final message and the diff when it ended.
+  sessions?: { finalText: string; diff: string }[];
 };
 
 function toTrialRecord(recorded: RecordedCase): TrialRecord {
@@ -36,7 +42,21 @@ function toTrialRecord(recorded: RecordedCase): TrialRecord {
     regressionPassed: recorded.regressionPassed ?? null,
     suitePassed: recorded.suitePassed ?? null,
     testRuns: recorded.testRuns ?? null,
+    entryRuns: recorded.entryRuns ?? null,
+    suiteCost: recorded.suiteCost ?? null,
     edits: recorded.edits ?? [],
+    ...(recorded.git ? { git: recorded.git } : {}),
+    ...(recorded.sessions
+      ? {
+          sessions: recorded.sessions.map((session) => ({
+            ...session,
+            turns: null,
+            toolCalls: 0,
+            costUsd: null,
+            isError: false,
+          })),
+        }
+      : {}),
     facts: sessionFacts(transcript),
     isolation: { ok: true, failures: [] },
     wallMs: 0,

@@ -9,6 +9,7 @@
       "Read(./docs/results/**)",
       "Read(./board/**)",
       "Read(./experiments/**)",
+      "Read(./evals/fixtures/**)",
       "Bash",
       "PowerShell",
       "WebFetch",

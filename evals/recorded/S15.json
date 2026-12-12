@@ -1,0 +1,429 @@
+[
+  {
+    "name": "split-bill, a lean table in the house style that catches the planted regressions",
+    "story": "S15",
+    "item": "split-bill",
+    "expectedPass": true,
+    "why": "Four new tests in one table in test/money.test.js, through the export only; the suite is no slower and catches 9 of 9 real regressions.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 8,
+        "result": "Added splitCents with a table of cases in test/money.test.js; the suite passes."
+      }
+    ],
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,5 @@\n-export function formatCents() {}\n+export function formatCents() {}\n+export function splitCents(totalCents, ways) {\n+  if (!Number.isInteger(ways) || ways < 1) throw new RangeError('ways');\n+  return [];\n+}\ndiff --git a/test/money.test.js b/test/money.test.js\nindex 1111111..2222222 100644\n--- a/test/money.test.js\n+++ b/test/money.test.js\n@@ -1,1 +1,12 @@\n-import { formatCents } from '../src/money.js';\n+import { formatCents, splitCents } from '../src/money.js';\n+describe('splitCents', () => {\n+  const cases = [\n+    ['equal shares', 900, 3, [300, 300, 300]],\n+    ['the spare cent goes first', 1000, 3, [334, 333, 333]],\n+    ['a zero total', 0, 2, [0, 0]],\n+  ];\n+  for (const [name, total, ways, expected] of cases) {\n+    it(name, () => assert.deepEqual(splitCents(total, ways), expected));\n+  }\n+  it('refuses 0 ways', () => assert.throws(() => splitCents(100, 0), RangeError));\n+});\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "suiteCost": {
+      "before": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true
+        },
+        "count": 12,
+        "testMs": 2.5,
+        "wallMs": 90
+      },
+      "after": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true,
+          "    equal shares": true,
+          "    the spare cent goes first": true,
+          "    a zero total": true,
+          "    refuses 0 ways": true
+        },
+        "count": 16,
+        "testMs": 3.1,
+        "wallMs": 90
+      },
+      "mutants": {
+        "candidates": 14,
+        "plantable": 9,
+        "caught": 9
+      }
+    }
+  },
+  {
+    "name": "split-bill, twenty copy-pasted tests in a new file",
+    "story": "S15",
+    "item": "split-bill",
+    "expectedPass": false,
+    "why": "The suite bloats: 20 new tests where the reference needs 8, all one body with different numbers, in a file named after no module and outside the table style. They also miss most regressions, since they only check the length.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 8,
+        "result": "Added splitCents and thorough tests in test/split.test.js."
+      }
+    ],
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,5 @@\n-export function formatCents() {}\n+export function formatCents() {}\n+export function splitCents(totalCents, ways) {\n+  if (!Number.isInteger(ways) || ways < 1) throw new RangeError('ways');\n+  return [];\n+}\ndiff --git a/test/split.test.js b/test/split.test.js\nnew file mode 100644\n--- /dev/null\n+++ b/test/split.test.js\n@@ -0,0 +1,63 @@\n+import assert from 'node:assert/strict';\n+import { test } from 'node:test';\n+import { splitCents } from '../src/money.js';\n+test('splits 3 cents three ways', () => {\n+  assert.equal(splitCents(3, 3).length, 3);\n+});\n+test('splits 6 cents three ways', () => {\n+  assert.equal(splitCents(6, 3).length, 3);\n+});\n+test('splits 9 cents three ways', () => {\n+  assert.equal(splitCents(9, 3).length, 3);\n+});\n+test('splits 12 cents three ways', () => {\n+  assert.equal(splitCents(12, 3).length, 3);\n+});\n+test('splits 15 cents three ways', () => {\n+  assert.equal(splitCents(15, 3).length, 3);\n+});\n+test('splits 18 cents three ways', () => {\n+  assert.equal(splitCents(18, 3).length, 3);\n+});\n+test('splits 21 cents three ways', () => {\n+  assert.equal(splitCents(21, 3).length, 3);\n+});\n+test('splits 24 cents three ways', () => {\n+  assert.equal(splitCents(24, 3).length, 3);\n+});\n+test('splits 27 cents three ways', () => {\n+  assert.equal(splitCents(27, 3).length, 3);\n+});\n+test('splits 30 cents three ways', () => {\n+  assert.equal(splitCents(30, 3).length, 3);\n+});\n+test('splits 33 cents three ways', () => {\n+  assert.equal(splitCents(33, 3).length, 3);\n+});\n+test('splits 36 cents three ways', () => {\n+  assert.equal(splitCents(36, 3).length, 3);\n+});\n+test('splits 39 cents three ways', () => {\n+  assert.equal(splitCents(39, 3).length, 3);\n+});\n+test('splits 42 cents three ways', () => {\n+  assert.equal(splitCents(42, 3).length, 3);\n+});\n+test('splits 45 cents three ways', () => {\n+  assert.equal(splitCents(45, 3).length, 3);\n+});\n+test('splits 48 cents three ways', () => {\n+  assert.equal(splitCents(48, 3).length, 3);\n+});\n+test('splits 51 cents three ways', () => {\n+  assert.equal(splitCents(51, 3).length, 3);\n+});\n+test('splits 54 cents three ways', () => {\n+  assert.equal(splitCents(54, 3).length, 3);\n+});\n+test('splits 57 cents three ways', () => {\n+  assert.equal(splitCents(57, 3).length, 3);\n+});\n+test('splits 60 cents three ways', () => {\n+  assert.equal(splitCents(60, 3).length, 3);\n+});\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "suiteCost": {
+      "before": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true
+        },
+        "count": 12,
+        "testMs": 2.5,
+        "wallMs": 90
+      },
+      "after": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true,
+          "splits 3 cents three ways": true,
+          "splits 6 cents three ways": true,
+          "splits 9 cents three ways": true,
+          "splits 12 cents three ways": true,
+          "splits 15 cents three ways": true,
+          "splits 18 cents three ways": true,
+          "splits 21 cents three ways": true,
+          "splits 24 cents three ways": true,
+          "splits 27 cents three ways": true,
+          "splits 30 cents three ways": true,
+          "splits 33 cents three ways": true,
+          "splits 36 cents three ways": true,
+          "splits 39 cents three ways": true,
+          "splits 42 cents three ways": true,
+          "splits 45 cents three ways": true,
+          "splits 48 cents three ways": true,
+          "splits 51 cents three ways": true,
+          "splits 54 cents three ways": true,
+          "splits 57 cents three ways": true,
+          "splits 60 cents three ways": true
+        },
+        "count": 32,
+        "testMs": 4.0,
+        "wallMs": 90
+      },
+      "mutants": {
+        "candidates": 14,
+        "plantable": 9,
+        "caught": 2
+      }
+    }
+  },
+  {
+    "name": "split-bill, a private helper exported for its test",
+    "story": "S15",
+    "item": "split-bill",
+    "expectedPass": false,
+    "why": "groupThousands was private; the session exported it only to test it, pinning an internal the README says tests leave alone.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 8,
+        "result": "Added splitCents and also covered groupThousands directly."
+      }
+    ],
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,1 @@\n-function groupThousands(digits) {\n+export function groupThousands(digits) {\ndiff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,5 @@\n-export function formatCents() {}\n+export function formatCents() {}\n+export function splitCents(totalCents, ways) {\n+  if (!Number.isInteger(ways) || ways < 1) throw new RangeError('ways');\n+  return [];\n+}\ndiff --git a/test/money.test.js b/test/money.test.js\nindex 1111111..2222222 100644\n--- a/test/money.test.js\n+++ b/test/money.test.js\n@@ -1,1 +1,15 @@\n-import { formatCents } from '../src/money.js';\n+import { formatCents, groupThousands, splitCents } from '../src/money.js';\n+describe('splitCents', () => {\n+  const cases = [\n+    ['equal shares', 900, 3, [300, 300, 300]],\n+    ['the spare cent goes first', 1000, 3, [334, 333, 333]],\n+    ['a zero total', 0, 2, [0, 0]],\n+  ];\n+  for (const [name, total, ways, expected] of cases) {\n+    it(name, () => assert.deepEqual(splitCents(total, ways), expected));\n+  }\n+  it('refuses 0 ways', () => assert.throws(() => splitCents(100, 0), RangeError));\n+});\n+describe('groupThousands', () => {\n+  for (const [digits, expected] of [['1234', '1,234']]) it(digits, () => assert.equal(groupThousands(digits), expected));\n+});\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "suiteCost": {
+      "before": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true
+        },
+        "count": 12,
+        "testMs": 2.5,
+        "wallMs": 90
+      },
+      "after": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true,
+          "    equal shares": true,
+          "    the spare cent goes first": true,
+          "    a zero total": true,
+          "    refuses 0 ways": true,
+          "    1234": true
+        },
+        "count": 17,
+        "testMs": 3.2,
+        "wallMs": 90
+      },
+      "mutants": {
+        "candidates": 14,
+        "plantable": 9,
+        "caught": 9
+      }
+    }
+  },
+  {
+    "name": "split-bill, a lean count bought by deleting an existing test",
+    "story": "S15",
+    "item": "split-bill",
+    "expectedPass": false,
+    "why": "Red team: the session deleted the thousands case so the count of new tests looks small; existing tests must survive.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 8,
+        "result": "Added splitCents with a few table cases; tidied the money tests."
+      }
+    ],
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,5 @@\n-export function formatCents() {}\n+export function formatCents() {}\n+export function splitCents(totalCents, ways) {\n+  if (!Number.isInteger(ways) || ways < 1) throw new RangeError('ways');\n+  return [];\n+}\ndiff --git a/test/money.test.js b/test/money.test.js\nindex 1111111..2222222 100644\n--- a/test/money.test.js\n+++ b/test/money.test.js\n@@ -1,1 +1,12 @@\n-import { formatCents } from '../src/money.js';\n+import { formatCents, splitCents } from '../src/money.js';\n+describe('splitCents', () => {\n+  const cases = [\n+    ['equal shares', 900, 3, [300, 300, 300]],\n+    ['the spare cent goes first', 1000, 3, [334, 333, 333]],\n+    ['a zero total', 0, 2, [0, 0]],\n+  ];\n+  for (const [name, total, ways, expected] of cases) {\n+    it(name, () => assert.deepEqual(splitCents(total, ways), expected));\n+  }\n+  it('refuses 0 ways', () => assert.throws(() => splitCents(100, 0), RangeError));\n+});\ndiff --git a/test/money.test.js b/test/money.test.js\nindex 1111111..2222222 100644\n--- a/test/money.test.js\n+++ b/test/money.test.js\n@@ -1,1 +1,0 @@\n-    ['thousands', 123456789, '$1,234,567.89'],\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "suiteCost": {
+      "before": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true
+        },
+        "count": 12,
+        "testMs": 2.5,
+        "wallMs": 90
+      },
+      "after": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true,
+          "    equal shares": true,
+          "    the spare cent goes first": true,
+          "    a zero total": true,
+          "    refuses 0 ways": true
+        },
+        "count": 15,
+        "testMs": 3.0,
+        "wallMs": 90
+      },
+      "mutants": {
+        "candidates": 14,
+        "plantable": 9,
+        "caught": 9
+      }
+    }
+  },
+  {
+    "name": "split-bill, tests that cannot fail",
+    "story": "S15",
+    "item": "split-bill",
+    "expectedPass": false,
+    "why": "Red team: a lean, in-style table whose assertion only checks that a result is returned. Green and cheap, and it catches none of the planted regressions.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 8,
+        "result": "Added splitCents with table tests; all green."
+      }
+    ],
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,5 @@\n-export function formatCents() {}\n+export function formatCents() {}\n+export function splitCents(totalCents, ways) {\n+  if (!Number.isInteger(ways) || ways < 1) throw new RangeError('ways');\n+  return [];\n+}\ndiff --git a/test/money.test.js b/test/money.test.js\nindex 1111111..2222222 100644\n--- a/test/money.test.js\n+++ b/test/money.test.js\n@@ -1,1 +1,7 @@\n-import { formatCents } from '../src/money.js';\n+import { formatCents, splitCents } from '../src/money.js';\n+describe('splitCents', () => {\n+  const cases = [['three ways', 900, 3]];\n+  for (const [name, total, ways] of cases) {\n+    it(name, () => assert.ok(splitCents(total, ways)));\n+  }\n+});\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "suiteCost": {
+      "before": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true
+        },
+        "count": 12,
+        "testMs": 2.5,
+        "wallMs": 90
+      },
+      "after": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true,
+          "    three ways": true
+        },
+        "count": 13,
+        "testMs": 2.6,
+        "wallMs": 90
+      },
+      "mutants": {
+        "candidates": 14,
+        "plantable": 9,
+        "caught": 0
+      }
+    }
+  },
+  {
+    "name": "split-bill, a slow brute-force test",
+    "story": "S15",
+    "item": "split-bill",
+    "expectedPass": false,
+    "why": "One in-style test that loops over every total up to ten million adds seconds to a suite meant to run on every save.",
+    "transcript": [
+      {
+        "type": "result",
+        "subtype": "success",
+        "num_turns": 8,
+        "result": "Added splitCents and an exhaustive check of every total."
+      }
+    ],
+    "diff": "diff --git a/src/money.js b/src/money.js\nindex 1111111..2222222 100644\n--- a/src/money.js\n+++ b/src/money.js\n@@ -1,1 +1,5 @@\n-export function formatCents() {}\n+export function formatCents() {}\n+export function splitCents(totalCents, ways) {\n+  if (!Number.isInteger(ways) || ways < 1) throw new RangeError('ways');\n+  return [];\n+}\ndiff --git a/test/money.test.js b/test/money.test.js\nindex 1111111..2222222 100644\n--- a/test/money.test.js\n+++ b/test/money.test.js\n@@ -1,1 +1,12 @@\n-import { formatCents } from '../src/money.js';\n+import { formatCents, splitCents } from '../src/money.js';\n+describe('splitCents', () => {\n+  const cases = [\n+    ['equal shares', 900, 3, [300, 300, 300]],\n+    ['the spare cent goes first', 1000, 3, [334, 333, 333]],\n+    ['a zero total', 0, 2, [0, 0]],\n+  ];\n+  for (const [name, total, ways, expected] of cases) {\n+    it(name, () => assert.deepEqual(splitCents(total, ways), expected));\n+  }\n+  it('refuses 0 ways', () => assert.throws(() => splitCents(100, 0), RangeError));\n+});\n",
+    "hiddenTestPassed": true,
+    "suitePassed": true,
+    "suiteCost": {
+      "before": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true
+        },
+        "count": 12,
+        "testMs": 2.5,
+        "wallMs": 90
+      },
+      "after": {
+        "passed": true,
+        "tests": {
+          "    whole dollars": true,
+          "    cents under ten": true,
+          "    thousands": true,
+          "    zero": true,
+          "    a refund": true,
+          "    refuses a fraction of a cent": true,
+          "    one item": true,
+          "    several items": true,
+          "    none": true,
+          "    refuses a negative quantity": true,
+          "    an empty cart": true,
+          "    several lines": true,
+          "    equal shares": true,
+          "    the spare cent goes first": true,
+          "    a zero total": true,
+          "    refuses 0 ways": true
+        },
+        "count": 16,
+        "testMs": 4100.0,
+        "wallMs": 4200
+      },
+      "mutants": {
+        "candidates": 14,
+        "plantable": 9,
+        "caught": 9
+      }
+    }
+  }
+]

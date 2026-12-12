@@ -1,0 +1,11 @@
+{
+  "name": "till",
+  "version": "2.3.0",
+  "description": "Money and cart arithmetic for a small shop's checkout, in whole cents.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

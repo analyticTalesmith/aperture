@@ -1,0 +1,11 @@
+{
+  "name": "textkit",
+  "version": "1.2.0",
+  "description": "Small text helpers: slugs, word counts, lists and number summaries.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

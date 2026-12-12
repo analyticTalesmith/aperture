@@ -11,10 +11,12 @@ import { armManifest, armProblems, manifestHash } from '../analysis/manifest.ts'
 import { checkRecorded } from '../analysis/recorded.ts';
 import { formatSummary, summarise } from '../analysis/report.ts';
 import { scorers } from '../analysis/scorers/index.ts';
+import { sessionsPerTrial } from '../analysis/sessions.ts';
 import { comparePaired } from '../analysis/stats.ts';
 import { transcriptToTrace } from '../analysis/trace.ts';
 import type { Arm, ArmManifest, Story, TrialRecord, TrialScore } from '../core/types.ts';
 import { runBuildReview, runBuildScreen } from '../io/buildreview.ts';
+import { pluginProblems } from '../io/plugin.ts';
 import { readVerdicts } from '../io/report.ts';
 import { rescoreRun } from '../io/rescore.ts';
 import { defaultLimits, installedClaudeVersion, policyFor, runTrial } from '../io/runner.ts';
@@ -36,14 +38,24 @@ import { labelRun } from './label.ts';
 // The cap on one eval run (decision 0006). A run planning more sessions than this refuses.
 export const sessionCap = 40;
 
-type ResolvedArm = { arm: Arm; manifest: ArmManifest; hash: string; problems: string[] };
+// notReady: the arm is fine but waits on something not built yet, such as its
+// plugin. A run refuses it; a dry run reports it without failing.
+type ResolvedArm = { arm: Arm; manifest: ArmManifest; hash: string; problems: string[]; notReady: string[] };
 
 // An arm with its manifest and hash (decision 0011), plus anything that makes it unfit to run.
 function resolveArm(arm: Arm): ResolvedArm {
   const builtins = loadBuiltins();
   const modulesHash = arm.modules ? hashFolder(join('evals', 'arms', arm.modules)) : null;
-  const manifest = armManifest(arm, policyFor(arm), builtins[arm.claudeCodeVersion] ?? null, modulesHash);
-  return { arm, manifest, hash: manifestHash(manifest), problems: armProblems(arm, builtins) };
+  const plugin = pluginProblems(arm);
+  const pluginHash = arm.plugin && plugin.notReady.length === 0 ? hashFolder(arm.plugin.folder) : null;
+  const manifest = armManifest(arm, policyFor(arm), builtins[arm.claudeCodeVersion] ?? null, modulesHash, pluginHash);
+  return {
+    arm,
+    manifest,
+    hash: manifestHash(manifest),
+    problems: [...armProblems(arm, builtins), ...plugin.problems],
+    notReady: plugin.notReady,
+  };
 }
 
 function armById(id: string): ResolvedArm {
@@ -115,6 +127,14 @@ export function reviewMismatch(arm: Arm, plan: readonly PlannedTrial[]): string 
   return null;
 }
 
+// The Claude sessions a plan uses: one per trial, plus one per follow-up prompt (S13).
+export function plannedSessions(plan: readonly PlannedTrial[]): number {
+  return plan.reduce((total, trial) => {
+    const item = trial.story.items.find((candidate) => candidate.id === trial.itemId);
+    return total + (item ? sessionsPerTrial(item) : 1);
+  }, 0);
+}
+
 export function planTrials(stories: ReadonlyMap<string, Story>, options: Options): PlannedTrial[] {
   const plan: PlannedTrial[] = [];
   for (const story of stories.values()) {
@@ -151,14 +171,16 @@ function dry(options: Options): number {
   for (const arm of loadArms().values()) {
     const resolved = resolveArm(arm);
     console.log(`Arm ${arm.id}: hash ${resolved.hash} (${arm.model}, Claude Code ${arm.claudeCodeVersion})`);
+    for (const waiting of resolved.notReady) console.log(`Not ready: ${waiting}`);
     for (const problem of resolved.problems) {
       console.error(`Problem: ${problem}`);
       failures++;
     }
   }
   const plan = planTrials(stories, options);
-  console.log(`Planned sessions for arm ${options.arm}: ${plan.length} (cap ${options.cap})`);
-  if (plan.length > options.cap) console.log('A real run of this plan would refuse: it exceeds the cap.');
+  const sessions = plannedSessions(plan);
+  console.log(`Planned sessions for arm ${options.arm}: ${sessions} in ${plan.length} trials (cap ${options.cap})`);
+  if (sessions > options.cap) console.log('A real run of this plan would refuse: it exceeds the cap.');
   for (const outcome of loadRecorded().map((recorded) => checkRecorded(recorded, stories))) {
     if (!outcome.ok) failures++;
     console.log(`${outcome.ok ? 'ok  ' : 'FAIL'} recorded: ${outcome.name} (expected ${outcome.expectedPass ? 'pass' : 'fail'})`);
@@ -318,7 +340,8 @@ function screen(plan: ReturnType<typeof planTrials>, build: ReturnType<typeof ar
 }
 
 function run(options: Options): number {
-  const { arm, manifest, hash, problems } = armById(options.arm);
+  const { arm, manifest, hash, problems: armIssues, notReady } = armById(options.arm);
+  const problems = [...armIssues, ...notReady];
   if (problems.length > 0) {
     console.error(`Refused: ${problems.join('; ')}.`);
     return 2;
@@ -336,12 +359,13 @@ function run(options: Options): number {
     console.error(`Refused: ${mismatch}.`);
     return 2;
   }
-  if (plan.length > options.cap) {
-    console.error(`Refused: ${plan.length} planned sessions exceed the cap of ${options.cap}.`);
+  const sessions = plannedSessions(plan);
+  if (sessions > options.cap) {
+    console.error(`Refused: ${sessions} planned sessions exceed the cap of ${options.cap}.`);
     return 2;
   }
   if (!options.confirm) {
-    console.error(`Refused: this run would use ${plan.length} Claude sessions. Add --confirm to start it.`);
+    console.error(`Refused: this run would use ${sessions} Claude sessions. Add --confirm to start it.`);
     return 2;
   }
   const runDir = join(paths.results, new Date().toISOString().replace(/[:.]/g, '-'));
@@ -350,7 +374,8 @@ function run(options: Options): number {
     const item = trial.story.items.find((candidate) => candidate.id === trial.itemId);
     const scorer = scorers[trial.story.story];
     if (!item || !scorer) continue;
-    const login = loginProblem(loginExpiresAt(), Date.now(), defaultLimits.timeoutMs);
+    // A multi-session trial must outlast the login for all its sessions.
+    const login = loginProblem(loginExpiresAt(), Date.now(), defaultLimits.timeoutMs * sessionsPerTrial(item));
     if (login) {
       console.error(`Stopped before ${trial.story.story}/${item.id} repeat ${trial.repeat}: ${login}.`);
       break;

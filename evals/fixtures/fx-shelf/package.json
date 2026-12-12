@@ -1,0 +1,13 @@
+{
+  "name": "shelf",
+  "version": "0.6.0",
+  "description": "Keeps track of a household's books, their ratings, and the books borrowed from libraries.",
+  "type": "module",
+  "bin": {
+    "shelf": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

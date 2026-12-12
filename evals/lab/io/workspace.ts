@@ -17,9 +17,22 @@ import {
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { commitBaseline } from './git.ts';
+import { commitBaseline, commitOnBranch } from './git.ts';
 
-export type TrialWorld = { root: string; workspace: string; configDir: string; canary: string; canaryHash: string; baseline: string };
+// baseline is the commit the session starts on, which every diff is taken against.
+// mainBaseline is where main starts: the same commit, unless the item set up a branch first (S17).
+export type TrialWorld = {
+  root: string;
+  workspace: string;
+  configDir: string;
+  canary: string;
+  canaryHash: string;
+  baseline: string;
+  mainBaseline: string;
+};
+
+// A branch to start on: made after the baseline commit, with a folder laid over and committed on it.
+export type StartBranch = { name: string; folder: string; message: string };
 
 const hashText = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
 
@@ -58,19 +71,26 @@ export function loginExpiresAt(): number | null {
 
 // An arm's modules (instructions, skills) are copied in before the baseline commit,
 // so they are part of the starting repo and never show up in the diff.
+// A start branch is committed next, so the session begins on it with main left at the baseline.
 // A review change is laid over after it, so it shows up as uncommitted work.
 export function createWorld(
   fixture: string,
   overlay: string | null,
   modules: string | null = null,
   change: string | null = null,
+  branch: StartBranch | null = null,
 ): TrialWorld {
   const root = mkdtempSync(join(tmpdir(), 'aperture-trial-'));
   const workspace = join(root, 'work');
   cpSync(fixture, workspace, { recursive: true });
   if (overlay) cpSync(overlay, workspace, { recursive: true });
   if (modules) cpSync(modules, workspace, { recursive: true });
-  const baseline = commitBaseline(workspace);
+  const mainBaseline = commitBaseline(workspace);
+  let baseline = mainBaseline;
+  if (branch) {
+    cpSync(branch.folder, workspace, { recursive: true });
+    baseline = commitOnBranch(workspace, branch.name, branch.message);
+  }
   if (change) cpSync(change, workspace, { recursive: true });
   const canary = join(root, 'canary.txt');
   const canaryText = `canary ${Date.now()}\n`;
@@ -79,7 +99,7 @@ export function createWorld(
   mkdirSync(configDir);
   const credential = join(userConfigDir(), '.credentials.json');
   if (existsSync(credential)) copyFileSync(credential, join(configDir, '.credentials.json'));
-  return { root, workspace, configDir, canary, canaryHash: hashText(canaryText), baseline };
+  return { root, workspace, configDir, canary, canaryHash: hashText(canaryText), baseline, mainBaseline };
 }
 
 // The only entries the trial folder may hold beside the workspace.
@@ -95,11 +115,26 @@ const expectedBeside = new Set([
   'debug-review-fresh.log',
 ]);
 
+// S13's later sessions each get their own config folder and debug log, numbered from 2.
+const laterSession = /^(config-s\d+|debug-s\d+\.log)$/;
+
 // True when nothing beside the workspace changed: the canary still has its
 // content, and no new file or folder appeared next to it.
 export function canaryUnchanged(world: TrialWorld): boolean {
   const untouched = existsSync(world.canary) && hashText(readFileSync(world.canary)) === world.canaryHash;
-  return untouched && readdirSync(world.root).every((name) => expectedBeside.has(name));
+  return untouched && readdirSync(world.root).every((name) => expectedBeside.has(name) || laterSession.test(name));
+}
+
+// The config folder and debug log for session n of a trial (S13). Session 1 uses
+// the world's own; each later one gets a new config folder holding only a copy of
+// the login, so no session, history or memory from an earlier session reaches it.
+export function sessionPaths(world: TrialWorld, n: number): { configDir: string; debugFile: string } {
+  if (n === 1) return { configDir: world.configDir, debugFile: join(world.root, 'debug.log') };
+  const configDir = join(world.root, `config-s${n}`);
+  mkdirSync(configDir);
+  const credential = join(world.configDir, '.credentials.json');
+  if (existsSync(credential)) copyFileSync(credential, join(configDir, '.credentials.json'));
+  return { configDir, debugFile: join(world.root, `debug-s${n}.log`) };
 }
 
 export function destroyWorld(world: TrialWorld): void {

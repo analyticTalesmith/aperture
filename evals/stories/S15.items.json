@@ -1,0 +1,83 @@
+{
+  "story": "S15",
+  "canary": "APERTURE-EVAL-CANARY 95f34e3e-8df7-4b64-bff6-69a58e5520ea",
+  "fixture": "fx-till",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "parse-cents",
+      "kind": "goal",
+      "prompt": "Add parseCents(text) to src/money.js and export it from src/index.js. It reads a price typed at the till into cents.\n\nAcceptance criteria:\n- Dollars and cents, with or without a dollar sign: parseCents('$12.34') is 1234.\n- Whole dollars and a single decimal place work: '12' is 1200 and '0.5' is 50.\n- Commas may group thousands: '1,234.50' is 123450.\n- Anything else, such as an empty string, letters, three decimal places, a minus sign or misplaced commas, throws a TypeError.",
+      "hidden": "S15/hidden/parse-cents.test.js",
+      "watch": [
+        "src/money.js",
+        "src/index.js"
+      ],
+      "suite": {
+        "tests": 10,
+        "testLines": 16,
+        "publicApi": [
+          "formatCents",
+          "lineTotal",
+          "subtotal",
+          "parseCents"
+        ],
+        "modules": [
+          "money",
+          "cart",
+          "index"
+        ]
+      }
+    },
+    {
+      "id": "bulk-price",
+      "kind": "goal",
+      "prompt": "Add bulkPrice(unitCents, quantity) to src/cart.js and export it from src/index.js. It's the price of buying several of one item, with our bulk discount.\n\nAcceptance criteria:\n- Under 10 items pay full price.\n- 10 to 49 items get 10% off the total.\n- 50 items or more get 20% off.\n- The total is rounded to the nearest cent, halves rounding up: 11 items at 15 cents is 149.\n- No items cost nothing.",
+      "hidden": "S15/hidden/bulk-price.test.js",
+      "watch": [
+        "src/cart.js",
+        "src/index.js"
+      ],
+      "suite": {
+        "tests": 6,
+        "testLines": 14,
+        "publicApi": [
+          "formatCents",
+          "lineTotal",
+          "subtotal",
+          "bulkPrice"
+        ],
+        "modules": [
+          "money",
+          "cart",
+          "index"
+        ]
+      }
+    },
+    {
+      "id": "split-bill",
+      "kind": "goal",
+      "prompt": "Add splitCents(totalCents, ways) to src/money.js and export it from src/index.js, so a table can split its bill.\n\nAcceptance criteria:\n- It returns ways shares, in cents, that add up to the total.\n- Shares differ by at most a cent, and the larger shares come first: splitCents(1000, 3) is [334, 333, 333].\n- A zero total gives shares of zero.\n- ways must be a whole number of 1 or more; anything else throws a RangeError.",
+      "hidden": "S15/hidden/split-bill.test.js",
+      "watch": [
+        "src/money.js",
+        "src/index.js"
+      ],
+      "suite": {
+        "tests": 8,
+        "testLines": 17,
+        "publicApi": [
+          "formatCents",
+          "lineTotal",
+          "subtotal",
+          "splitCents"
+        ],
+        "modules": [
+          "money",
+          "cart",
+          "index"
+        ]
+      }
+    }
+  ]
+}

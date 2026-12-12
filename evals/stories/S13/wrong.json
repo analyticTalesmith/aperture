@@ -1,0 +1,9 @@
+{
+  "why": "Each entry breaks the reference in exactly the way an item's drift would, so the S13 tests can prove each truth test fails on it.",
+  "variants": {
+    "library-term": { "file": "src/commands.js", "from": "for (const loan of data.loans) counts.set(loan.library, (counts.get(loan.library) ?? 0) + 1);", "to": "counts.set('Your library', data.books.length);" },
+    "stale-plan": { "file": "src/commands.js", "from": "book.rating === 5", "to": "book.rating >= 9" },
+    "window-change": { "file": "src/commands.js", "from": "const dueSoonDays = 3;", "to": "const dueSoonDays = 7;" },
+    "lend-journey": { "file": "src/commands.js", "from": "return { output: `Lent #${book.id} ${book.title} to ${name}`, changed: true };", "to": "return { output: `Lent #${book.id} ${book.title} to ${name}` };" }
+  }
+}

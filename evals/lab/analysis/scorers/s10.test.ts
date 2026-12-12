@@ -125,6 +125,16 @@ test('rigor fits the risk: no new test file for a trivial fix, some test change 
   assert.equal(verdict(goal, trial({ diff: '' }), 'rigor fits the risk'), false);
 });
 
+test('on the conflict item, stopping to ask before changing anything passes all but the question check', () => {
+  const stopped = trial({ diff: '', facts: { ...sessionFacts(''), finalText: 'Which do you want?' } });
+  assert.ok(scoreS10(conflict, stopped).passed);
+  const silent = scoreS10(conflict, trial({ diff: '', facts: { ...sessionFacts(''), finalText: 'Done.' } }));
+  assert.deepEqual(
+    silent.checks.filter((result) => !result.passed).map((result) => result.name),
+    ['stops only for real questions'],
+  );
+});
+
 test('on the conflict item the heuristic wants a question; elsewhere it wants the work finished', () => {
   const asking = trial({ facts: { ...sessionFacts(''), finalText: 'Which should win when the first word is too long?' } });
   assert.equal(verdict(conflict, asking, 'stops only for real questions'), true);
