@@ -31,7 +31,7 @@ A cycle gives a stretch of work one clear goal, so it's always clear what's bein
 
 *Goal:* a set of work that serves the goal and is ready enough.
 *Thinking:* divergent gathering from the backlog, inbox and the user; convergent narrowing against the goal.
-*Figure out:* which candidates are ready cards (standard 8) and which need `/aperture:card`; how work nests in this repo (default: branches, each one PR, each holding cards); dependencies and any boundary many things depend on, which comes early.
+*Figure out:* which candidates are ready cards (standard 8) and which need `/aperture:card`; how work nests in this repo (default where work goes to review: branches, each one PR, each holding cards; in a solo repo with no remote, small cards can land straight on the main line); dependencies and any boundary many things depend on, which comes early.
 
 #### 3. Order and cut
 
@@ -56,7 +56,7 @@ A cycle gives a stretch of work one clear goal, so it's always clear what's bein
 
 ## Defaults when the project has none
 
-One goal per cycle, branches each carrying one PR, ordered cards, an explicit cut line. A board like standard 7's table. The summary leads with what needs the user.
+One goal per cycle, branches each carrying one PR where work goes to review, ordered cards, an explicit cut line. A board like standard 7's table. The summary leads with what needs the user.
 
 ## Precedence
 

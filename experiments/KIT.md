@@ -56,7 +56,7 @@ The kit follows its own mechanism ladder.
 | `skills/adopt` | First use in a repo: learn its workflow, branching, merge style, CI and existing docs. Ask only what differs, preview before writing anything, and propose only what remains on a re-run. | On request |
 | `skills/card` | Turn a request into a ready card: read-back, glossary mapping, story, journeys, test plan, risk tier, write scope, what's open. Split if it's too big. | On request, or when a request is vague |
 | `skills/cycle` | Plan a cycle: its goal or hypothesis, its branches and cards, the order by value, and the cut line. Close it with accepted, unfinished and unverified work stated apart. | On request |
-| `skills/board` | Keep the board tidy: triage the inbox, check icebox triggers, record rejections with reasons, and recommend the next card. | On request |
+| `skills/board` | Keep the board tidy: triage the inbox, review the icebox, record rejections with reasons, and recommend the next card. | On request |
 | `skills/spike` and `skills/mvp` | The hypothesis before the run, the smallest test, the result, and the decision. Spike code stays out of the product. | On request |
 | `skills/debug` | Reproduce the bug, write a failing test, fix the root cause. | On request, or on a bug report |
 | `skills/decision` | Write a decision record: the door, the options including doing nothing, the reason, and what would reverse it. | When a one-way door comes up |

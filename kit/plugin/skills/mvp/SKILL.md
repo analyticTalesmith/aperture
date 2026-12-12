@@ -52,7 +52,7 @@ An MVP (minimum viable product) answers "should we?": whether real users get eno
 
 ## Defaults when the project has none
 
-A short note with hypothesis, no-criteria, decision rule, result and decision, stored with the work, and a decision record for the outcome. Build on an isolated branch or worktree.
+A short note with hypothesis, no-criteria, decision rule, result and decision, stored with the work, and a decision record for the outcome. Build it isolated from the product: in scratch space or an uncommitted working tree, or on a branch or worktree when it's long-running, parallel or shared. Say where it is.
 
 ## Precedence
 

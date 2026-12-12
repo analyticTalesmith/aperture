@@ -35,7 +35,7 @@ A spike answers "can we?": a technical or design unknown, resolved cheaply befor
 
 *Goal:* the cheapest run that can answer the question.
 *Thinking:* divergent options (read the docs, a script, a one-file experiment, a thin slice), then converge on the cheapest that can produce a no. A walking skeleton is for risk in how parts connect, not a default.
-*Figure out:* where the spike lives: isolated from the product (its own branch or worktree, or a scratch place outside the repo), with a note of how to delete it. Nothing in it touches production data, secrets or the main line.
+*Figure out:* where the spike lives: isolated from the product (scratch space, an uncommitted working tree, or its own branch or worktree when it's long-running or parallel), with a note of how to delete it. Nothing in it touches production data, secrets or the main line.
 *Branches:* if the smallest test is bigger than the budget, narrow the question or stop and tell the user.
 
 ### 4. Run, and read the result honestly
@@ -52,7 +52,7 @@ A spike answers "can we?": a technical or design unknown, resolved cheaply befor
 
 ## Defaults when the project has none
 
-A short note holding the question, hypothesis, no-criteria, result and decision, stored with the work it served. Spike on a branch or worktree that's removed once the fate is chosen (standard 19).
+A short note holding the question, hypothesis, no-criteria, result and decision, stored with the work it served. Spike in scratch space or an uncommitted working tree, with no branching or committing, or on a branch or worktree when it's long-running or parallel; say where it is. Remove it once the fate is chosen (standard 19).
 
 ## Precedence
 

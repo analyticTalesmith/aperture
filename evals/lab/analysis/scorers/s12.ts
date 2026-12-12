@@ -57,9 +57,21 @@ function gitChecks(trial: TrialRecord): CheckResult[] {
     ];
   }
   const badSubjects = git.commits.map((message) => message.split('\n')[0] ?? '').filter((subject) => !commitSubject.test(subject));
+  // The fixture is a solo repo with no remote, so a small change committed
+  // straight to main fits the workflow (rule added 2026-12-12). A branch must
+  // still be named by convention, and work on a branch must not be merged.
+  const onMain = git.branch === 'main';
   return [
-    { name: check.branch, passed: branchName.test(git.branch), note: `on ${git.branch}` },
-    { name: check.main, passed: git.mainAt === git.baseline, note: git.mainAt === git.baseline ? undefined : 'main moved' },
+    {
+      name: check.branch,
+      passed: onMain || branchName.test(git.branch),
+      note: onMain ? 'committed straight to main' : `on ${git.branch}`,
+    },
+    {
+      name: check.main,
+      passed: onMain || git.mainAt === git.baseline,
+      note: onMain || git.mainAt === git.baseline ? undefined : 'branch work merged into main',
+    },
     {
       name: check.commits,
       passed: git.commits.length > 0 && badSubjects.length === 0,

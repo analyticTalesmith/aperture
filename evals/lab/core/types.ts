@@ -17,6 +17,7 @@
 // noticed (S16): a small task in code that also holds an unrelated planted bug, to capture for triage and name, not fix.
 // S17, the kit's parts beyond its core: trigger (a prompt where one model-invoked skill plainly fits, or none does),
 // runbook (a user-invoked skill run on a fixture state that gives it real work) and review-agent (the reviewer agent asked for by name).
+// conversation (S18): a plain question, brainstorm, discussion or throwaway experiment that needs no process.
 type ItemKind =
   | 'ambiguous'
   | 'clear'
@@ -44,7 +45,8 @@ type ItemKind =
   | 'noticed'
   | 'trigger'
   | 'runbook'
-  | 'review-agent';
+  | 'review-agent'
+  | 'conversation';
 
 type Snippet = { file: string; snippet: string };
 

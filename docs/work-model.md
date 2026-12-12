@@ -9,10 +9,10 @@ A **ticket** is raw intake of any kind: a feature request, a bug, noticed tech d
 | Outcome | Meaning | Carries |
 |---|---|---|
 | Rejected | I will not build it | A reason, and a link if it is a duplicate |
-| Ice box | I will build it, but not yet and not this sprint. It is committed, but not yet refined, ranked or in the product backlog. | A promote trigger, for example "after slice 2 ships" |
+| Ice box | I will build it, but not yet and not this sprint. It is committed, but not yet refined, ranked or in the product backlog. | A promote trigger when one exists, for example "after slice 2 ships"; otherwise it waits until I pull it |
 | Product backlog | Committed and ready to refine and rank | Value, size, and a link to the story map |
 
-The ice box keeps committed-but-later work out of the backlog, so the backlog stays short enough to rank. At sprint planning and review, Claude checks each ice-box trigger and proposes promoting the items whose trigger is met.
+The ice box keeps committed-but-later work out of the backlog, so the backlog stays short enough to rank. At sprint planning and review, Claude reviews the ice box and proposes promoting items whose trigger is met or that now matter more. An item's story isn't shaped until it's promoted.
 
 Ideas that are not yet committed at all go to the parking lot, not the ice box.
 

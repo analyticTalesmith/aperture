@@ -18,8 +18,9 @@ const skillsDir = join(plugin, 'skills');
 const reviewerFile = join(plugin, 'agents', 'reviewer.md');
 
 // Skills only the user starts, with /aperture:<name>; every other skill may start on its own.
-const userInvoked = ['adopt', 'board', 'cycle', 'handoff', 'mvp', 'release', 'retro', 'spike'];
-const autoInvoked = ['card', 'close', 'debug', 'decision', 'docs'];
+// card, debug and docs became user-invoked after S17: they never started on their own, and the core did their job.
+const userInvoked = ['adopt', 'board', 'card', 'cycle', 'debug', 'docs', 'handoff', 'mvp', 'release', 'retro', 'spike'];
+const autoInvoked = ['close', 'decision'];
 // Each skill or agent file loads whole into the session, so each stays small.
 const sizeBudget = 6_000;
 

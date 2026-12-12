@@ -2,6 +2,7 @@
 name: card
 description: Turns a request into a ready card a fresh session could build. Use when asked to shape or plan work, or when a request is vague, large or touches shared design and isn't ready to build.
 argument-hint: "[the request]"
+disable-model-invocation: true
 ---
 
 # Card
@@ -49,12 +50,12 @@ A card is ready when a fresh session could build it from the card and the docs a
 
 *Goal:* a card that stands alone.
 *Thinking:* work backwards from what a user must be able to do. Split by verifiable outcome, not by layer; if it won't finish in one go, split it.
-*Figure out:* the story it serves; the criteria as user journeys; the test plan at the cheapest level that catches breakage; dependencies; the write scope (where the change goes) and what's out of scope; open questions and who answers them; anything that's an implied part of the work, which you name.
+*Figure out:* the story it serves; the criteria as user journeys; what kind of work this is and what would prove it good: for code with behavior, a test plan at the cheapest level that catches breakage; for judgment work (content, prompts, knowledge, copy, design guidance), a definition of good to review against (a short rubric, strong examples and a counter-example, a reviewer's questions), not invented tests; dependencies; the write scope (where the change goes) and what's out of scope; open questions and who answers them; anything that's an implied part of the work, which you name.
 *Done when* a fresh session needs nothing else, and the user has seen the card.
 
 ## Defaults when the project has none
 
-Card contents follow standard 8's default list. Keep it in the project's tracker or where the user chose for records; ask if there's no answer yet. Criteria are journeys; the test plan defaults to standard 16's red-green tests for promised logic.
+Card contents follow standard 8's default list. Keep it in the project's tracker or where the user chose for records; ask if there's no answer yet. Criteria are journeys; the test plan defaults to standard 16's red-green tests for promised logic, and judgment work gets a definition of good and review instead (the kind of work, in the standards' governing principle).
 
 ## Precedence
 

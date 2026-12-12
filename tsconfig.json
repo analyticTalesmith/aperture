@@ -13,5 +13,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["scripts/**/*.ts", "test/**/*.ts", "evals/lab/**/*.ts"]
+  "include": ["scripts/**/*.ts", "test/**/*.ts", "evals/lab/**/*.ts", "kit/codex/**/*.ts"]
 }

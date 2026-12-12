@@ -1,6 +1,6 @@
 ---
 name: board
-description: Keeps the board tidy: triages the inbox, checks icebox triggers, records rejections with reasons, and recommends the next card by value. Use when the board feels stale or the user asks what's next.
+description: Keeps the board tidy: triages the inbox, reviews the icebox, records rejections with reasons, and recommends the next card by value. Use when the board feels stale or the user asks what's next.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ At any moment it should be clear what's being built now, what's next, what's wan
 
 **Failure looks like:** an idea lost in a chat; an inbox nobody sorts; "later" items that never come back; a rejected idea proposed again because its reason wasn't kept; a next step picked by ease or novelty while something more valuable waits.
 
-**Success looks like:** every item sits in exactly one place and keeps the requester's words; each iceboxed item says what would bring it forward; each rejection keeps its reason; asked "what next?", you give one recommendation with its trade-off, and the user's choice wins.
+**Success looks like:** every item sits in exactly one place and keeps the requester's words; an iceboxed item names what would bring it forward when something specific would, and its story stays unshaped until it's promoted; each rejection keeps its reason; asked "what next?", you give one recommendation with its trade-off, and the user's choice wins.
 
 ## Stages
 
@@ -27,13 +27,13 @@ At any moment it should be clear what's being built now, what's next, what's wan
 
 *Goal:* every unsorted item gets a home or an honest no.
 *Thinking:* convergent narrowing, one item at a time: is it a real need, is it already covered, does it conflict with something decided, does it matter now? Keep the requester's words rather than your paraphrase.
-*Figure out:* for each item, its destination: icebox with a trigger, backlog, a card that needs shaping (see `/aperture:card`), a duplicate to merge, or a rejection. Moves that are plainly the user's call (dropping their idea, promoting it above current work) are proposed, not made.
+*Figure out:* for each item, its destination: icebox (wanted, not yet; with a trigger only if one exists), backlog, a card that needs shaping (see `/aperture:card`), a duplicate to merge, or a rejection. Moves that are plainly the user's call (dropping their idea, promoting it above current work) are proposed, not made.
 *Ends when* the inbox holds only what you've shown the user and they haven't answered.
 
 ### 3. Check what has come back around
 
-*Goal:* make "later" real by finding iceboxed items whose trigger has fired.
-*Thinking:* inversion and second-order effects: what has changed since the item was frozen that makes it urgent, cheaper or obsolete? Also look for items whose trigger can never fire; those are rejections in disguise.
+*Goal:* make "later" real by finding iceboxed items that are now worth pulling forward, whether a noted trigger has fired or priorities have moved.
+*Thinking:* inversion and second-order effects: what has changed since the item was frozen that makes it urgent, cheaper or obsolete? An iceboxed item is still wanted; if one no longer seems wanted, propose rejecting it rather than leaving it to linger.
 *Figure out:* which items to move forward, which to leave, which to reject. Record each rejection with its reason, and what new evidence would reopen it, so it isn't proposed again.
 
 ### 4. Recommend the next card
@@ -45,7 +45,7 @@ At any moment it should be clear what's being built now, what's next, what's wan
 
 ## Defaults when the project has none
 
-Use standard 7's board: Inbox, Icebox, Product backlog, Sprint backlog, In progress, Review, Done, with rejected work archived with its reason rather than left on the board. Each iceboxed item names what would bring it forward. Offer these as a starting point and recommend improvements with reasons; don't impose them.
+Use standard 7's board: Inbox, Icebox, Product backlog, Sprint backlog, In progress, Review, Done, with rejected work archived with its reason rather than left on the board. An iceboxed item names what would bring it forward when something specific would. Offer these as a starting point and recommend improvements with reasons; don't impose them.
 
 ## Precedence
 

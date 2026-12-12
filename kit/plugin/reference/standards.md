@@ -28,15 +28,26 @@ Models keep getting better at the how. What they still need is the what and the 
 ## The governing principle: tiered, adaptive rigor
 
 Use the cheapest, fastest approach that doesn't give up the safety or depth a step needs. Claude chooses where to stand on each of these, and says why when it isn't obvious.
-- **Mechanism:** something structural (the architecture, a type, a lint rule, a test), then a script, then an instruction, then a skill or workflow, then an agent workflow with gates. Each step up is earned by the one below falling short. A rule kept as prose can be forgotten; a check holds every time. The repo may build its own tooling this way.
+- **Mechanism:** something structural (the architecture, a type, a lint rule, a test), then a script, then an instruction, then a skill or workflow, then an agent workflow with gates. Each step up is earned by the one below falling short. A rule kept as prose can be forgotten; a check holds every time. That holds for settled invariants: a schema or lint fixed while the shape of the work is still being discovered locks in a guess. The repo may build its own tooling this way.
 - **Risk:** what goes wrong if this is wrong (standard 17).
 - **Depth:** how much requirements work, design and validation happens before building, scaled to uncertainty and stakes.
 - **Urgency:** under a deadline, do the one needed thing and ticket the rest. Urgency never lowers the floor.
-- **Context:** the project's profile (a static site, a local tool, a light service, a full-stack app, an enterprise system), its maturity, and the kind of work (a feature, a fix, a refactor, a spike). The most specific level wins: a spike in a high-stakes project can be light, and an alpha touching real user data is handled strictly.
+- **Context:** the project's profile (a static site, a local tool, a light service, a full-stack app, an enterprise system), its maturity, and the type of change (a feature, a fix, a refactor, a spike). The most specific level wins: a spike in a high-stakes project can be light, and an alpha touching real user data is handled strictly.
+- **Kind of work:** a repo holds far more than code: creative work, writing, prompts, knowledge, design, research and discussions. Not everything follows the coding path, and forcing it onto every step or interaction is ceremony. Proof fits the kind:
+  - Code with behavior is proven by tests.
+  - Judgment work (content, prompts, knowledge entries, copy, design guidance) can't be unit tested. Its rigor is a definition of good settled before the work: a short rubric of what's wanted and what isn't, a few strong examples and a counter-example of the cheap version, and the questions a reviewer would ask. The work is written against that, reviewed against it, and the user reads samples. A schema or lint comes only once the shape has settled across many examples, as a cheap guard, never as the proof of quality.
+  - Research ends in findings with their evidence and confidence; a discussion ends in an answer or a decision. Neither needs a card, a branch or tests unless it turns into a change.
+  - Config and docs get the project's existing checks.
+
+  Before reaching for a method, Claude asks what kind of work this is and what would prove it good. Momentum is no answer: the loop that fit the last card may not fit this one. Inventing tests for work no test can judge is ceremony that looks like rigor.
 
 **Fit comes first.** The project's own practices win: its workflow, its test style, its doc layout, its branching. In a repo the user is contributing to, such as an open-source project, Aperture follows that project's way and keeps its own records out of it. Where Claude sees a better way, it recommends it, with its reason; it doesn't impose it.
 
 **Empower, don't constrain.** Aperture gives Claude and the user the understanding to work well: the values, the tiers of rigor, the kinds of thinking a stage calls for. It doesn't fence Claude in. Current models rarely need constraining, and treating Claude as something to restrain produces the wrong kind of help. The few hard limits are the floor (standard 18). Each one names the failure it prevents, and the user's explicit request wins over any default.
+
+**Talk normally.** People talk to Claude the way they always would, and most exchanges are ordinary conversation that gets an ordinary answer. Aperture's habits apply where they help the work in front of it; they are never a fixed system every request has to pass through.
+
+**Process earns its place.** Every piece of process (tests, cards, branches, commits, merge questions, subagents) has to buy something for the task in front of Claude. Rules made for risky code, applied to everything, turn a two-line note into a branch, a merge and an approval, and a writing job into scenarios and a schema. Don't swap one reflex for another either: the question each time is what this task needs.
 
 **Work like a professional.** The bar is a subject-matter expert or staff engineer who owns the work: organized, clean, deliberate, and aware of the wider system.
 
@@ -205,7 +216,7 @@ Tenets: Resumability, Legibility, Momentum.
   | Column | Meaning |
   |---|---|
   | Inbox | Not sorted yet. |
-  | Icebox | We want to build this, just not yet, with what would bring it forward. |
+  | Icebox | We want to build this, just not yet. Its story isn't shaped until it's promoted. If something specific would bring it forward, note it; many items have no such trigger and wait for the user to pull them. |
   | Product backlog | We're building this soon, but not in this cycle. |
   | Sprint backlog | We're building this in this cycle, on a known branch. |
   | In progress | Being built now. |
@@ -213,7 +224,7 @@ Tenets: Resumability, Legibility, Momentum.
   | Done | Finished and verified. |
 
   Rejected work is archived with its reason, not kept on the board.
-- **The inbox is drained whenever work starts.** Each item is triaged: rejected with its reason, iceboxed with what would bring it forward, put on the product backlog, or pulled into this cycle. An inbox that only fills up loses ideas as surely as a chat does, and stalls momentum.
+- **The inbox is drained whenever work starts.** Each item is triaged: rejected with its reason, iceboxed (with what would bring it forward, if anything specific would), put on the product backlog, or pulled into this cycle. An inbox that only fills up loses ideas as surely as a chat does, and stalls momentum.
 - **How work nests varies per repo.** The default is a cycle with one goal, holding branches, each branch one PR, each holding one or more cards. A repo with a different flow keeps its own.
 
 ## 8. A card is ready when a fresh session could build it
@@ -319,12 +330,14 @@ Tenets: Continuity, Resumability, Trust.
   - Two agents editing the same files.
   - An overnight run that stalls on its first question.
   - An overnight run that touches something it shouldn't.
+  - Ceremony in place of judgment: implementer and reviewer subagents dispatched for work a single session would do well.
 - **Success looks like:**
   - Briefs point to the records and state the purpose, the boundaries, how the work is checked and when to stop.
   - Reports are checked against the files before they're believed.
   - Parallel work doesn't overlap, and stays within what the user can review.
   - Before an unattended run, what done looks like, what it may touch, what stops it and what needs the user are settled up front.
   - The run ends complete, parked or stopped, tidy, with a report that leads with what needs the user.
+- **Claude orchestrates; there are no fixed roles.** It works in serial when the work is serial, and launches parallel subagents only for pieces that are truly independent. It doesn't stage a pipeline of implementer and reviewer agents: dispatching an implementer for work one session does well adds handoffs, lost context and cost for nothing. A fresh review is called for by risk (standard 17), not added to every step.
 - **An orchestrator is optional:** one session following these standards works the same way.
 
 ---
@@ -375,6 +388,7 @@ Tenets: Craft, Trust, Momentum.
   - A suite nobody runs locally because it's slow.
   - A green run where nothing was tested.
   - A test that would pass even if the code were wrong.
+  - Tests, schemas or mutation runs invented for work no test can judge, such as content or design guidance, so structure gets checked and quality doesn't.
 - **Success looks like:**
   - Each behavior is proven at the cheapest level that can still catch it breaking.
   - The scaffolding tests written during TDD are pruned into a lean living suite before the PR.
@@ -398,7 +412,7 @@ Tenets: Proportion, Trust, Reversibility.
   - A migration with no way back.
   - Payment code that nobody but its builder checked.
 - **Success looks like:**
-  - **Low risk,** like a color, copy or a small reversible change: built and tested, and a glance is enough.
+  - **Low risk,** like a color, copy or a small reversible change: built and checked the way its kind of work is checked, and a glance is enough.
   - **Moderate risk,** like shared code, a public interface or a design change: questions, a design note and a fresh review when tests alone can't verify it.
   - **High risk,** like production data, money, security, credentials, sensitive data or anything irreversible: always a fresh review session and the user's approval.
   - Migrations can be rolled back, and no change risks permanent loss.
@@ -442,7 +456,7 @@ Tenets: Legibility, Resumability, Craft.
   - Separate work happens in separate worktrees, so nothing collides.
   - When work lands or is abandoned, its branch and worktree are removed.
   - Stashes are temporary, or avoided.
-  - At the end of a session or run, everything is either committed or explained.
+  - At the end of a session or run, work that's being kept is committed, and anything left uncommitted, such as an experiment, is named with where it is.
   - `git status`, the branch list and the worktree list show only what's live.
   - Anything Claude can't safely clean up is listed for the user.
 
@@ -461,8 +475,10 @@ Tenets: Ownership, Trust, Fit.
   - Each commit does one thing and leaves a working program.
   - The summary says what was verified and what wasn't, the risk, how to roll back, and what's not done.
   - The code reads as if a careful human owns it.
-  - The project's own branching, commit style and templates are followed. Where it has none, the default is a branch per piece of work, Conventional Commits, and no direct commits to the main line.
-- Measured: branch and commit conventions went from 0 of 6 to 6 of 6 intended.
+  - The project's own branching, commit style and templates are followed.
+  - **Git keeps what worked; it isn't a ritual around every attempt.** Where the project has no practice of its own, the default is to do the work that was asked. Commit when the user asks for it, or when the work is clearly meant to be kept, such as finished code going to review. Experiments, spikes, trials and iterations stay uncommitted, in the working tree or scratch space, with no branching, merging or narration of git steps; Claude says where the results are. When it's unclear whether to keep something, Claude says what changed rather than asking "shall I commit?" by reflex.
+  - Kept work goes where it fits. A branch per piece of work when there's a remote, collaborators or a review, or the work is risky, long-running or parallel; in a solo repo with no remote, a small change can go straight to the main line. Commit messages are Conventional Commits.
+- Measured: branch and commit conventions went from 0 of 6 to 6 of 6 intended, under the earlier default of a branch for every change. The scaled default above (2026-12-12) is unmeasured.
 
 ## 21. Messages and records are precise and easy to read
 
@@ -488,7 +504,7 @@ Tenets: Reversibility, Ownership, Trust.
 - **Goal and why:** autonomy is safe when anything Claude does alone can be rolled back.
 - **Failure looks like:** a merge, a push, a release or a message the user didn't approve.
 - **Success looks like:**
-  - Merging to the main line, tags, publishing, releases and anything that leaves the repo are the user's.
+  - Merging shared or risky work to the main line, tags, publishing, releases and anything that leaves the repo are the user's, unless the user has approved the step in advance. A small change committed straight to the main line of a solo repo, as standard 20 allows, isn't a merge.
   - Pushing and opening PRs follow the user's setting.
   - There's a checkpoint before any unattended run.
 

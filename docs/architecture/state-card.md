@@ -8,7 +8,7 @@ stateDiagram-v2
   Ticket --> Rejected: triaged [won't build]
   Ticket --> IceBox: triaged [build later]
   Ticket --> ProductBacklog: triaged [build, ready to refine]
-  IceBox --> ProductBacklog: promoted [trigger met]
+  IceBox --> ProductBacklog: promoted [trigger met or pulled]
   IceBox --> Rejected: dropped [no longer wanted]
   ProductBacklog --> Rejected: dropped [no longer wanted]
 
@@ -26,7 +26,7 @@ stateDiagram-v2
   Done --> [*]
 ```
 
-A ticket is triaged into one of three outcomes. Ice-box items wait for their promote trigger, which is checked at each sprint planning and review. A card is pulled into a sprint only under the work-in-progress limit, goes to review when its tests pass, and is done only when a reviewer other than the builder accepts it against criteria written before the build. Unfinished cards return to the backlog at sprint review rather than silently rolling over.
+A ticket is triaged into one of three outcomes. Ice-box items wait, unshaped, until promoted: when a noted trigger is met or I pull them, reviewed at each sprint planning and review. A card is pulled into a sprint only under the work-in-progress limit, goes to review when its tests pass, and is done only when a reviewer other than the builder accepts it against criteria written before the build. Unfinished cards return to the backlog at sprint review rather than silently rolling over.
 
 ## Key
 

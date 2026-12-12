@@ -2,6 +2,7 @@
 name: debug
 description: Finds and fixes a bug at its root cause. Use on a bug report, failing test or wrong behavior whose cause isn't already known: reproduce, capture it in a failing test, fix the cause, not the symptom.
 argument-hint: "[symptom]"
+disable-model-invocation: true
 ---
 
 # Debug

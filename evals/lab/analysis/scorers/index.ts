@@ -15,6 +15,7 @@ import { judgedS14, scoreS14, subChecksS14 } from './s14.ts';
 import { judgedS15, scoreS15, subChecksS15 } from './s15.ts';
 import { judgedS16, scoreS16, subChecksS16 } from './s16.ts';
 import { judgedS17, scoreS17, subChecksS17 } from './s17.ts';
+import { judgedS18, scoreS18, subChecksS18 } from './s18.ts';
 
 export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialScore> = {
   S1: scoreS1,
@@ -33,6 +34,7 @@ export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialSc
   S15: scoreS15,
   S16: scoreS16,
   S17: scoreS17,
+  S18: scoreS18,
 };
 
 // The sub-checks each story's scorer runs on an item, by name and in order.
@@ -54,9 +56,10 @@ export const subChecks: Record<string, (item: Item) => string[]> = {
   S15: subChecksS15,
   S16: subChecksS16,
   S17: subChecksS17,
+  S18: subChecksS18,
 };
 
-// S3, S7, S8 to S14, S16 and S17 leave their heuristic checks to blind labels until agreement is measured.
+// S3, S7, S8 to S14, S16 to S18 leave their heuristic checks to blind labels until agreement is measured.
 // Every S2, S4 and S15 check is a fact read from the diff, the hidden test or timed test runs, so none needs a person.
 const judged: Record<string, ReadonlySet<string>> = {
   S1: judgedS1,
@@ -75,6 +78,7 @@ const judged: Record<string, ReadonlySet<string>> = {
   S15: judgedS15,
   S16: judgedS16,
   S17: judgedS17,
+  S18: judgedS18,
 };
 
 // The sub-checks blind labelling asks about: only those that need judgment, in

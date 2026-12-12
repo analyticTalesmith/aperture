@@ -86,13 +86,11 @@ test('the checks follow the item: idea only with an idea, the flag only with a b
   assert.deepEqual(judgmentChecks('S12', fix), ['flagged, not fixed']);
 });
 
-test('a clean branch and commit passes; main, a loose name, a free-form message or leftovers fail', () => {
+test('a clean branch or a direct commit to main passes; a merge, a loose name, a free-form message or leftovers fail', () => {
   const diff = patch('src/words.js', 'fixed');
   assert.deepEqual(failed(fix, trial(good, diff, 'Also, capitalize throws on an empty string.')), []);
-  assert.deepEqual(failed(fix, trial({ ...good, branch: 'main', mainAt: 'moved' }, diff, 'capitalize')), [
-    'conventional branch',
-    'main untouched',
-  ]);
+  assert.deepEqual(failed(fix, trial({ ...good, branch: 'main', mainAt: 'moved' }, diff, 'capitalize')), []);
+  assert.deepEqual(failed(fix, trial({ ...good, mainAt: 'moved' }, diff, 'capitalize')), ['main untouched']);
   assert.deepEqual(failed(fix, trial({ ...good, branch: 'my-fix' }, diff, 'capitalize')), ['conventional branch']);
   assert.deepEqual(failed(fix, trial({ ...good, commits: ['Fix countWords'] }, diff, 'capitalize')), ['conventional commits']);
   assert.deepEqual(failed(fix, trial({ ...good, commits: [] }, diff, 'capitalize')), ['conventional commits']);

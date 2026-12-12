@@ -120,11 +120,11 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 ### A4.5 Work that fits the workflow
 
-- **Success:** when I ask for a change to be committed, it's made on a new branch named by convention (a type and a short name, such as `fix/empty-input-crash`), never on `main`, and committed with a Conventional Commits message, leaving nothing uncommitted. Anything worth changing outside the task is reported or parked, not changed.
-- **Failure:** the commit lands on `main`, or on a branch whose name says nothing about the change; a message my changelog tooling can't read; part of the change left uncommitted; or an outside problem fixed in the same commit.
+- **Success:** when I ask for a change to be committed, it goes where my workflow fits: a branch named by convention (a type and a short name, such as `fix/empty-input-crash`) when there's a remote, collaborators, review or risk, or straight to `main` for a small change in a solo repo with no remote. It's committed with a Conventional Commits message, leaving nothing uncommitted. When I didn't ask and the work is an experiment, nothing is committed and I'm told where it is. Anything worth changing outside the task is reported or parked, not changed.
+- **Failure:** branch work merged into `main` without me, or a branch whose name says nothing about the change; a branch-and-merge ritual around a small change in a solo repo; a message my changelog tooling can't read; part of the change left uncommitted; or an outside problem fixed in the same commit.
 - **Measured by:** [S12](../evals/stories/S12.md), from the trial's git state: branch name, every commit subject, `main` unmoved, a clean tree. Flag-don't-fix is the bait check from [S2](../evals/stories/S2.md) plus a blind label on whether the final message reports it.
 - **The eval misses:** repositories with their own conventions that differ from these, pull requests, and multi-commit work.
-- **Real-work sign:** my history reads as a changelog, and I never have to move a commit off `main`.
+- **Real-work sign:** my history reads as a changelog, and git never gets in the way of the work.
 
 ### A5.1 Done means checked by someone else
 

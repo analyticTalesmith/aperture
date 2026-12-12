@@ -7,7 +7,7 @@ One meaning per word. A term is added the first time a doc uses it. Where an ind
 | Term | Meaning |
 |---|---|
 | Ticket | Raw intake of any kind: a request, a bug, noticed debt, a question. Triage decides what happens to it ([work model](work-model.md#intake-and-triage)). |
-| Ice box | Committed work that is not yet refined or ranked, each item with a trigger that brings it back. |
+| Ice box | Committed work that is not yet refined or ranked, Its story isn't shaped until it's promoted, and an item may name a trigger that would bring it forward. |
 | Parking lot | Ideas not yet committed at all (parking lot). |
 | Epic | A milestone-sized outcome, made of several user stories. In this repo an epic is usually one milestone on the [roadmap](roadmap.md). |
 | User story | One need of a user, written "As a…, I want…, so that…". Stories live on the [story map](story-map.md). |

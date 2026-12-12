@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.ts", "test/**/*.test.ts", "evals/lab/**/*.test.ts"],
-  "project": ["scripts/**/*.ts", "test/**/*.ts", "evals/lab/**/*.ts"],
+  "entry": ["scripts/*.ts", "test/**/*.test.ts", "evals/lab/**/*.test.ts", "kit/codex/install.ts"],
+  "project": ["scripts/**/*.ts", "test/**/*.ts", "evals/lab/**/*.ts", "kit/codex/**/*.ts"],
   "ignore": ["evals/stories/**"]
 }
