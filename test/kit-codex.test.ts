@@ -37,6 +37,7 @@ test('no Claude-only name is left where the agent reads it as an instruction', (
     if (path !== 'core') assert.doesNotMatch(text, /\bClaude\b/, path);
   }
   assert.ok(core.includes('/ref/standards.md') && core.includes('$aperture-decision'));
+  assert.ok(core.includes('smallest model and reasoning effort') && !/Haiku|Sonnet|Opus/.test(core), 'model tiers in Codex terms');
 });
 
 test('every relative link in a skill resolves inside the installed layout', () => {

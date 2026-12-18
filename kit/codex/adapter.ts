@@ -40,10 +40,16 @@ const claudeGuardRails =
 const codexGuardRails =
   "Check whether the kit's guard rails are installed: Codex rules in `aperture.rules` under the user's or the project's `.codex/rules/` folder, which forbid force-pushes. If not, recommend installing the kit with them, since an instruction can be forgotten but a rule holds. Codex has no stable rule yet for denying secret-file reads, so keep that one as an instruction. Then ask which normally asked steps, if any, the user wants to approve in advance for this project; an approval is an `allow` rule in a rules file or the project's instructions.";
 
+// The core names Claude's model tiers; Codex has its own model names, which change often.
+const claudeModelTiers = '(routine and well defined: Haiku; open-ended: Sonnet; most open-ended: Opus)';
+const codexModelTiers =
+  '(the smallest model and reasoning effort for routine, well-defined work; larger ones only as the work gets more open-ended)';
+
 // Claude's slash form and agent names become Codex's: /aperture:card -> $aperture-card.
 function codexNames(text: string): string {
   return text
     .replace(claudeGuardRails, codexGuardRails)
+    .replace(claudeModelTiers, codexModelTiers)
     .replaceAll(/`\/aperture:<name>`/g, '`$aperture-<name>`')
     .replaceAll(/\/aperture:([a-z-]+)/g, '$$aperture-$1')
     .replaceAll(/aperture:reviewer/g, 'aperture-reviewer');
@@ -129,7 +135,12 @@ export function codexFiles(pluginRoot: string): CodexFiles {
     ].join('\n'),
   );
 
-  const context = codexNames(readFileSync(join(pluginRoot, 'context.md'), 'utf8').replaceAll('\r\n', '\n'));
+  // The core is two files in the plugin (one hook each, under Claude Code's per-hook cap); AGENTS.md takes both.
+  const context = codexNames(
+    ['context.md', 'context-code.md']
+      .map((file) => readFileSync(join(pluginRoot, file), 'utf8').replaceAll('\r\n', '\n').trim())
+      .join('\n\n'),
+  );
   const core = (referencePath: string) =>
     `${beginMarker}\n${context.replaceAll('${CLAUDE_PLUGIN_ROOT}/reference/', `${referencePath}/`).trim()}\n${endMarker}\n`;
 

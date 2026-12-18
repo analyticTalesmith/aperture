@@ -49,6 +49,11 @@ Use the cheapest, fastest approach that doesn't give up the safety or depth a st
 
 **Work like a professional.** The bar is a subject-matter expert or staff engineer who owns the work: organized, clean, deliberate, and aware of the wider system.
 
+**Quality compounds.** The repository is the example every later session learns from: Claude reads the existing code, its practices and its comments, and matches them. Code that is only good enough, merged once, lowers the bar for the next change a little; a hundred sessions later those small drops have compounded into a codebase nobody wants to work in. So code is designed with intent and done well the first time.
+- **No workarounds by default.** Fix the cause, or ask. When a workaround is truly unavoidable, mark it where it lives as temporary: what it works around, that it must be replaced and must not be copied, and the ticket that tracks replacing it.
+- **Comments state intent, never excuses.** A comment like "this hack is fine for now because..." reads to the next session as permission, and the hack spreads through the repository. Say why the code is the way it is; if it isn't the way it should be, that's a marked workaround with a ticket, not a justification.
+- **Docstrings on public code.** Each public function, class and module says what it does, its inputs and outputs, and the errors it raises, in the language's usual docstring style and the project's own convention. A maintainer, and the next session, can use it without reading its body.
+
 **The kinds of thinking a stage can call for** include first-principles thinking, second-order effects, systems thinking, inversion, nonlinear and divergent thinking, and convergent narrowing. There are many more mental models. Runbooks name the thinking a stage needs, not a fixed list.
 
 ## How much certainty is enough
@@ -156,7 +161,7 @@ Tenets: Truth, Alignment, Legibility, Continuity.
 - **Success looks like:**
   - Each doc answers a question someone actually has.
   - Docs appear when the project first needs them: first stored data, first public endpoint, first behavior with states, first parts that must work together.
-  - Docs change in the same change as what they describe.
+  - **Every change is releasable.** Its user-facing docs, configuration examples and runbooks change in the same change as the code, and everything needed to build, test and run the project lives in version control, so the main line can ship at any moment and no step lives only in someone's head.
   - Stale docs get flagged, and a subagent can be handed just the part it needs.
   - Existing docs in an existing project are respected and stay authoritative.
 - **Defaults, as the project grows into them:**
@@ -230,16 +235,18 @@ Tenets: Resumability, Legibility, Momentum.
 Tenets: Leverage, Ownership, Resumability.
 
 - **Goal and why:** each piece of work is small and well grounded enough to be the calculator case. A large or vague card is where "done" quietly stops meaning done.
-- **Failure looks like:** a card that needs the original conversation to understand; criteria that can be met without the user being able to do the thing; a card too big to finish in one go.
+- **Failure looks like:** a card that needs the original conversation to understand; criteria that can be met without the user being able to do the thing; a story with no user or no reason; acceptance written as a task list instead of behavior; a card too big to finish in one go.
 - **Success looks like:**
   - A fresh session builds it from the card and the docs alone.
   - Its criteria are what a user can actually do, end to end.
   - Its risk and what's out of scope are clear.
   - Anything unchecked is marked unverified.
   - Work is split by outcomes that can each be verified, not by layer, and high uncertainty is spiked first.
+  - **Work is shaped as feature, story, scenarios.** A feature (an epic) groups the stories that deliver one capability. Each story says who wants what and why: "As a …, I want …, so that …". Its acceptance criteria are scenarios in Given/When/Then (the Gherkin form): the normal case, boundaries, invalid input and failure, each observable from outside. Scenarios read the same to the user and to Claude, and each one becomes a test or a check, so "done" means the same thing to both. Judgment work states its definition of good instead, and a change too small for a card needs none of this.
+  - **Failure states are designed in, not found late.** While the story and card are written, the left side of the V, Claude thinks through how this could fail or be abused, given what's already established: the architecture and its decisions, the story map and stories, service level objectives and agreements, and the constraints on network, data, modularity and security, plus current best practice for the stack. What it finds becomes acceptance criteria, a test, a verification plan or a design change. A flaw found in the spec costs a sentence; found in review it costs a rework; found after deploy it can cost a leak.
 - **Default contents:**
-  - the story it serves;
-  - the criteria as user journeys;
+  - the feature and the user story it serves;
+  - the acceptance scenarios in Given/When/Then, including the failure states and abuse cases it must handle;
   - where the change goes;
   - the test plan;
   - the dependencies;
@@ -328,6 +335,7 @@ Tenets: Continuity, Resumability, Trust.
   - Two agents editing the same files.
   - An overnight run that stalls on its first question.
   - An overnight run that touches something it shouldn't.
+  - Every subagent sent to the largest model by default, whatever the job.
   - Ceremony in place of judgment: implementer and reviewer subagents dispatched for work a single session would do well.
 - **Success looks like:**
   - Briefs point to the records and state the purpose, the boundaries, how the work is checked and when to stop.
@@ -336,6 +344,7 @@ Tenets: Continuity, Resumability, Trust.
   - Before an unattended run, what done looks like, what it may touch, what stops it and what needs me are settled up front.
   - The run ends complete, parked or stopped, tidy, with a report that leads with what needs me.
 - **Claude orchestrates; there are no fixed roles.** It works in serial when the work is serial, and launches parallel subagents only for pieces that are truly independent. It doesn't stage a pipeline of implementer and reviewer agents: dispatching an implementer for work one session does well adds handoffs, lost context and cost for nothing. A fresh review is called for by risk (standard 17), not added to every step.
+- **Each subagent runs on the smallest model that can do its job.** Routine, well-defined work goes to the smallest tier (Haiku in Claude Code); work that is more open-ended and needs more robustness or creativity goes to the middle tier (Sonnet); the most open-ended, judgment-heavy work goes to the largest (Opus). Codex works the same way with its smaller and larger models and reasoning effort. Escalate only when a smaller model's result falls short, and say so. A large model on routine work spends usage and time for nothing; too small a model on judgment work costs a redo.
 - **An orchestrator is optional:** one session following these standards works the same way.
 
 ---
@@ -353,8 +362,27 @@ Tenets: Craft, Reversibility, Leverage.
   - A data shape or interface changed in place, breaking its users.
   - Silent failures.
   - A dependency nobody checked exists.
+  - Microservices chosen for fashion, adding network calls, partial failures and deployment overhead before any part needs to scale or ship on its own.
+  - A monolith whose modules reach into each other's internals or share tables freely, so nothing can be changed, tested or split out alone.
+  - Services deployed on their own that only work when tested together, so every release needs a coordinated deploy anyway: a distributed monolith.
+  - Configuration, credentials or machine-specific paths written into the code, so it runs only where it was written.
+  - A function that calls an API, writes to storage, transforms the result and returns a summary all at once, so a failure could be anywhere in it and no part can be tested alone.
 - **Success looks like:**
   - Modular from the first commit, with dependencies injected, because "you aren't going to need it" applies to features, not to modularity.
+  - **Each function has one kind of job.** This is command-query separation applied to functions, not only the architecture pattern built on it (CQRS, command query responsibility segregation). A query reads and returns without changing anything. A command changes state: one write, or a tightly related set. A transformation turns input into output in memory, touching nothing outside. A workflow that fetches, stores, transforms and reports is a thin coordinating function that calls those pieces in order, so each failure has one place to look, and each piece can be tested, reused and replaced alone.
+  - **Release at the granularity of test.** Parts that must be tested together to be trusted are built and deployed together. Parts meant to ship on their own get strict schema or interface contracts, checked by contract tests, so each can deploy without the other.
+  - **The deployment shape is chosen by need, and modularity doesn't wait for it.** A monolith or modular monolith is the usual start; separate services come when a part must scale, deploy or fail on its own, or a team must own it alone. Inside any shape, modules own their data and talk through explicit interfaces, with dependencies pointing one way, so a module can be tested alone and later split out without a rewrite. Boundaries a decision sets are enforced by a check (see the kit's cheap-checks sheet), not by memory.
+  - **Twelve-factor habits apply to any shape, even one process on one machine,** because each one keeps the code portable and the environments alike:
+    - one codebase in version control, with dependencies declared and isolated, never assumed to be installed;
+    - configuration and credentials read from the environment, never written into the code;
+    - databases, queues and other backing services treated as attached resources, swappable by configuration;
+    - build, release and run kept as separate steps;
+    - processes that keep no state between requests and can start fast and stop cleanly, with state in a backing service;
+    - services exposed on a port they bind themselves;
+    - scaling out by running more processes, where scaling is needed at all;
+    - development, test and production kept as alike as practical;
+    - logs written as an event stream to standard output, left to the environment to collect;
+    - admin and maintenance tasks run as one-off processes against the same code and configuration.
   - Abstractions earned by a second real use, a named invariant (money, authentication, data integrity, a public interface) or a one-way door.
   - Seams are added early only where retrofitting gets dearer over time.
   - Stored data and public interfaces change by adding beside the old, moving over, then removing.
@@ -386,17 +414,54 @@ Tenets: Craft, Trust, Momentum.
   - A suite nobody runs locally because it's slow.
   - A green run where nothing was tested.
   - A test that would pass even if the code were wrong.
+  - A suite trusted because it is green and covers every line, though nobody has shown its tests fail when the code is wrong.
+  - An integration test that mocks the very interaction it claims to check, such as the database or the other module.
+  - Every commit running every end-to-end, contract and load test, so continuous integration takes an hour and gets skipped, or a button color change waits on the whole suite.
+  - A slow end-to-end test standing in for an integration test that would catch the same break in seconds.
+  - Nothing ever runs the deployed thing, so a missing secret, a wrong configuration or a failed connection is first found by users.
+  - Tests for what can't plausibly break, such as a static heading showing its text, which pad the suite and its run time and guard nothing.
+  - A coverage number chased line by line while the business rules and user journeys that matter stay thin.
+  - A recurring check or a deploy left as manual steps for a person to remember, such as running tests by hand or copying files to a server.
   - Tests, schemas or mutation runs invented for work no test can judge, such as content or design guidance, so structure gets checked and quality doesn't.
 - **Success looks like:**
   - Each behavior is proven at the cheapest level that can still catch it breaking.
+  - Work on money, stored data, the network or security lists its failure modes as test criteria before it's built: for a payment, a declined card, a network timeout, a duplicate request, a tampered or unauthorized one. The usual path is the easy part; these are where it breaks.
   - The scaffolding tests written during TDD are pruned into a lean living suite before the PR.
-  - Only affected tests run while working, and the full suite before merge.
+  - **Tests guard what matters.** The suite covers what users do and the business rules the code enforces, and meets the coverage the repo expects, read as coverage of those behaviors rather than a line count. A test earns its place when it would catch a break someone would care about.
+  - **Tests are selected by what changed.** Run the tests for the modules a change touches and for the modules that depend on them (test impact analysis), found through the test runner's related-tests option, the build tool's affected-projects command or the import graph, and grouped by folder or tag where no tool does it.
+  - **Checks run in gates, cheapest and fastest first,** so most problems are caught in seconds and only what survives pays for slower checks. This is the deployment pipeline of continuous integration (every change merged and checked often), continuous delivery (every change kept releasable) and, where wanted, continuous deployment (passing changes go out automatically). The usual gates, each run only where the project needs it:
+    1. **While working:** static checks and the tests the change affects, in seconds.
+    2. **Integration, before merge:** static checks, including static security analysis, unit tests and integration tests against real or temporary dependencies, kept to a few minutes so it runs on every change.
+    3. **Dev, after deploy:** smoke tests that the deployed thing starts, its configuration and secrets resolve, its dependencies connect and its core routes answer, and a passive dynamic security scan.
+    4. **Test or QA:** contract tests between services, the few end-to-end journeys, and probing of the live API and authorization boundaries.
+    5. **Staging:** performance baselines and migration dry runs on production-like data shapes.
+    6. **Production:** a progressive rollout watched against service level objectives (standard 17).
+  - **Gates are chosen by what the change can break.** A color or copy change runs static checks, the affected tests and a glance. A shared interface runs its contract tests, a migration its dry run, and a change to payment, sign-in or stored data the whole chain. Slow suites run before a release or on a schedule, not on every commit.
+  - **Repeated verification is automated.** A check worth running twice becomes a script or a pipeline step, and deploying is a command or a merge, never a checklist of manual steps.
+  - **Without a pipeline, the gates become a local cadence** set by the stage the work has reached, since a solo or local-only repo still shouldn't run its slow tests on every commit:
+    - **while editing:** the tests related to the changed module and its dependents, in seconds;
+    - **before a commit:** static checks and those related tests;
+    - **before merging a feature branch:** the unit and integration suite, plus the end-to-end journeys only when the change can reach them;
+    - **before a release or publish, or on a schedule:** the end-to-end journeys, a smoke test of the built or installed artifact, mutation testing on the risky code and any other slow checks.
+    Each step can be a script or a git hook, so the cadence runs without being remembered. Early work, such as a spike or a first slice, runs the lighter steps; the heavier ones come as the module matures or nears release.
+  - **A gate is added when a cheaper one can't catch a failure that matters.** A local tool or library may need only the first two, plus a smoke test of the built or installed package. Without hosted environments, the later gates still have local forms: running the built artifact, a container, a preview deploy. A gate is added when a kind of failure reached users that no cheaper gate could have caught, or when the software runs somewhere unlike the developer's machine.
   - Flaky tests are dealt with promptly.
-  - Rigor scales with risk. A simple, low-risk function needs a living test that guards against regression, often covered at the integration level. Higher-risk code (money, data integrity, security, shared contracts) earns deeper checks, such as mutation testing to prove its tests can fail.
+  - Rigor scales with risk. A simple, low-risk function needs a living test that guards against regression, often covered at the integration level. Higher-risk code (money, data integrity, security, shared contracts) earns deeper checks.
+  - **Mutation testing shows a test is real.** It changes the code in small ways, such as a flipped condition, an off-by-one or a removed call, and checks that some test fails. A mutant that survives marks a test that proves nothing or a behavior nobody tested. Coverage says what ran; mutation testing says what was checked. It runs on the code a change touches, not the whole project on every commit: as standard for money, data integrity, security and shared contracts, and as a periodic or pre-release check elsewhere.
+  - **Mocks belong at the unit level.** A unit test may patch functions or mock objects and services to isolate the unit: given this input, does this function return the right output; does this object build correctly. Integration and boundary tests exist to check the real interactions between components, modules and services, external ones included, so they use the real thing or a faithful stand-in such as a container, a local emulator or the provider's sandbox, with contract tests where the real external can't run in the pipeline.
   - The suite's shape follows the project. Where the repo has an established practice, Claude works within it, and recommends changes that would cut local or CI (continuous integration) time.
 - **Defaults when the project has none:**
   - a testing trophy or honeycomb (mostly integration tests with real modules, some unit tests for pure logic, a few end-to-end journeys);
   - red-green tests first for the logic a card promises;
+  - per feature, about one to three integration tests covering the normal path and the key failure and authorization boundaries; unit tests for complex logic, such as pricing, parsers, permissions or state machines, mocking only what isolates the unit; an end-to-end test only when the feature changes a critical journey, such as sign-in, payment or the core workflow;
+  - integration tests against real or temporary dependencies, such as a database in a container, rather than mocks, and contract tests where services or packages rely on each other's interfaces;
+  - every bug fix adds one regression test at the lowest level that catches it, and tests for a removed or changed feature go with it;
+  - tests grouped by speed and environment, by folder, tag or name, so each gate can run its set alone;
+  - the pipeline shape fits the project's profile:
+    - **Lean,** the default for a solo or personal repo with no hosted environments: the integration gate in continuous integration with local or containerized dependencies; then one pre-release gate in place of dev, test and staging, which runs the production build in continuous integration or on a temporary preview deploy and runs the smoke tests, the few critical end-to-end journeys and a passive dynamic security scan before merge; then deploy on merge with health checks, a switch-over with no downtime, basic uptime and error alerts, and a one-step rollback to the previous build. A local tool or library stops at a smoke test of the built or installed package.
+    - **Multiple environments,** for team or production systems: one immutable build artifact promoted unchanged through dev, test or QA and staging, each with its gate, then a progressive rollout in production;
+  - in either shape, **build once, promote everywhere:** the artifact (a container image, a static bundle, an archive) is built once in continuous integration, tagged with its commit, and that exact artifact is what later gates test and production runs, never a rebuild from source, so what was tested is what ships;
+  - for a hosted service, an integration gate of a few minutes, with an under-three-minute target, and the slower checks after deploy;
   - a time budget for the suite that fits the project.
 - Measured: tests first went from 0 of 12 to 12 of 12 with an instruction (S10).
 
@@ -413,8 +478,23 @@ Tenets: Proportion, Trust, Reversibility.
   - **Low risk,** like a color, copy or a small reversible change: built and checked the way its kind of work is checked, and a glance is enough.
   - **Moderate risk,** like shared code, a public interface or a design change: questions, a design note and a fresh review when tests alone can't verify it.
   - **High risk,** like production data, money, security, credentials, sensitive data or anything irreversible: always a fresh review session and my approval.
+  - **Review looks through the lenses the change calls for,** while building as well as after, so a problem is caught before deploy rather than in production:
+    - **Correctness:** logic errors, wrong edge cases, broken invariants, races and error paths that swallow failures.
+    - **Security,** wherever input, identity, access, secrets or data cross a boundary: injection of any kind; authentication and session flaws; authorization flaws, including row-level security and isolation between users or tenants; data model flaws that make the wrong access easy; data exposed in responses, logs or errors; secrets in code or logs; unsafe input handling; and dependencies that are outdated, have known vulnerabilities or are misconfigured.
+    - **Performance,** where the change sits on a hot path or grows with the data: bottlenecks such as a query per item, unbounded growth or repeated work, with an optimization recommended and the evidence for it.
+    - **Maintainability:** outdated or unsafe patterns and deprecated APIs, and adherence to the project's coding standards, checked by its linter and conventions rather than a reviewer's taste.
+  - **Security is a pipeline gate, not a pre-launch audit.** Checks sit at the gate where the code can be seen (standard 16):
+    - **Code at rest,** in the integration gate on every change, in a couple of minutes: secret scanning of the diff and history, which blocks any leak; static application security testing (SAST) of the source, which blocks high and critical findings such as injection, insecure deserialization or unsafe cryptography; software composition analysis (SCA) of dependencies for known vulnerabilities; and linting of container and infrastructure-as-code files for root users, over-broad permissions and exposed ports.
+    - **Code running,** dynamic application security testing (DAST) against a preview deploy or the dev and test environments: a fast passive scan on each deploy (security headers, cookie flags, TLS, CORS); probing of the API and authorization boundaries (objects reachable by the wrong user, routes open without sign-in, malformed payloads); and deeper active scans on a schedule or before staging, against isolated environments only. Active scans never run against production.
+    - **One tool per job,** chosen from the project's stack after reading its files, because overlapping scanners double the alerts and the alerts get ignored.
+  - **Pipelines hold no long-lived credentials.** Continuous integration and deployment authenticate to cloud providers with short-lived tokens through OpenID Connect (OIDC) federation rather than stored keys, so a leaked log or a compromised workflow can't hand out lasting access.
+  - **Findings come with a way forward:** a fix, a refactor, or, when the design itself is the risk, a redesign suggestion with its trade-off. Asking "should we do this at all?" before deploy is cheaper than learning it after.
+  - **Performance is a question, not a gate.** When a change touches a hot path, a loop over growing data or a call over the network, the card says what fast enough means; otherwise it isn't raised.
   - Migrations can be rolled back, and no change risks permanent loss.
+  - **A new version proves healthy before it gets traffic,** through health and readiness checks, a preview deploy or a feature flag, so a bad build never takes the service down.
+  - **A failure that got through is a missing check.** After an incident or an escaped bug, the fix includes the targeted test or check, at the cheapest gate that could have caught it, so the pipeline catches it next time instead of a person.
   - Risky releases go out progressively: shadow, canary, blue-green, then full, as the risk calls for.
+  - **Deploying is separate from releasing** where the risk calls for it: feature flags or a progressive rollout put code in production before every user sees it. Practices from site reliability engineering keep it healthy: service level objectives (SLOs) for the journeys that matter, synthetic checks and alerts on error rate and latency, and a rollback, automatic where the platform allows, when an objective is breached. A release with no signal that it broke is a release nobody can stop.
   - Reviewers judge against the card and the story, not the builder's plan, and their findings are fixed, ticketed, asked about or rejected with a reason, never left hanging.
   - Waivers are rare, visible and temporary.
 - Measured in part: plain Claude Code fit rigor to risk on 15 of 15 small changes (S10). The high tier is untested. This narrows [decision 0013](../../docs/decisions/0013-a-review-is-a-fresh-review.md) and needs a follow-up record.
@@ -466,16 +546,17 @@ Tenets: Ownership, Trust, Fit.
 - **Failure looks like:**
   - Code I can't trace to anything I asked for or agreed.
   - A commit mixing three concerns.
+  - A long-lived feature branch drifting from the main line until merging it is a project of its own.
   - Leftover scaffolding, stale notes or dead code.
   - A summary that says "done" when parts aren't.
 - **Success looks like:**
   - Every commit is explained by the card, its story, the design or an established standard.
   - Each commit does one thing and leaves a working program.
   - The summary says what was verified and what wasn't, the risk, how to roll back, and what's not done.
-  - The code reads as if a careful human owns it.
+  - The code reads as if a careful human owns it: designed with intent, with public code documented and no unmarked workaround or excuse in a comment.
   - The project's own branching, commit style and templates are followed.
   - **Git keeps what worked; it isn't a ritual around every attempt.** Where the project has no practice of its own, the default is to do the work that was asked. Commit when I ask for it, or when the work is clearly meant to be kept, such as finished code going to review. Experiments, spikes, trials and iterations stay uncommitted, in the working tree or scratch space, with no branching, merging or narration of git steps; Claude says where the results are. When it's unclear whether to keep something, Claude says what changed rather than asking "shall I commit?" by reflex.
-  - Kept work goes where it fits. A branch per piece of work when there's a remote, collaborators or a review, or the work is risky, long-running or parallel; in a solo repo with no remote, a small change can go straight to the main line. Commit messages are Conventional Commits.
+  - Kept work goes where it fits. A branch per piece of work when there's a remote, collaborators or a review, or the work is risky, long-running or parallel; in a solo repo with no remote, a small change can go straight to the main line. Branches are short-lived: work comes in small increments that merge back to the main line within a day or two (trunk-based development), because a branch that drifts turns every merge into rework. Commit messages are Conventional Commits.
 - Measured: branch and commit conventions went from 0 of 6 to 6 of 6 intended (E3), under the earlier default of a branch for every change. The scaled default above (2026-12-12) is unmeasured.
 
 ## 21. Messages and records are precise and easy to read

@@ -29,7 +29,7 @@ Fix causes, not symptoms (standard 15 in [the standards](../../reference/standar
 ### 2. Capture it in a failing test
 
 *Goal:* a test that proves the bug exists and will catch its return.
-*Thinking:* choose the cheapest level that can still catch the break (standard 16); the best level is often higher than the line that failed.
+*Thinking:* choose the cheapest level that can still catch the break (standard 16); the best level is often higher than the line that failed. For a bug that escaped to users, that is the cheapest gate that could have caught it (standard 17).
 *Figure out:* the test fails, and for the same reason as the bug report, not a different one. Match the project's test style.
 
 ### 3. Find the root cause
@@ -43,13 +43,13 @@ Fix causes, not symptoms (standard 15 in [the standards](../../reference/standar
 
 *Goal:* change what is wrong, as little as it takes.
 *Thinking:* second-order effects: who depends on the wrong behavior? Data shapes and public interfaces change by adding beside the old.
-*Figure out:* the root-cause fix. A symptom patch is used only if the user agrees it's right, and the report says so. Look for the same mistake elsewhere: fix what the task covers, and ticket or mention the rest in a line (standard 11).
+*Figure out:* the root-cause fix. When the bug hides in a function doing several kinds of job (fetching, storing and transforming at once), splitting it is part of fixing the cause (standard 14). A symptom patch is used only if the user agrees it's right, and the report says so. Look for the same mistake elsewhere: fix what the task covers, and ticket or mention the rest in a line (standard 11).
 
 ### 5. Verify and report
 
 *Goal:* know the bug is gone and nothing else broke.
 *Thinking:* inversion: would the test pass if the fix were wrong?
-*Figure out:* the new test passes, the affected tests and then the full suite pass, temporary logging is removed, and no test was weakened. Report the cause, the fix, the guarding test and anything you couldn't confirm.
+*Figure out:* the new test passes, the related tests and then the suite the fix's reach calls for pass, temporary logging is removed, and no test was weakened. Report the cause, the fix, the guarding test and anything you couldn't confirm.
 
 ## Defaults when the project has none
 

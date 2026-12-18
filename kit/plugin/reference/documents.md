@@ -12,8 +12,8 @@ Name the question a document answers before writing it. No question, no document
 |---|---|---|---|
 | An idea bigger than one card, or the user journey is unclear | Story map: a backbone of activities, stories under each, one slice chosen | Living; revise as learning changes | One obvious small change |
 | A rough idea or problem arrives mid-work | One line in the inbox, for triage | Ephemeral until triaged | It's part of the current task |
-| A user-facing capability is shaped | User story (As a, I want, so that) with acceptance scenarios in Given/When/Then: normal, boundary, invalid input, failure | Ephemeral on the card; the scenarios become the test list. Promote them to a feature file once they should outlive the card | A purely technical task: plain criteria do |
-| Work is picked up | Refined card: problem, outcome, scope and exclusions, acceptance criteria, risks | Ephemeral, with the card | Trivial fix |
+| A user-facing capability is shaped | Feature (epic) grouping its user stories (As a, I want, so that), each with acceptance scenarios in Given/When/Then: normal, boundary, invalid input, failure | Ephemeral on the card; the scenarios become the test list. Promote them to a feature file once they should outlive the card | A purely technical task: plain criteria do |
+| Work is picked up | Refined card: problem, outcome, scope and exclusions, acceptance criteria, risks, and the failure states and abuse cases it must handle | Ephemeral, with the card | Trivial fix |
 | Uncertainty blocks a decision | Spike: question, timebox, findings, recommendation | Ephemeral; promote the decision | The answer is cheap to find |
 | A new outside actor or service appears | System context diagram (C4) | Living | Already shown and unchanged |
 | A new module or boundary | Component diagram plus the module's contract, before coding what depends on it | Living | The change stays inside one module |

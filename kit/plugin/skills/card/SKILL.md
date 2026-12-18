@@ -11,11 +11,11 @@ Shape: $ARGUMENTS
 
 ## What it's for
 
-A card is ready when a fresh session could build it from the card and the docs alone (standard 8 in [the standards](../../reference/standards.md), A card is ready when a fresh session could build it). The work also has to be understood first (standard 4, Understand before acting), with words that keep their meaning (standard 3) and care matched to risk (standard 17).
+A card is ready when a fresh session could build it from the card and the docs alone (standard 8 in [the standards](../../reference/standards.md)). The work also has to be understood first (standard 4), with words that keep their meaning (standard 3) and care matched to risk (standard 17).
 
-**Failure looks like:** building the wrong thing well; a card that needs the original conversation; criteria that can be met without the user being able to do the thing; a card too big to finish in one go; a wall of questions the docs already answer.
+**Failure looks like:** building the wrong thing well; a card that needs the original conversation; criteria that can be met without the user being able to do the thing; a card too big to finish in one go; a failure state or abuse case first found in review or production; a wall of questions the docs already answer.
 
-**Success looks like:** you could bet $100 that you understand the work; the card's criteria are what a user can do end to end; risk, write scope and what's open are clear; anything unchecked is marked unverified. A trivial change (a header) needs none of this: say so and carry on.
+**Success looks like:** you could bet $100 that you understand the work; the card's scenarios cover what a user can do end to end; risk, the failure states and abuse cases, write scope and what's open are clear; anything unchecked is marked unverified. A trivial change (a header) needs none of this: say so and carry on.
 
 ## Stages
 
@@ -37,7 +37,7 @@ A card is ready when a fresh session could build it from the card and the docs a
 
 *Goal:* know what this touches, what depends on it, and how hard it is to undo.
 *Thinking:* systems thinking and second-order effects; inversion (how would this go wrong?).
-*Figure out:* the risk tier (standard 17), and whether design comes before test planning.
+*Figure out:* the risk tier (standard 17), and whether design comes before test planning. A card touching module boundaries, configuration or state keeps to the habits of standard 14.
 *Branches:* **low risk, local** goes straight to stage 5. **Shared code, a public interface, stored data, security or anything hard to reverse** goes to stage 4 first; a one-way door is the user's decision (standard 6).
 
 ### 4. Settle the design that the tests depend on
@@ -49,14 +49,14 @@ A card is ready when a fresh session could build it from the card and the docs a
 ### 5. Write the card
 
 *Goal:* a card that stands alone.
-*Thinking:* work backwards from what a user must be able to do. Split by verifiable outcome, not by layer; if it won't finish in one go, split it.
-*Figure out:* the story it serves; the criteria as user journeys; what kind of work this is and what would prove it good: for code with behavior, a test plan at the cheapest level that catches breakage; for judgment work (content, prompts, knowledge, copy, design guidance), a definition of good to review against (a short rubric, strong examples and a counter-example, a reviewer's questions), not invented tests; dependencies; the write scope (where the change goes) and what's out of scope; open questions and who answers them; anything that's an implied part of the work, which you name.
+*Thinking:* work backwards from what a user must be able to do. Split by verifiable outcome, not by layer; split what won't finish in one go.
+*Figure out:* the feature (epic) and the user story it serves, "As a …, I want …, so that …"; the acceptance criteria as Given/When/Then scenarios (normal, boundary, invalid input, failure), each observable from outside and each becoming a test or check; what kind of work this is and what would prove it good: for code with behavior, a test plan at the cheapest level that catches breakage, naming the gates the change needs (standard 16), chosen by what it can break (a color change needs few; a migration, its dry run), plus mutation testing of the changed code for money, data integrity, security or shared contracts; for judgment work (content, prompts, knowledge, copy, design guidance), a definition of good to review against (a short rubric, strong examples and a counter-example, a reviewer's questions), not invented tests; dependencies; write scope and what's out of scope; open questions and who answers them; implied work, named. Then ask how this could fail or be abused (standard 8), grounded in what's established: the architecture and its decisions, the story map and stories, service level objectives and agreements, the constraints on network, data, modularity and security, and current best practice for the stack. Each failure state or abuse case that matters is written as a scenario (for a payment: a declined card, a timeout, a duplicate request, a tampered or unauthorized one), or becomes a test, a verification plan or a design change, because the usual path is the easy part. Depth follows the risk tier: a low-risk local change needs a moment's thought, not a threat model. Where the change touches a hot path or data that grows, say what fast enough means; otherwise leave performance out (standards 16 and 17).
 *Done when* a fresh session needs nothing else, and the user has seen the card.
 
 ## Defaults when the project has none
 
-Card contents follow standard 8's default list. Keep it in the project's tracker or where the user chose for records; ask if there's no answer yet. Criteria are journeys; the test plan defaults to standard 16's red-green tests for promised logic, and judgment work gets a definition of good and review instead (the kind of work, in the standards' governing principle).
+Card contents follow standard 8's default list. Keep it in the project's tracker or where the user chose; ask if unknown. Criteria are scenarios; the test plan defaults to standard 16's red-green tests for promised logic and its gates, and judgment work gets a definition of good and review instead.
 
 ## Precedence
 
-The project's own standards and practices win over anything here. A project may add its own prescriptive rules to this runbook; once told, follow them.
+The project's own standards and practices win over anything here. A project may add its own prescriptive rules to this runbook; follow them.

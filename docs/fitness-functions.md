@@ -8,7 +8,7 @@ A fitness function is an automated check that a design decision still holds. Eac
 | Type check | Strict TypeScript, no unchecked index access | `npm run typecheck` | [0007](decisions/0007-test-shape.md) (static base) |
 | Lint and format | Biome's recommended rules | `npm run lint` | [0007](decisions/0007-test-shape.md) |
 | Contamination | No help under `evals/arms/` holds the eval canary, an item prompt or a fixture name; the build profile denies every eval path | `npm test` | [0012](decisions/0012-build-help-blind-to-the-eval.md) |
-| Dead code | No unused files, exports or dependencies | `npm run deadcode` | [0001](decisions/0001-user-stories-and-the-intervention-ladder.md) (nothing ships without a use) |
+| Dead code | No unused variables, imports, parameters or private members. Unused exports, files and dependencies are not checked: knip did that until 2026-12-15, when Windows Smart App Control began blocking its native parser, and the stack's own compiler and linter now carry the check | `npm run typecheck` (`noUnusedLocals`, `noUnusedParameters`) and `npm run lint` (Biome's unused rules as errors) | [0001](decisions/0001-user-stories-and-the-intervention-ladder.md) (nothing ships without a use) |
 | Lab layers | Statistics and scorers stay pure: no disk or process access | `test/layers.test.ts` | [0005](decisions/0005-build-a-thin-eval-harness.md) |
 | Statistics | Each formula matches hand-computed values | `evals/lab/analysis/stats.test.ts` | [0009](decisions/0009-statistics-for-small-eval-runs.md) |
 | Scorers on recorded trials | Each scorer gets known pass and fail cases right, including red-team cases | `npm run eval:dry` | [0001](decisions/0001-user-stories-and-the-intervention-ladder.md) |

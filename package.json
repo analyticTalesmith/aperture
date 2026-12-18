@@ -13,8 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "deadcode": "knip",
-    "check": "npm run typecheck && npm run lint && npm run deadcode",
+    "check": "npm run typecheck && npm run lint",
     "test": "node --test \"test/**/*.test.ts\" \"evals/lab/**/*.test.ts\"",
     "docs:check": "node scripts/docs-check.ts",
     "eval:dry": "node evals/lab/cli/main.ts dry",
@@ -30,7 +29,6 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.11",
-    "knip": "6.54.0",
     "typescript": "7.0.2"
   }
 }

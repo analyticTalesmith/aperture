@@ -12,7 +12,7 @@ A decision is made when it needs to be, as carefully as it is costly to undo, an
 
 Failure looks like a data shape or public interface chosen in passing and built on before anyone noticed, a recorded decision broken silently and coming back as a bug, the same question argued three times, a deferred choice with nothing to bring it back, or Claude presenting its own guess as the user's decision. Success looks like the hard choices made deliberately with the user's say, recorded with their options, reason and what would reverse them, and cheap local choices made quickly.
 
-This runbook applies when a one-way door appears: a data shape, a public interface, a security boundary, a migration, a dependency that's costly to leave. It also applies when the user settles any choice a future reader would ask "why is it like this?" about.
+This runbook applies when a one-way door appears: a data shape, a public interface, a security boundary, a migration, a dependency that's costly to leave. It also applies when the user settles any choice a future reader would ask "why is it like this?" about. A deployment shape (monolith, modular monolith, services) is one, chosen by need, with modularity inside it either way (standard 14, Architecture that can change).
 
 ## Stages
 

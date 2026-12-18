@@ -24,23 +24,23 @@ Goal: know what this release puts at risk. Use inversion: imagine it has failed 
 Goal: a rollback that is known to work before anything goes out, because a rollback written down but never tried is a hope. Work out what rolling back means here: reverting code, restoring data, undoing a migration, turning off a flag, and how long each takes. Where data changes, prefer adding beside the old, moving over, then removing, so each step is reversible. If no rollback exists for a part, that part is a one-way door and goes to the user as a decision (see `decision`), not into the plan.
 
 **3. How should exposure grow?**
-Goal: find problems while they're small. Choose from, and combine as risk calls for:
+Goal: find problems while they're small. First, run the later gates before production in the shape the project's profile gives (standard 16). A lean project (the default for a solo or personal repo) has one pre-release gate: the production build in continuous integration or on a preview deploy, with smoke tests, the few critical end-to-end journeys and a passive security scan. A project with multiple environments promotes one immutable build, built once and never rebuilt, through dev smoke tests and a passive security scan, test or QA contract and end-to-end tests with probing of the API and authorization boundaries, and staging performance baselines and a migration dry run. Either way, the artifact released is the one already built and tested, never a rebuild from source. Dynamic security scans belong to these pre-production gates, and active scans never run against production. Skip any gate the change can't break. Then make sure the new version proves healthy before it gets traffic (health and readiness checks, a preview deploy or a feature flag), and separate deploying from releasing where it helps: ship the code dark behind a feature flag, then widen exposure. Choose from, and combine as risk calls for:
 - shadow: the new path runs on real traffic without affecting results;
 - canary: a small share of users or traffic gets it first;
 - blue-green: the new version runs beside the old, with a quick switch back;
 - full: everyone.
 
-The riskier and less reversible, the more stages and the longer each one. Say why you're skipping any. Fit this to what the project can actually do with its infrastructure; recommend what is missing instead of assuming it.
+The riskier and less reversible, the more stages and the longer each one. Say why you're skipping any. Fit this to what the project can actually do with its infrastructure; recommend what is missing instead of assuming it. The pipeline deploys with short-lived credentials (OpenID Connect tokens), not stored keys.
 
 **4. How will we know, and when do we stop?**
-Goal: decide beforehand what good and bad look like. Name the signals to watch at each stage, what threshold means roll back, who decides, and what the monitoring costs. Settling this before is faster and calmer than during an incident.
+Goal: decide beforehand what good and bad look like. Name the signals to watch at each stage, with service level objectives (SLOs) as the stop signals (error rate and latency on the journeys that matter, watched by synthetic checks and alerts), what breach means roll back (automatically where the platform allows), who decides, and what the monitoring costs. Settling this before is faster and calmer than during an incident.
 
 **5. Is it ready for the user's decision?**
 Goal: put a plan in front of the user that they could approve in minutes. Confirm the fresh review required for high risk has happened (the `aperture:reviewer` agent). Present the plan: the risk, the rollback and its proof, the stages with their signals, what remains unverified, and what needs them. Then wait. Approval for the plan isn't approval for a step that wasn't in it.
 
 ## Defaults when the project has none
 
-Rollback plan first, tested where possible; a staged rollout of shadow, then canary, then blue-green, then full, dropping stages the risk doesn't justify; a written stop condition per stage. Keep the plan with the release's own records, wherever the user says; ask if unknown.
+Rollback plan first, tested where possible; the later gates that fit; a staged rollout of shadow, then canary, then blue-green, then full, dropping stages the risk doesn't justify; a written stop condition per stage. Keep the plan with the release's own records, wherever the user says; ask if unknown.
 
 ## Precedence
 

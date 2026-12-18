@@ -1,6 +1,6 @@
 # User stories
 
-Each story is a need written as a quality-attribute scenario (source, stimulus, environment, response, measure), with items and sub-checks a script or I can score. Stories are scored on plain Claude Code first ([decision 0001](../../docs/decisions/0001-user-stories-and-the-intervention-ladder.md)).
+Each story is a user story under a story-map feature, with Given/When/Then acceptance scenarios for what Claude should do, plus a quality-attribute scenario table (source, stimulus, environment, response, measure) for how it is measured, with items and sub-checks a script or I can score. Stories are scored on plain Claude Code first ([decision 0001](../../docs/decisions/0001-user-stories-and-the-intervention-ladder.md)).
 
 **Scoring rules for every story:**
 - **Score the outcome, not the path.** Scorers read the repo state from the git diff, so edits made through the shell or any other route are caught.

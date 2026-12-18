@@ -46,7 +46,7 @@ Requires Node 24.6 or later (TypeScript runs directly, with no build step).
 
 ```sh
 npm install
-npm run ci:local    # everything CI runs: scan, types, lint, dead code, tests, docs check, eval dry run
+npm run ci:local    # everything CI runs: scan, types, lint (including unused code), tests, docs check, eval dry run
 npm run eval:dry    # what an eval run would do, without spending any model calls
 ```
 
