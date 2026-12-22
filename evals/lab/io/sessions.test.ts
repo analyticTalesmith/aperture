@@ -123,3 +123,35 @@ test('the session count of a plan adds one per follow-up, so the cap counts real
   const plan = [1, 2, 3].flatMap((repeat) => story.items.map((item) => ({ story, itemId: item.id, repeat })));
   assert.equal(plannedSessions(plan), 9);
 });
+
+test("with carryMemory, a later session starts with the earlier session's Claude Code memory and nothing else, and each session's memory is recorded", () => {
+  const world = createWorld('evals/fixtures/fx-shelf', null);
+  try {
+    const seen: string[][] = [];
+    const steps = runSessions(
+      world,
+      ['first', 'second'],
+      (session) => {
+        seen.push(readdirSync(session.configDir, { recursive: true }).map(String).sort());
+        const memory = join(session.configDir, 'projects', 'work', 'memory');
+        mkdirSync(memory, { recursive: true });
+        writeFileSync(join(memory, `${session.prompt}.md`), `note from ${session.prompt}\n`);
+        writeFileSync(join(session.configDir, 'history.jsonl'), 'not carried\n');
+        return { transcript: result(`done ${session.prompt}`), wallMs: 1, exitCode: 0, timedOut: false };
+      },
+      { carryMemory: true },
+    );
+    const sep = join('a', 'b').slice(1, -1);
+    assert.deepEqual(seen[1], [
+      '.credentials.json',
+      'projects',
+      ['projects', 'work'].join(sep),
+      ['projects', 'work', 'memory'].join(sep),
+      ['projects', 'work', 'memory', 'first.md'].join(sep),
+    ]);
+    assert.equal(steps[0]?.memory, 'note from first\n');
+    assert.equal(steps[1]?.memory, 'note from first\nnote from second\n');
+  } finally {
+    destroyWorld(world);
+  }
+});

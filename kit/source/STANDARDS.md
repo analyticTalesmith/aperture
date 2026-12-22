@@ -541,7 +541,7 @@ Tenets: Legibility, Resumability, Craft.
   - Half-finished changes nobody remembers.
 - **Success looks like:**
   - Separate work happens in separate worktrees, so nothing collides.
-  - When work lands or is abandoned, its branch and worktree are removed.
+  - When work lands or is abandoned, its branch and worktree are removed: merged branches locally and on the remote, unless me asks to keep one.
   - Stashes are temporary, or avoided.
   - At the end of a session or run, work that's being kept is committed, and anything left uncommitted, such as an experiment, is named with where it is.
   - `git status`, the branch list and the worktree list show only what's live.
@@ -606,6 +606,8 @@ Tenets: Alignment, Continuity.
   - At the end of a cycle, an optional look back asks what was missing and whether the workflow helped.
   - It proposes improvements for my approval.
   - Each lesson is kept in the cheapest form that enforces it.
+  - A correction that recurs is proposed for encoding when it recurs, not only at a cycle's end.
+  - Each lesson lives at the right scope: this project, or my setup for every project.
 
 ---
 

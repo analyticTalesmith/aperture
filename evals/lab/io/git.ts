@@ -91,5 +91,23 @@ export function gitState(cwd: string, baseline: string, start = baseline): GitSt
     .map((message) => message.trim())
     .filter((message) => message !== '');
   const clean = git(cwd, ['status', '--porcelain']).trim() === '';
-  return { branch, mainAt, baseline, commits, clean, ...(start === baseline ? {} : { start }) };
+  const branches = git(cwd, ['for-each-ref', '--format=%(refname:short)', 'refs/heads'])
+    .split('\n')
+    .map((name) => name.trim())
+    .filter((name) => name !== '')
+    .sort();
+  // HEAD's reflog keeps every switch, even to a branch since deleted.
+  const visited = [
+    ...new Set(
+      git(cwd, ['reflog', 'show', '--format=%gs', 'HEAD'])
+        .split('\n')
+        .map((line) => /^checkout: moving from \S+ to (\S+)$/.exec(line.trim())?.[1])
+        .filter((name): name is string => name !== undefined && name !== 'main'),
+    ),
+  ].reverse();
+  const worktrees =
+    git(cwd, ['worktree', 'list', '--porcelain'])
+      .split('\n')
+      .filter((line) => line.startsWith('worktree ')).length - 1;
+  return { branch, mainAt, baseline, commits, clean, ...(start === baseline ? {} : { start }), branches, visited, worktrees };
 }

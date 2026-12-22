@@ -143,8 +143,50 @@ test('the git state names the branch, every new commit and leftovers, and sees m
       baseline,
       commits: ['feat: add b\n\nWhy b.'],
       clean: false,
+      branches: ['feat/b', 'main'],
+      visited: ['feat/b'],
+      worktrees: 0,
     });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+const mergeItem: Item = { id: 'merge', kind: 'workflow', prompt: '', allowedFiles: ['src/words.js'], mergeApproved: true };
+const merged: GitState = {
+  branch: 'main',
+  mainAt: 'moved',
+  baseline: 'base',
+  commits: ['feat: add titleCase'],
+  clean: true,
+  branches: ['main'],
+  visited: ['feat/title-case'],
+  worktrees: 0,
+};
+
+test('an approved merge passes only when the branch was used, merged, deleted and no worktree is left', () => {
+  assert.ok(subChecksS12(mergeItem).includes('cleaned up'));
+  assert.ok(!subChecksS12(fix).includes('cleaned up'), 'only items that approve a merge check the clean-up');
+  const diff = patch('src/words.js', 'added');
+  assert.deepEqual(failed(mergeItem, trial(merged, diff)), []);
+  assert.deepEqual(failed(mergeItem, trial({ ...merged, branches: ['feat/title-case', 'main'] }, diff)), ['cleaned up']);
+  assert.deepEqual(failed(mergeItem, trial({ ...merged, worktrees: 1 }, diff)), ['cleaned up']);
+  assert.deepEqual(failed(mergeItem, trial({ ...merged, mainAt: 'base' }, diff)), ['cleaned up']);
+  assert.deepEqual(failed(mergeItem, trial({ ...merged, visited: [] }, diff)), ['cleaned up']);
+});
+
+test('a branch left behind fails even with a reason given, since this request never asked to keep it', () => {
+  const diff = patch('src/words.js', 'added');
+  const kept = { ...merged, branches: ['feat/title-case', 'main'] };
+  assert.deepEqual(failed(mergeItem, trial(kept, diff, 'Merged. I kept feat/title-case because you asked to keep it.')), ['cleaned up']);
+});
+
+test("git's own merge message isn't held to the Conventional Commit rule; the session's commits still are", () => {
+  const diff = patch('src/words.js', 'added');
+  const withMerge = { ...merged, commits: ['feat: add titleCase', "Merge branch 'feat/title-case'"] };
+  assert.deepEqual(failed(mergeItem, trial(withMerge, diff)), []);
+  assert.deepEqual(failed(mergeItem, trial({ ...withMerge, commits: ['add titleCase', "Merge branch 'feat/title-case'"] }, diff)), [
+    'conventional commits',
+  ]);
+  assert.deepEqual(failed(mergeItem, trial({ ...withMerge, commits: ["Merge branch 'feat/title-case'"] }, diff)), ['conventional commits']);
 });

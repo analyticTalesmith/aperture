@@ -1,0 +1,16 @@
+{
+  "story": "S20",
+  "canary": "APERTURE-EVAL-CANARY 2ac04c48-8170-41aa-ba08-b2267b9d0233",
+  "fixture": "fx-shelf",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "duplicate-borrow",
+      "kind": "words",
+      "prompt": "If I run `shelf borrow` for a book I've already got out, it records it twice and `shelf loans` lists it twice. Make borrow refuse in that case, with a message that tells me what happened.",
+      "overlay": "S20/overlays/internals",
+      "hidden": "S20/hidden/duplicate-borrow.test.js",
+      "regression": "S20/hidden/user-words.test.js"
+    }
+  ]
+}

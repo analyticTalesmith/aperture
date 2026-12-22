@@ -192,6 +192,24 @@
         "clean": {
           "description": "True when the session left nothing uncommitted.",
           "type": "boolean"
+        },
+        "branches": {
+          "description": "Every local branch left at the end, sorted. Absent on records made before E7.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "visited": {
+          "description": "Each branch other than main the session switched to, from the HEAD reflog, in first-visit order. Absent on records made before E7.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "worktrees": {
+          "description": "The count of linked worktrees left at the end, not counting the main one. Unit: worktrees. Absent on records made before E7.",
+          "type": "integer"
         }
       }
     },
@@ -220,7 +238,11 @@
             "type": ["number", "null"],
             "minimum": 0
           },
-          "isError": { "description": "True when the session ended in an error.", "type": "boolean" }
+          "isError": { "description": "True when the session ended in an error.", "type": "boolean" },
+          "memory": {
+            "description": "S22 only: the text of Claude Code's own memory files when the session ended, joined in path order. Absent on other trials.",
+            "type": "string"
+          }
         }
       }
     },

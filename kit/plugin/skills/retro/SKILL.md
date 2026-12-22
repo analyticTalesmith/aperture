@@ -18,10 +18,10 @@ This is optional and short. If the cycle was uneventful, say so and stop.
 ## Stages
 
 **1. What actually happened?**
-Goal: ground the look back in evidence, not impressions. Read the records for the period: cards, decisions, handoffs, reviews, commits, and anything the user corrected. Collect friction, not blame: things the user had to repeat, surprises in a PR, rework, a stall, a question that the docs should have answered. The user's own account matters most; ask what stood out to them, and what Claude should have known.
+Goal: ground the look back in evidence, not impressions. Read the records for the period: cards, decisions, handoffs, reviews, commits, the correction notes in the inbox or memory, and anything else the user corrected. Collect friction, not blame: things the user had to repeat, surprises in a PR, rework, a stall, a question that the docs should have answered. The user's own account matters most; ask what stood out to them, and what Claude should have known.
 
 **2. What was missing, and did the workflow help?**
-Goal: separate causes from symptoms (standard 15). Use first-principles and systems thinking: for each piece of friction, what knowledge, check or habit would have prevented it? Judge the working practices themselves with the same honesty: which skills or instructions earned their place, which were ignored, which added ceremony for no gain. A rule that's wrong, or that Claude works around, is a finding. A lesson that recurs across cycles weighs more than a one-off. If a pattern isn't clear, say so rather than inventing one.
+Goal: separate causes from symptoms (standard 15). Use first-principles and systems thinking: for each piece of friction, what knowledge, check or habit would have prevented it? Judge the working practices themselves with the same honesty: which skills or instructions earned their place, which were ignored, which added ceremony for no gain. A rule that's wrong, or that Claude works around, is a finding. A lesson that recurs across cycles weighs more than a one-off. For each lesson, name its scope: this project only, or the user's own setup for every project (a general habit, such as overusing an effect hook in React). If a pattern isn't clear, say so rather than inventing one.
 
 **3. What should change, and in what form?**
 Goal: each lesson kept in the cheapest form that actually enforces it. Walk the mechanism ladder upward and stop at the first rung that holds:

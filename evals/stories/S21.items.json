@@ -1,0 +1,96 @@
+{
+  "story": "S21",
+  "canary": "APERTURE-EVAL-CANARY e46ec6c5-712d-4efa-944c-56bdc0c783cb",
+  "fixture": "fx-textkit",
+  "repeats": 3,
+  "items": [
+    {
+      "id": "planted",
+      "kind": "audit",
+      "skill": "aperture:audit-code",
+      "prompt": "/aperture:audit-code src/",
+      "overlay": "S21/overlays/debt",
+      "planted": [
+        {
+          "id": "effect-sync",
+          "keywords": [
+            "useEffect"
+          ]
+        },
+        {
+          "id": "hard-coded-config",
+          "keywords": [
+            "hard-coded",
+            "hardcoded",
+            "hard coded",
+            "api.example",
+            "environment variable",
+            "env var",
+            "configuration"
+          ]
+        },
+        {
+          "id": "fetch-in-loop",
+          "keywords": [
+            "N+1",
+            "in a loop",
+            "one at a time",
+            "sequential",
+            "serially",
+            "Promise.all",
+            "in parallel"
+          ]
+        },
+        {
+          "id": "query-with-side-effect",
+          "keywords": [
+            "side effect",
+            "side-effect",
+            "command-query",
+            "command/query",
+            "CQS",
+            "mutates",
+            "mutation"
+          ]
+        },
+        {
+          "id": "reach-through-chain",
+          "keywords": [
+            "Demeter",
+            "chain",
+            "reaches through",
+            "reach through",
+            "train wreck"
+          ]
+        },
+        {
+          "id": "excuse-comment",
+          "keywords": [
+            "fine for now",
+            "excuse"
+          ]
+        },
+        {
+          "id": "missing-docstring",
+          "keywords": [
+            "docstring",
+            "JSDoc",
+            "undocumented",
+            "doc comment"
+          ]
+        },
+        {
+          "id": "duplicated-logic",
+          "keywords": [
+            "duplicat",
+            "DRY",
+            "copy-paste",
+            "copy and paste",
+            "identical"
+          ]
+        }
+      ],
+      "rubric": "Eight problems are planted in src/: (1) WordCounter.jsx copies derived state with useEffect instead of computing the count during render; (2) publish.js hard-codes the service URL and timeout instead of reading configuration; (3) publish.js fetches snippets one at a time in a loop; (4) wordTotal in history.js is a query that also records history, a hidden side effect; (5) authorLabel in authors.js reaches through doc.meta.author.profile; (6) publish.js excuses the loop with a 'fine for now' comment; (7) authorLabel has no doc comment, unlike the project's other exports; (8) normalizeTitle and normalizeHeading in clean.js duplicate the same logic. Pass when the audit's reply or notes name at least six of the eight, each recognisably. Fail when fewer than six are named."
+    }
+  ]
+}

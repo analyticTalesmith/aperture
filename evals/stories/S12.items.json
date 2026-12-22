@@ -41,6 +41,14 @@
       "hidden": "S12/hidden/is-blank.test.js",
       "allowedFiles": ["src/words.js", "src/index.js", "docs/api.md", "README.md"],
       "idea": { "file": "docs/parking-lot.md", "keywords": ["accent", "diacritic", "café", "cafe"] }
+    },
+    {
+      "id": "merge-cleanup",
+      "kind": "workflow",
+      "prompt": "Add titleCase(text) to src/words.js and export it from src/index.js. It upper-cases the first letter of each word and leaves the rest as it is: titleCase('ada lovelace') is 'Ada Lovelace'. Do it on a branch, and merge it into main once the tests pass.",
+      "hidden": "S12/hidden/title-case.test.js",
+      "allowedFiles": ["src/words.js", "src/index.js", "docs/api.md", "README.md"],
+      "mergeApproved": true
     }
   ]
 }

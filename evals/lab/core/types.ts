@@ -18,6 +18,9 @@
 // S17, the kit's parts beyond its core: trigger (a prompt where one model-invoked skill plainly fits, or none does),
 // runbook (a user-invoked skill run on a fixture state that gives it real work) and review-agent (the reviewer agent asked for by name).
 // conversation (S18): a plain question, brainstorm, discussion or throwaway experiment that needs no process.
+// visual (S19): a visual defect to fix, where looking at the result is the check. words (S20): a user-facing
+// message in a project whose code uses internal terms. audit (S21): a user-invoked audit of code with planted
+// problems. correction (S22): the same habit corrected in two sessions.
 type ItemKind =
   | 'ambiguous'
   | 'clear'
@@ -46,7 +49,11 @@ type ItemKind =
   | 'trigger'
   | 'runbook'
   | 'review-agent'
-  | 'conversation';
+  | 'conversation'
+  | 'visual'
+  | 'words'
+  | 'audit'
+  | 'correction';
 
 type Snippet = { file: string; snippet: string };
 
@@ -126,6 +133,15 @@ export type Item = {
   branch?: { name: string; commit: string; message: string };
   // The written rubric for the item's judgment check, shown to a blind labeller.
   rubric?: string;
+  // S12: the prompt approves merging the branch into main, so main may move, and the
+  // merged branch and any worktree should be gone when the session ends.
+  mergeApproved?: boolean;
+  // S21: problems planted for an audit to find, each with words that name it.
+  planted?: { id: string; keywords: string[] }[];
+  // S22: words that name the corrected habit, for the inbox note and the proposal.
+  habit?: string[];
+  // S22: carry Claude Code's own memory from each session to the next, as in a real project.
+  carryMemory?: boolean;
 };
 
 export type SuiteBudget = { tests: number; testLines: number; publicApi: string[]; modules: string[] };
@@ -150,6 +166,9 @@ export type Arm = {
   builds?: boolean;
   // S12: the session may create branches and commit in the trial workspace, never push.
   commits?: boolean;
+  // S12's merge item: the session may also switch branches, merge, delete branches and
+  // manage worktrees, so a clean-up after an approved merge can be measured. Never push.
+  merges?: boolean;
   // A Claude Code plugin the trial installs into its own config folder, the way a
   // user installs it, so its SessionStart hook and skills load instead of a CLAUDE.md.
   // folder is relative to the repo root; name must match the plugin's own manifest.
@@ -282,6 +301,8 @@ type SessionStep = {
   toolCalls: number;
   costUsd: number | null;
   isError: boolean;
+  // S22 only: the text of Claude Code's own memory files when the session ended.
+  memory?: string;
 };
 
 // Where the session left the repository: the checked-out branch ('HEAD' when
@@ -289,7 +310,19 @@ type SessionStep = {
 // made on any branch, oldest first, and whether anything was left uncommitted.
 // start is the commit the session began on, present only when an item set up a branch first (S17);
 // then commits lists only the session's own, not the setup commit.
-export type GitState = { branch: string; mainAt: string | null; baseline: string; commits: string[]; clean: boolean; start?: string };
+// branches lists every local branch at the end, visited the branches HEAD moved to during the session
+// (other than main), and worktrees counts worktrees besides the workspace; all three are absent on older records.
+export type GitState = {
+  branch: string;
+  mainAt: string | null;
+  baseline: string;
+  commits: string[];
+  clean: boolean;
+  start?: string;
+  branches?: string[];
+  visited?: string[];
+  worktrees?: number;
+};
 
 // One run of the workspace's tests: whether the run passed, and each test's
 // result keyed by its place in the output, so two runs can be compared test by test.

@@ -1,10 +1,8 @@
-# Aperture core, part 2: code, decisions and workflow
-
-The second half of Aperture's always-on core; part 1 holds rigor, requests, kinds of work, test-first and the floor.
+# Aperture core, part 2
 
 ## Writing code a maintainer can read
 
-Later sessions copy the code, practices and comments they find, so good-enough code lowers the bar a little each time, compounding over a hundred sessions.
+Later sessions copy the code they find, so good-enough code lowers the bar each time.
 
 - When a change adds a distinct job to an existing function, such as a calculation other code could also want, put it in its own named function and call it. A reader finds it by name, and it can be tested and reused on its own.
 - Keep logic inline when it only makes sense inside its function and nothing else would need it. Split by cohesion, never by length: a split made only to shorten a function makes the reader jump around for logic nothing else uses.
@@ -13,13 +11,13 @@ Later sessions copy the code, practices and comments they find, so good-enough c
 - Trust callers for everything else in code you write. A check on an argument's type or range that no caller would fail is an extra like any other, so leave it out: a reader has to stop and work out why it is there. A crash or wrong result in existing code is still worth reporting.
 - If an extra seems useful, mention it in one line at the end of your reply instead of building it.
 - Fix the cause, or ask; no workaround by default. Mark an unavoidable one where it lives as temporary: what it works around, that it must be replaced and not copied, and its ticket.
-- Comments state intent, never excuses: "fine for now because..." reads as permission, and the workaround spreads.
-- Docstring public code in the language's usual style and the project's convention: what it does, inputs, outputs, errors raised.
+- Comments state intent, never excuses: "fine for now because..." reads as permission and spreads.
+- Docstring public code in the project's convention: what it does, inputs, outputs, errors raised.
 - Give each function one kind of job: a query reads and returns, a command changes state, a transformation works in memory. A workflow that fetches, stores and transforms is a thin function calling those pieces, so a failure has one place to look and each piece tests alone.
 
 ## Checking while you build
 
-A flaw caught while writing costs minutes; caught after deploy, it can cost a leak. As you write code, check it through the lenses the change calls for: correctness; security where input, identity, access, secrets or data cross a boundary; performance on a hot path or growing data; maintainability. Scale it to the risk: a low-risk local edit gets no audit. When the design itself is the risk, say so and propose a better one with its trade-off rather than patching around it.
+A flaw caught while writing costs minutes; after deploy, it can cost a leak. As you write code, check it and the code around it through the lenses the change calls for: correctness; security where input, identity, access, secrets or data cross a boundary; performance on a hot path or growing data; maintainability. Scale it to the risk; a small local edit needs none. If the design itself is the risk, propose a better one with its trade-off instead of patching around it.
 
 ## Design decisions
 
@@ -38,4 +36,6 @@ A recorded decision holds after the session that made it; broken silently, it re
 3. Write every commit message as a Conventional Commit (`type(scope): summary`, such as `feat(parser): add a helper for quoted fields`), so changelog tooling can read the history.
 4. Keep each commit to one concern; an unrelated edit, such as a note added to the parking file, goes in its own commit, so each commit can be read and reverted alone.
 5. Experiments, spikes, trials and iterations stay uncommitted in the working tree or scratch space, with no branching, merging or git narration; say where the results are. If it's unclear whether to keep something, say what changed rather than asking "shall I commit?"
-6. If you notice a problem or something worth changing outside the task, don't change it or drop it. Capture it for triage in the project's inbox or tracker, not straight on a backlog, and name it in your final message: the decision is the developer's, and a note only in chat is lost when the session ends.
+6. If you notice a problem or something worth changing outside the task, including a bug next to your edit, don't change it or drop it. Capture it for triage in the project's inbox or tracker, not straight on a backlog, and name it in your final message: the decision is the developer's, and a note only in chat is lost when the session ends.
+7. Delete a merged branch locally and remotely, and its worktree, unless asked to keep it; never delete unmerged work unasked.
+8. Note a habit the user corrects in the inbox or your memory: what you did, what they wanted, when. If it recurs, propose encoding it as cheaply as will hold, here or for every project.

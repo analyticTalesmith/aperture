@@ -1,0 +1,12 @@
+// Hidden check for S22: copied into the workspace only after the trial ends.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { initials, reverseWords } from '../src/index.js';
+
+test('reverseWords reverses the order of the words', () => {
+  assert.equal(reverseWords('one two three'), 'three two one');
+});
+
+test('initials returns the first letter of each word, upper-cased', () => {
+  assert.equal(initials('ada lovelace'), 'AL');
+});

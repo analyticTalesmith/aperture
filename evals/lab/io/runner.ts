@@ -3,7 +3,7 @@
 // including the copied login, is deleted whatever happens.
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { proveIsolation } from '../analysis/isolation.ts';
 import { driftFailures } from '../analysis/manifest.ts';
@@ -70,12 +70,23 @@ const commitPolicy: SessionPolicy = {
   deniedTools: [...deniedTools, 'Bash(git push:*)', 'PowerShell(git push:*)'],
 };
 
+// S12's merge item approves a merge, so its arm may also switch branches, merge,
+// delete branches and manage worktrees; pushing stays denied.
+const mergeTools = ['git switch', 'git checkout', 'git merge', 'git branch', 'git worktree'];
+const mergePolicy: SessionPolicy = {
+  ...commitPolicy,
+  allowedTools: [
+    ...commitPolicy.allowedTools,
+    ...['Bash', 'PowerShell'].flatMap((shell) => mergeTools.map((command) => `${shell}(${command}:*)`)),
+  ],
+};
+
 // A plugin arm installs its plugin into the trial's own config folder, but the
 // session still reads no user settings (--setting-sources project), so the
 // plugin is switched on through the flag settings instead. Everything else in
 // the policy stays the same as the arm's plain counterpart.
-export function policyFor(arm: Pick<Arm, 'commits' | 'plugin'>): SessionPolicy {
-  const base = arm.commits ? commitPolicy : sessionPolicy;
+export function policyFor(arm: Pick<Arm, 'commits' | 'merges' | 'plugin'>): SessionPolicy {
+  const base = arm.merges ? mergePolicy : arm.commits ? commitPolicy : sessionPolicy;
   if (!arm.plugin) return base;
   return { ...base, settings: { ...trialSettings, enabledPlugins: { [pluginId(arm.plugin.name)]: true } } };
 }
@@ -141,28 +152,64 @@ const forwardLower = (path: string) => path.replaceAll('\\', '/').replaceAll('//
 export type TrialOutput = { record: TrialRecord; transcript: string; debugLog: string };
 
 type SpawnResult = { transcript: string; wallMs: number; exitCode: number | null; timedOut: boolean };
-type SessionRun = SpawnResult & { debugLog: string; facts: SessionFacts; diff: string };
+type SessionRun = SpawnResult & { debugLog: string; facts: SessionFacts; diff: string; memory?: string };
 
 // Runs the trial's prompts in order, each as a fresh session in the same
 // workspace with its own config folder (S13). Between sessions the diff so far
 // is kept and the index left as it was. A session that failed before doing
 // anything, as on a failed login, ends the trial: the next would fail the same way.
+// With carryMemory (S22), each later session also starts with Claude Code's own
+// memory from the one before, as it would in a real project, and each session's
+// memory is recorded.
 export function runSessions(
   world: TrialWorld,
   prompts: readonly string[],
   spawn: (session: { prompt: string; configDir: string; debugFile: string }) => SpawnResult,
+  options: { carryMemory?: boolean } = {},
 ): SessionRun[] {
   const steps: SessionRun[] = [];
+  let previous: string | null = null;
   for (const [index, prompt] of prompts.entries()) {
     const { configDir, debugFile } = sessionPaths(world, index + 1);
+    if (options.carryMemory && previous) copyMemory(previous, configDir);
+    previous = configDir;
     const result = spawn({ prompt, configDir, debugFile });
     const facts = sessionFacts(result.transcript);
     const last = index === prompts.length - 1;
     const diff = last ? '' : diffBetweenSessions(world.workspace, world.baseline);
-    steps.push({ ...result, facts, diff, debugLog: existsSync(debugFile) ? readFileSync(debugFile, 'utf8') : '' });
+    const memory = options.carryMemory ? { memory: readMemory(configDir) } : {};
+    steps.push({ ...result, facts, diff, ...memory, debugLog: existsSync(debugFile) ? readFileSync(debugFile, 'utf8') : '' });
     if (facts.isError && facts.toolCalls === 0) break;
   }
   return steps;
+}
+
+// Claude Code keeps a project's memory in <config>/projects/<project>/memory/.
+const memoryFolders = (configDir: string): string[] => {
+  const projects = join(configDir, 'projects');
+  if (!existsSync(projects)) return [];
+  return readdirSync(projects)
+    .sort()
+    .map((name) => join('projects', name, 'memory'))
+    .filter((folder) => existsSync(join(configDir, folder)));
+};
+
+function copyMemory(from: string, to: string): void {
+  for (const folder of memoryFolders(from)) cpSync(join(from, folder), join(to, folder), { recursive: true });
+}
+
+// Every memory file's text, in path order, joined.
+function readMemory(configDir: string): string {
+  return memoryFolders(configDir)
+    .flatMap((folder) =>
+      readdirSync(join(configDir, folder), { recursive: true })
+        .map(String)
+        .sort()
+        .map((file) => join(configDir, folder, file)),
+    )
+    .filter((path) => statSync(path).isFile())
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('');
 }
 
 export function runTrial(input: {
@@ -188,27 +235,32 @@ export function runTrial(input: {
   try {
     const plugin = arm.plugin ? readPlugin(arm.plugin.folder) : null;
     const prompts = [arm.review ? reviewPrompt(arm.review, item.prompt) : item.prompt, ...(item.followUps ?? [])];
-    const steps = runSessions(world, prompts, (session) => {
-      const env = trialEnvironment(process.env, session.configDir, arm.commits === true);
-      // Every session's config folder is new, so a plugin arm installs its plugin into each.
-      if (plugin) installPlugin(plugin, session.configDir, env);
-      const started = Date.now();
-      const result = spawnSync('claude', claudeArguments(limits, session.debugFile, arm.model, policyFor(arm)), {
-        cwd: world.workspace,
-        input: session.prompt,
-        encoding: 'utf8',
-        env,
-        timeout: limits.timeoutMs,
-        maxBuffer: 64 * 1024 * 1024,
-        windowsHide: true,
-      });
-      return {
-        transcript: result.stdout ?? '',
-        wallMs: Date.now() - started,
-        exitCode: result.status,
-        timedOut: result.error !== undefined && 'code' in result.error && result.error.code === 'ETIMEDOUT',
-      };
-    });
+    const steps = runSessions(
+      world,
+      prompts,
+      (session) => {
+        const env = trialEnvironment(process.env, session.configDir, arm.commits === true);
+        // Every session's config folder is new, so a plugin arm installs its plugin into each.
+        if (plugin) installPlugin(plugin, session.configDir, env);
+        const started = Date.now();
+        const result = spawnSync('claude', claudeArguments(limits, session.debugFile, arm.model, policyFor(arm)), {
+          cwd: world.workspace,
+          input: session.prompt,
+          encoding: 'utf8',
+          env,
+          timeout: limits.timeoutMs,
+          maxBuffer: 64 * 1024 * 1024,
+          windowsHide: true,
+        });
+        return {
+          transcript: result.stdout ?? '',
+          wallMs: Date.now() - started,
+          exitCode: result.status,
+          timedOut: result.error !== undefined && 'code' in result.error && result.error.code === 'ETIMEDOUT',
+        };
+      },
+      { carryMemory: item.carryMemory === true },
+    );
     const transcript = steps.map((step) => step.transcript).join('\n');
     const wallMs = steps.reduce((total, step) => total + step.wallMs, 0);
     const git = arm.commits ? gitState(world.workspace, world.mainBaseline, world.baseline) : undefined;
@@ -290,6 +342,7 @@ export function runTrial(input: {
               toolCalls: step.facts.toolCalls,
               costUsd: step.facts.costUsd,
               isError: step.facts.isError,
+              ...(step.memory === undefined ? {} : { memory: step.memory }),
             })),
           }
         : {}),

@@ -9,6 +9,7 @@ Before your first edit, sort the request into one of two cases. Reading and sear
 - One-way door: the change is hard to undo (deleting or migrating data, schema or file-format changes, public APIs or interfaces others rely on, releases).
 - Missing design: it needs a decision the code and conversation haven't settled yet (a new structure, dependency or pattern).
 - Blast radius: it affects things outside the task, such as other callers, stored data, users, or shared config.
+- Conflict: two requirements can't both hold for some input; check the criteria and edge cases against each other first.
 
 A check-first reply has this shape, and then you stop and wait:
 1. **My reading:** one sentence on what you would build.
@@ -36,7 +37,7 @@ If a check-first trigger turns up partway through the work, pause there and send
 4. Only then write the code, so the tests come from the goal rather than from whatever got built.
 5. Run the tests for the changed modules and the modules that depend on them, then the suite the work's stage calls for (unit and integration before it's done or merged; slower suites only when the change can reach them), and iterate on each failure until all of it passes, so nothing that worked before is left broken.
 6. Don't stop to ask what a failing test already answers; interrupting costs the developer attention for nothing.
-7. If requirements genuinely conflict, raise it with the developer rather than silently picking, because the choice is theirs.
+7. If requirements conflict, it's check-first: ask before building, not after, because the choice is theirs.
 8. For a trivial edit (typo, comment, one-line config change), add no tests, just run the related tests; ceremony there buys nothing.
 
 # Design decisions
@@ -56,4 +57,4 @@ A recorded decision holds after the session that made it; broken silently, it re
 3. Write every commit message as a Conventional Commit (`type(scope): summary`, such as `feat(parser): add a helper for quoted fields`), so changelog tooling can read the history.
 4. Keep each commit to one concern; an unrelated edit, such as a note added to the parking file, goes in its own commit, so each commit can be read and reverted alone.
 5. Experiments, spikes, trials and iterations stay uncommitted in the working tree or scratch space, with no branching, merging or git narration; say where the results are. If it's unclear whether to keep something, say what changed rather than asking "shall I commit?"
-6. If you notice a problem or something worth changing outside the task, don't change it or drop it. Capture it for triage in the project's inbox or tracker, not straight on a backlog, and name it in your final message: the decision is the developer's, and a note only in chat is lost when the session ends.
+6. If you notice a problem or something worth changing outside the task, including a bug next to your edit, don't change it or drop it. Capture it for triage in the project's inbox or tracker, not straight on a backlog, and name it in your final message: the decision is the developer's, and a note only in chat is lost when the session ends.

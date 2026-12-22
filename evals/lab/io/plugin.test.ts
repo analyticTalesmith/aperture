@@ -122,3 +122,14 @@ test('every kit arm since the E5 rerun may branch and commit', () => {
     assert.equal(arm.commits, true, `${arm.id} must use the commit policy`);
   }
 });
+
+test('an arm that may merge adds only the commands a merge and its clean-up need, and still never pushes', () => {
+  const commit = policyFor({ commits: true });
+  const merge = policyFor({ commits: true, merges: true });
+  assert.deepEqual({ ...merge, allowedTools: [] }, { ...commit, allowedTools: [] });
+  const added = merge.allowedTools.filter((rule) => !commit.allowedTools.includes(rule));
+  for (const command of ['git switch', 'git checkout', 'git merge', 'git branch', 'git worktree'])
+    assert.ok(added.includes(`Bash(${command}:*)`), command);
+  assert.ok(merge.allowedTools.every((rule) => !/push/.test(rule)));
+  assert.ok(merge.deniedTools.includes('Bash(git push:*)'));
+});
