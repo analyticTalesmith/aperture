@@ -12,7 +12,7 @@ import { checkRecorded } from '../analysis/recorded.ts';
 import { formatSummary, summarise } from '../analysis/report.ts';
 import { scorers } from '../analysis/scorers/index.ts';
 import { sessionsPerTrial } from '../analysis/sessions.ts';
-import { comparePaired } from '../analysis/stats.ts';
+import { compareItems } from '../analysis/stats.ts';
 import { transcriptToTrace } from '../analysis/trace.ts';
 import type { Arm, ArmManifest, Story, TrialRecord, TrialScore } from '../core/types.ts';
 import { runBuildReview, runBuildScreen } from '../io/buildreview.ts';
@@ -551,7 +551,7 @@ function rescore(runDir: string | undefined): number {
 }
 
 // Pairs two runs of the same items, one per arm, and gives the verdict of
-// decision 0009 per group: different, equivalent or inconclusive. Spends nothing.
+// decision 0014 per group, item by item: different, equivalent or inconclusive. Spends nothing.
 function compare(runA: string | undefined, runB: string | undefined): number {
   if (!runA || !runB) {
     console.error('Usage: main.ts compare <run-dir-a> <run-dir-b>');
@@ -561,11 +561,12 @@ function compare(runA: string | undefined, runB: string | undefined): number {
   const outcomes = (dir: string) =>
     readVerdicts(dir, stories).map(({ story, item, repeat, group, score }) => ({ story, item, repeat, group, passed: score.passed }));
   const { groups, unmatched } = pairOutcomes(outcomes(runA), outcomes(runB));
-  for (const { group, pairs } of groups) {
-    const result = comparePaired(pairs);
+  for (const { group, items } of groups) {
+    const result = compareItems(items);
+    const pairs = items.flatMap((entry) => entry.pairs);
     const rate = (side: 'a' | 'b') => `${pairs.filter((pair) => pair[side]).length}/${pairs.length}`;
     console.log(
-      `${group}: A ${rate('a')}, B ${rate('b')}; only A passed ${result.aOnly}, only B passed ${result.bOnly}; ${result.test} p = ${result.pValue.toFixed(3)}; ${result.verdict}`,
+      `${group}: A ${rate('a')}, B ${rate('b')} over ${result.items} items; A better on ${result.aBetter}, B better on ${result.bBetter}; ${result.test} p = ${result.pValue.toFixed(3)}; ${result.verdict}`,
     );
   }
   if (unmatched > 0) console.log(`${unmatched} trials had no twin in the other run and were left out.`);

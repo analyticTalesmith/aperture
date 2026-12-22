@@ -21,7 +21,7 @@ It shows its plan and writes nothing without `--apply`. It touches only what it 
 |---|---|---|
 | Core, injected by a SessionStart hook | A marked block in `AGENTS.md` (`~/.codex/AGENTS.md`, or the repo's) | Codex's always-on instructions. A Codex SessionStart hook could inject it too, but plugin hooks work only for plugins installed in the Codex desktop app, and injected context is cut to about 2,500 tokens by default. |
 | `skills/<name>/SKILL.md`, run as `/aperture:<name>` | `.agents/skills/aperture-<name>/SKILL.md`, run as `$aperture-<name>` | Same skill format. |
-| `disable-model-invocation: true` on 11 skills | `agents/openai.yaml` with `allow_implicit_invocation: false` | Those skills start only when you name them. |
+| `disable-model-invocation: true` on the user-invoked skills | `agents/openai.yaml` with `allow_implicit_invocation: false` | Those skills start only when you name them. |
 | `reference/standards.md` and `documents.md` | `.agents/aperture/reference/` | The standards get a note that "Claude" means the agent, and that their measurements were made on Claude Code. |
 | `agents/reviewer.md` (read-only tools) | `agents/aperture-reviewer.toml` in `~/.codex` or the repo's `.codex` | **Weaker:** a Codex custom agent inherits the parent's sandbox, so it can't be made read-only. Its instructions forbid edits instead. |
 | Settings snippet: deny force-push | `rules/aperture.rules`, forbidding `git push --force`, `-f` and `--force-with-lease` | Codex rules match an exact prefix, so `git push origin --force` isn't caught. Project rules load only in a trusted project. |
@@ -29,7 +29,7 @@ It shows its plan and writes nothing without `--apply`. It touches only what it 
 
 ## What was checked
 
-`test/kit-codex.test.ts` checks the translation: every skill renamed with no Claude-only names left, exactly the 11 user-invoked skills explicit-only, every link resolving in the installed layout, the reviewer and rules well formed, and an install and uninstall that leave your own files alone. `codex execpolicy check` confirmed the rules forbid the three force-push forms and allow a normal push.
+`test/kit-codex.test.ts` checks the translation: every skill renamed with no Claude-only names left, exactly the user-invoked skills explicit-only, every link resolving in the installed layout, the reviewer and rules well formed, and an install and uninstall that leave your own files alone. `codex execpolicy check` confirmed the rules forbid the three force-push forms and allow a normal push.
 
 ### Smoke test (2026-12-12, Codex CLI 0.164, model `gpt-6-luna`)
 

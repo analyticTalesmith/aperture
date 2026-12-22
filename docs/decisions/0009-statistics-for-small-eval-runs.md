@@ -1,6 +1,6 @@
 # 0009. Fix the statistics before any eval runs
 
-Status: accepted
+Status: superseded by 0014
 Date: 2026-12-08 · Revisit when: M1 closes, with its flakiness and per-item results · Confidence: medium
 Door: one-way
 

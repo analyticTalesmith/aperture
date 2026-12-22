@@ -19,7 +19,21 @@ const reviewerFile = join(plugin, 'agents', 'reviewer.md');
 
 // Skills only the user starts, with /aperture:<name>; every other skill may start on its own.
 // card, debug and docs became user-invoked after S17: they never started on their own, and the core did their job.
-const userInvoked = ['adopt', 'board', 'card', 'cycle', 'debug', 'docs', 'handoff', 'mvp', 'release', 'retro', 'spike'];
+const userInvoked = [
+  'adopt',
+  'audit-architecture',
+  'audit-code',
+  'board',
+  'card',
+  'cycle',
+  'debug',
+  'docs',
+  'handoff',
+  'mvp',
+  'release',
+  'retro',
+  'spike',
+];
 const autoInvoked = ['close', 'decision'];
 // Each skill or agent file loads whole into the session, so each stays small.
 const sizeBudget = 6_000;
@@ -42,7 +56,7 @@ const skills = readdirSync(skillsDir, { withFileTypes: true })
   .map((entry) => ({ folder: entry.name, file: join(skillsDir, entry.name, 'SKILL.md') }));
 const parts = [...skills.map((skill) => skill.file), reviewerFile];
 
-test('the kit has exactly the 13 known skills, each with a SKILL.md', () => {
+test('the kit has exactly the 15 known skills, each with a SKILL.md', () => {
   assert.deepEqual(skills.map((skill) => skill.folder).sort(), [...userInvoked, ...autoInvoked].sort());
   for (const skill of skills) assert.ok(existsSync(skill.file), skill.folder);
 });
@@ -55,7 +69,7 @@ test("every skill's frontmatter names its folder and has a description", () => {
   }
 });
 
-test('exactly the eight user-invoked skills are kept from starting on their own', () => {
+test('exactly the user-invoked skills are kept from starting on their own', () => {
   const disabled = skills
     .filter((skill) => frontmatter(readFileSync(skill.file, 'utf8'))['disable-model-invocation'] === 'true')
     .map((skill) => skill.folder)

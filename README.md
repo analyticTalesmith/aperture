@@ -26,7 +26,7 @@ The full plan, with exit criteria, is in the [roadmap](docs/roadmap.md).
 ## What this does not show
 
 - **One user.** I build this for myself as a solo developer ([decision 0002](docs/decisions/0002-built-for-one-user-first.md)). It shows the tool works for one person, not that it generalizes.
-- **Small samples.** Runs use my Claude subscription, so only large effects can be detected. Many comparisons will end "inconclusive", and the results say so ([decision 0009](docs/decisions/0009-statistics-for-small-eval-runs.md)).
+- **Small samples.** Runs use my Claude subscription, so only large effects can be detected. Many comparisons will end "inconclusive", and the results say so ([decision 0014](docs/decisions/0014-compare-arms-per-item.md)).
 - **One machine.** Everything runs on one Windows developer machine. There is no hosted service.
 
 ## Where things are

@@ -10,7 +10,8 @@ Name the question a document answers before writing it. No question, no document
 
 | Moment | Suggest | Living or ephemeral | Skip when |
 |---|---|---|---|
-| An idea bigger than one card, or the user journey is unclear | Story map: a backbone of activities, stories under each, one slice chosen | Living; revise as learning changes | One obvious small change |
+| A product or a large user-facing feature is shaped | Who it's for and what they already know, a day of use, the problems and outcomes, the nouns and verbs in their words ([designing for people](people.md)) | Living, with the vision | Internal tooling only its builders use |
+| An idea bigger than one card, or the user journey is unclear | Story map: a backbone of activities, stories under each with the views, objects and flows they need, one slice chosen | Living; revise as learning changes | One obvious small change |
 | A rough idea or problem arrives mid-work | One line in the inbox, for triage | Ephemeral until triaged | It's part of the current task |
 | A user-facing capability is shaped | Feature (epic) grouping its user stories (As a, I want, so that), each with acceptance scenarios in Given/When/Then: normal, boundary, invalid input, failure | Ephemeral on the card; the scenarios become the test list. Promote them to a feature file once they should outlive the card | A purely technical task: plain criteria do |
 | Work is picked up | Refined card: problem, outcome, scope and exclusions, acceptance criteria, risks, and the failure states and abuse cases it must handle | Ephemeral, with the card | Trivial fix |
@@ -22,6 +23,9 @@ Name the question a document answers before writing it. No question, no document
 | Data is first stored | Data model, and each field's sensitivity | Living | Nothing persists |
 | A first public endpoint, or money, personal data or a security boundary | Threat model: what crosses trust boundaries and who can call what | Living | Nothing is exposed |
 | A decision is costly to reverse | Decision record (template below) | Living | A routine or easily undone choice; mention it in one line |
+| Visual or UI design options are explored | Proposals, directions, mockups, feedback notes | Ephemeral until one is accepted; keep why the others lost | One obvious small change |
+| A design direction or system is accepted | The system, its tokens and component docs, with each choice's reasons | Living, where the design tool or the project keeps them | A one-screen tweak |
+| A design choice constrains more than the design (tokens other apps use, a component library, an accessibility target that sets test criteria) | Decision record that links to the design reasons rather than repeating them | Living | It stays inside the design |
 | A word gets a precise meaning | Glossary entry | Living | An ordinary word |
 | A card is about to be built, and it's complex or high-risk | Verification plan: requirement or risk, how it could fail, expected result, boundary | Ephemeral, with the card | Simple work: a checklist on the card |
 | A card finishes | Test disposition: each test written during the work kept, retired, replaced or added, with a reason | Ephemeral; the effect lands in the living suite | No behavior changed |

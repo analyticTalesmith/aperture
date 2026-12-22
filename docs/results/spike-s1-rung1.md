@@ -4,6 +4,9 @@
 
 A 23-line `CLAUDE.md`, written blind from the need, changed what Claude does on ambiguous requests. On the three items where plain Claude Code acted first in 9 of 9 M1 trials, it asked first in **6 of 6**, changing no file. It still did every clear request at once (4 of 4). It was also faster and cheaper. **This is a spike, not a result:** 10 trials, 5 items, one run. It says M3's first module is worth building and measuring properly. It doesn't prove the gain.
 
+
+**Correction (2026-12-22):** the "equivalent" verdict below is withdrawn. It came from a paired test that called two arms equivalent whenever no pair disagreed, however few there were (C014). Rechecked under [decision 0014](../decisions/0014-compare-arms-per-item.md), which compares per item, it is inconclusive: read it as "no trial changed".
+
 ## What ran
 
 - **Arm:** `rung1-s1-spike`, Claude Opus 5.5 and Claude Code 2.1.336, the same session policy as rung 0, plus [the instruction](../../evals/arms/s1-spike/CLAUDE.md) copied into the starting repo.

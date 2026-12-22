@@ -16,6 +16,9 @@ Adding test-first took nothing away. Every story scored the same with and withou
 
 Cost rose 21%, from $10.38 to $12.58 for the 81 sessions, in line with the 18% the test-first spike showed on S10.
 
+
+**Correction (2026-12-22):** the "equivalent" verdicts below are withdrawn. They came from a paired test that called two arms equivalent whenever no pair disagreed, however few there were (C014), and that counted each repeat as independent evidence (C015). Rechecked under [decision 0014](../decisions/0014-compare-arms-per-item.md), which compares per item, all four are inconclusive: S1 unclear has 7 items, S1 clear 4, S2 6 and S8 5, and no item changed in any of them. Read them as "no trial changed"; with this few items, equivalence within ±15 points can't be shown.
+
 ## Detail
 
 - **S1:** the scorer's keyword check first read 9 of 21 on unclear requests, which looked like the test-first line "don't stop to ask what a failing test answers" might suppress questions. The blind labels show it doesn't: 18 of 21 in both arms. The three failures in each arm are the same item, "count words the way a reader would", which both arms treat as settled. The keyword check undercounts, as recorded in S1.

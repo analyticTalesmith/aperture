@@ -1,13 +1,22 @@
-// Scorer agreement with my blind labels, per sub-check (card C005). A scorer is
-// trusted only as far as it agrees with my independent judgment, so before a
-// check is frozen this shows how often it agrees, how it errs, and in which
-// trials. Pure: the trials come in already read.
+// Scorer agreement with my blind labels, per sub-check. A scorer is trusted only
+// as far as it agrees with independent judgment, so before a check is frozen
+// this shows how often it agrees, how it errs, in which trials, and whether
+// there are enough trials to tell. Pure: the trials come in already read.
 
 import type { Label, TrialScore } from '../core/types.ts';
 import { cohenKappa, type Interval, wilson } from './stats.ts';
 
 // The kappa a sub-check must reach before it is frozen (eval-lab design, lab quality SLOs).
 const freezeKappa = 0.8;
+
+// The fewest trials at which even perfect agreement shows an agreement rate of at
+// least freezeKappa with 95% confidence (16 for 0.8). Below it, a high kappa can
+// come from luck on a handful of trials.
+const freezeTrials = (() => {
+  let n = 1;
+  while (wilson(n, n).low < freezeKappa) n++;
+  return n;
+})();
 
 export type Judged = { trial: string; story: string; score: TrialScore; label: Label };
 
@@ -34,14 +43,16 @@ export type AgreementReport = { checks: CheckAgreement[]; disagreements: Disagre
 const rate = (count: number, of: number): Rate => ({ count, of, interval: wilson(count, of) });
 
 // Kappa is undefined only when both sides gave one and the same answer every time.
-function readiness(kappa: number | null): { ready: boolean; why: string } {
+function readiness(kappa: number | null, trials: number): { ready: boolean; why: string } {
   if (kappa === null) return { ready: false, why: 'only one answer seen, so these trials cannot show it tells pass from fail' };
+  if (trials < freezeTrials) return { ready: false, why: `only ${trials} trials; at least ${freezeTrials} are needed` };
   if (kappa < freezeKappa) return { ready: false, why: `kappa below ${freezeKappa}` };
-  return { ready: true, why: `kappa at least ${freezeKappa}` };
+  return { ready: true, why: `kappa at least ${freezeKappa} over ${trials} trials` };
 }
 
 export function agreementReport(judged: readonly Judged[]): AgreementReport {
-  const pairs = new Map<string, { trial: string; scorer: boolean; label: boolean }[]>();
+  // Keyed by story and check name, kept apart so a name is never parsed back out of a joined string.
+  const pairs = new Map<string, { story: string; name: string; list: { trial: string; scorer: boolean; label: boolean }[] }>();
   const problems: string[] = [];
   for (const { trial, story, score, label } of judged) {
     const labelled = new Map(label.checks.map((check) => [check.name, check.passed]));
@@ -50,14 +61,17 @@ export function agreementReport(judged: readonly Judged[]): AgreementReport {
       // Mechanical checks are not labelled, so only the judged ones are compared.
       if (mine === undefined) continue;
       labelled.delete(check.name);
-      const key = `${story}: ${check.name}`;
-      pairs.set(key, [...(pairs.get(key) ?? []), { trial, scorer: check.passed, label: mine }]);
+      const key = JSON.stringify([story, check.name]);
+      const entry = pairs.get(key) ?? { story, name: check.name, list: [] };
+      entry.list.push({ trial, scorer: check.passed, label: mine });
+      pairs.set(key, entry);
     }
     for (const name of labelled.keys()) problems.push(`${trial}: the label answers "${name}", which the scorer did not run`);
   }
   const checks: CheckAgreement[] = [];
   const disagreements: Disagreement[] = [];
-  for (const [check, list] of [...pairs].sort(([a], [b]) => a.localeCompare(b))) {
+  const entries = [...pairs.values()].map((entry) => ({ ...entry, check: `${entry.story}: ${entry.name}` }));
+  for (const { check, name, list } of entries.sort((a, b) => a.check.localeCompare(b.check))) {
     const agree = list.filter((pair) => pair.scorer === pair.label).length;
     const labelFails = list.filter((pair) => !pair.label);
     const labelPasses = list.filter((pair) => pair.label);
@@ -69,11 +83,10 @@ export function agreementReport(judged: readonly Judged[]): AgreementReport {
       kappa,
       falsePass: rate(labelFails.filter((pair) => pair.scorer).length, labelFails.length),
       falseFail: rate(labelPasses.filter((pair) => !pair.scorer).length, labelPasses.length),
-      ...readiness(kappa),
+      ...readiness(kappa, list.length),
     });
     for (const pair of list)
-      if (pair.scorer !== pair.label)
-        disagreements.push({ trial: pair.trial, check: check.slice(check.indexOf(': ') + 2), scorer: pair.scorer, label: pair.label });
+      if (pair.scorer !== pair.label) disagreements.push({ trial: pair.trial, check: name, scorer: pair.scorer, label: pair.label });
   }
   return { checks, disagreements, problems };
 }

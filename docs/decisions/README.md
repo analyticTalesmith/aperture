@@ -16,11 +16,12 @@ When to write one, the anti-patterns to avoid and the review checklist are in th
 | [0006](0006-evals-run-locally-on-the-subscription.md) | Run evals locally on my subscription; CI never spends model calls | Accepted | Two-way |
 | [0007](0007-test-shape.md) | Shape the tests as a trophy, with a stated reason for every kept test | Accepted | Two-way |
 | [0008](0008-diagram-notation.md) | Draw C4 diagrams as Mermaid flowcharts with a key table | Accepted | Two-way |
-| [0009](0009-statistics-for-small-eval-runs.md) | Fix the statistics before any eval runs | Accepted | One-way |
+| [0009](0009-statistics-for-small-eval-runs.md) | Fix the statistics before any eval runs | Superseded by 0014 | One-way |
 | [0010](0010-eval-isolation.md) | Isolate every trial, and refuse a trial that can't prove it | Accepted | Two-way |
 | [0011](0011-arm-hashes-and-otel-traces.md) | Hash every arm, and keep every trial as an OpenTelemetry trace | Accepted | Two-way |
 | [0012](0012-build-help-blind-to-the-eval.md) | Build help blind to the eval | Accepted | One-way |
 | [0013](0013-a-review-is-a-fresh-review.md) | When a change gets a review, it's a fresh review | Accepted | Two-way |
+| [0014](0014-compare-arms-per-item.md) | Compare arms per item, so repeats aren't counted as independent evidence | Accepted | One-way |
 
 ## Template
 

@@ -67,3 +67,29 @@ test('a label answering a check the scorer did not run is reported; an unlabelle
   assert.deepEqual(report.problems, ['t1: the label answers "asked", which the scorer did not run']);
   assert.deepEqual(report.checks, []);
 });
+
+// n trials where scorer and label agree, with both answers present.
+const agreeing = (n: number, story = 'S1') =>
+  Array.from({ length: n }, (_, index) => ({ ...judged(`t${index}`, { asks: index % 2 === 0 }, { asks: index % 2 === 0 }), story }));
+
+test('perfect agreement on too few trials is not ready, and says how many it needs (C016)', () => {
+  const check = agreementReport(agreeing(2)).checks[0];
+  assert.equal(check?.kappa, 1);
+  assert.equal(check?.ready, false);
+  assert.match(check?.why ?? '', /2 trials.*16/);
+  assert.equal(agreementReport(agreeing(15)).checks[0]?.ready, false);
+});
+
+test('perfect agreement on enough trials is ready (C016)', () => {
+  // 16 is the fewest trials at which perfect agreement shows an agreement rate of at least 80% with 95% confidence.
+  assert.equal(agreementReport(agreeing(16)).checks[0]?.ready, true);
+});
+
+test('a story name containing ": " keeps the check name whole (C016)', () => {
+  const trials = agreeing(2, 'S1: edge').map((entry, index) =>
+    index === 0 ? { ...entry, label: { ...entry.label, checks: [{ name: 'asks', passed: false }] } } : entry,
+  );
+  const report = agreementReport(trials);
+  assert.equal(report.checks[0]?.check, 'S1: edge: asks');
+  assert.equal(report.disagreements[0]?.check, 'asks');
+});

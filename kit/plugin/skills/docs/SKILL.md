@@ -33,7 +33,7 @@ Stop when the docs describing this change are true, the indexes are current, and
 ## Defaults when the project has none
 
 As the project grows into them, and in whatever notation and layout the project prefers:
-- vision and story map; glossary; decision records (see `decision`);
+- vision (who it's for, a day of use) and story map, with the views, objects and flows each story needs; glossary; decision records (see `decision`);
 - assumptions, risks and open questions; a never-list and a deferred list;
 - context, container and component diagrams (C4), and state-machine and sequence diagrams (UML, the Unified Modeling Language), drawn as text;
 - contracts at module boundaries and quality-attribute scenarios;

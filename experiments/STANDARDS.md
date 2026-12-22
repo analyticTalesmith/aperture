@@ -34,6 +34,7 @@ Use the cheapest, fastest approach that doesn't give up the safety or depth a st
 - **Kind of work:** a repo holds far more than code: creative work, writing, prompts, knowledge, design, research and discussions. Not everything follows the coding path, and forcing it onto every step or interaction is ceremony. Proof fits the kind:
   - Code with behavior is proven by tests.
   - Judgment work (content, prompts, knowledge entries, copy, design guidance) can't be unit tested. Its rigor is a definition of good settled before the work: a short rubric of what's wanted and what isn't, a few strong examples and a counter-example of the cheap version, and the questions a reviewer would ask. The work is written against that, reviewed against it, and I read samples. A schema or lint comes only once the shape has settled across many examples, as a cheap guard, never as the proof of quality.
+  - Visual work (interfaces, components, layouts, SVG, diagrams, charts, images) is judged by looking at it. Claude renders it, looks at a screenshot or the page in a browser against the definition of good, and adjusts it, round after round. Reading the markup isn't seeing the result: spacing, overlap, contrast, alignment and hierarchy show only on screen. If the session can't see its output, Claude says so and gets a way to: a browser, a screenshot, a rendered image, or a model with vision that does visual design well. It doesn't hand over visual work it has never seen.
   - Research ends in findings with their evidence and confidence; a discussion ends in an answer or a decision. Neither needs a card, a branch or tests unless it turns into a change.
   - Config and docs get the project's existing checks.
 
@@ -130,6 +131,7 @@ Tenets: Truth, Alignment.
   - Loose wording, including speech-to-text mangling, maps to the right term.
   - Code, docs and cards use the same words.
 - **Default:** a glossary, where each entry says what sets it apart from similar terms and lists what else it gets called.
+- **Two vocabularies.** The glossary is precise language for the people building the project. What its users see (labels, messages, help) uses the words its audience already knows. Internal terms leaking into the interface is a failure: precise to the builders, meaningless to someone who just wants to use it.
 
 ## 4. Understand before acting
 
@@ -192,6 +194,12 @@ Tenets: Truth, Continuity, Alignment, Reversibility.
   - Deferred ones carry the trigger that brings them back.
   - A changed decision supersedes the old one visibly.
   - Claude checks recorded decisions before a design-level change, and raises a conflict before breaking one.
+- **Visual and UI design decisions follow the same door test.** These are Aperture's defaults; a design tool's or my own way of recording them takes precedence.
+  - **One-way design doors** constrain every later screen: the design system's foundations (colour meaning, type scale, spacing, tokens), the navigation model and information architecture, a component library or theming approach, the accessibility target, and the brand direction. They're recorded. One screen's layout, a copy change or a spacing fix is a two-way door: a line, or nothing if the code shows it.
+  - **A design decision records** the goal or brief it serves, the options (including directions shown and turned down) and why each lost, the kind of reason named honestly (a requirement, evidence such as usability or accessibility results, a constraint, or taste), the evidence (a rendered screenshot, contrast figures, test results), and what would reverse it.
+  - **Ephemeral or living:** proposals, directions, mockups and feedback notes are ephemeral until one is accepted; the reasons a turned-down option lost are kept, the artifacts can go. The accepted system, its tokens, its component docs and their reasons are living.
+  - **When it rises to a project decision:** a design choice that constrains more than the design, such as tokens other apps consume, a component library taken on as a dependency, or an accessibility target that sets test criteria, goes wherever the project keeps its decisions, linking to the design reasons rather than repeating them.
+  - A changed design choice is marked superseded like any other, in whatever way its records allow.
 - Measured: following decisions went from 1 of 2 to 2 of 2, and recording them from 0 of 2 to 2 of 2 (E2).
 
 ---
@@ -243,6 +251,7 @@ Tenets: Leverage, Ownership, Resumability.
   - Anything unchecked is marked unverified.
   - Work is split by outcomes that can each be verified, not by layer, and high uncertainty is spiked first.
   - **Work is shaped as feature, story, scenarios.** A feature (an epic) groups the stories that deliver one capability. Each story says who wants what and why: "As a …, I want …, so that …". Its acceptance criteria are scenarios in Given/When/Then (the Gherkin form): the normal case, boundaries, invalid input and failure, each observable from outside. Scenarios read the same to the user and to Claude, and each one becomes a test or a check, so "done" means the same thing to both. Judgment work states its definition of good instead, and a change too small for a card needs none of this.
+  - **User-facing work starts from the people.** Before the views: who it's for and the knowledge nearly all of them share; a typical day of using it and what it working looks like; the problems it solves and which features serve them. The nouns and verbs people use for their work become the objects, views, actions and flows, named in their words. The design keeps cognitive load low (little to remember, one main job per view, clear hierarchy, progressive disclosure, interruptions only for what needs them now) and serves the range from a first-time user who succeeds without a manual to power users and, where it's wanted, agents that drive the product. The story map carries these views, objects and flows alongside the stories. Depth scales with the work: a new product works through all of it, a label change only checks its words. Defaults: the kit's "designing for people" sheet.
   - **Failure states are designed in, not found late.** While the story and card are written, the left side of the V, Claude thinks through how this could fail or be abused, given what's already established: the architecture and its decisions, the story map and stories, service level objectives and agreements, and the constraints on network, data, modularity and security, plus current best practice for the stack. What it finds becomes acceptance criteria, a test, a verification plan or a design change. A flaw found in the spec costs a sentence; found in review it costs a rework; found after deploy it can cost a leak.
 - **Default contents:**
   - the feature and the user story it serves;
@@ -344,7 +353,7 @@ Tenets: Continuity, Resumability, Trust.
   - Before an unattended run, what done looks like, what it may touch, what stops it and what needs me are settled up front.
   - The run ends complete, parked or stopped, tidy, with a report that leads with what needs me.
 - **Claude orchestrates; there are no fixed roles.** It works in serial when the work is serial, and launches parallel subagents only for pieces that are truly independent. It doesn't stage a pipeline of implementer and reviewer agents: dispatching an implementer for work one session does well adds handoffs, lost context and cost for nothing. A fresh review is called for by risk (standard 17), not added to every step.
-- **Each subagent runs on the smallest model that can do its job.** Routine, well-defined work goes to the smallest tier (Haiku in Claude Code); work that is more open-ended and needs more robustness or creativity goes to the middle tier (Sonnet); the most open-ended, judgment-heavy work goes to the largest (Opus). Codex works the same way with its smaller and larger models and reasoning effort. Escalate only when a smaller model's result falls short, and say so. A large model on routine work spends usage and time for nothing; too small a model on judgment work costs a redo.
+- **Each subagent runs on the smallest model that can do its job.** Routine, well-defined work goes to the smallest tier (Haiku in Claude Code); work that is more open-ended and needs more robustness or creativity goes to the middle tier (Sonnet); the most open-ended, judgment-heavy work goes to the largest (Opus). Codex works the same way with its smaller and larger models and reasoning effort. Escalate only when a smaller model's result falls short, and say so. A large model on routine work spends usage and time for nothing; too small a model on judgment work costs a redo. Capability counts as well as size: visual work goes to a model that can see images and does visual design well.
 - **An orchestrator is optional:** one session following these standards works the same way.
 
 ---
@@ -362,8 +371,8 @@ Tenets: Craft, Reversibility, Leverage.
   - A data shape or interface changed in place, breaking its users.
   - Silent failures.
   - A dependency nobody checked exists.
-  - Microservices chosen for fashion, adding network calls, partial failures and deployment overhead before any part needs to scale or ship on its own.
-  - A monolith whose modules reach into each other's internals or share tables freely, so nothing can be changed, tested or split out alone.
+  - An architectural style chosen for fashion or habit rather than need, such as microservices adding network calls, partial failures and deployment overhead before any part needs to scale or ship on its own.
+  - Modules, in any style, that reach into each other's internals or share tables freely, so nothing can be changed, tested or split out alone.
   - Services deployed on their own that only work when tested together, so every release needs a coordinated deploy anyway: a distributed monolith.
   - Configuration, credentials or machine-specific paths written into the code, so it runs only where it was written.
   - A function that calls an API, writes to storage, transforms the result and returns a summary all at once, so a failure could be anywhere in it and no part can be tested alone.
@@ -371,7 +380,7 @@ Tenets: Craft, Reversibility, Leverage.
   - Modular from the first commit, with dependencies injected, because "you aren't going to need it" applies to features, not to modularity.
   - **Each function has one kind of job.** This is command-query separation applied to functions, not only the architecture pattern built on it (CQRS, command query responsibility segregation). A query reads and returns without changing anything. A command changes state: one write, or a tightly related set. A transformation turns input into output in memory, touching nothing outside. A workflow that fetches, stores, transforms and reports is a thin coordinating function that calls those pieces in order, so each failure has one place to look, and each piece can be tested, reused and replaced alone.
   - **Release at the granularity of test.** Parts that must be tested together to be trusted are built and deployed together. Parts meant to ship on their own get strict schema or interface contracts, checked by contract tests, so each can deploy without the other.
-  - **The deployment shape is chosen by need, and modularity doesn't wait for it.** A monolith or modular monolith is the usual start; separate services come when a part must scale, deploy or fail on its own, or a team must own it alone. Inside any shape, modules own their data and talk through explicit interfaces, with dependencies pointing one way, so a module can be tested alone and later split out without a rewrite. Boundaries a decision sets are enforced by a check (see the kit's cheap-checks sheet), not by memory.
+  - **Modularity is the principle; the architectural style is a choice.** Whatever the style or deployment shape (layered or N-tier, client-server, MVC, clean or hexagonal, plugin-based, event-driven, pipe-and-filter, service-oriented, microservices, serverless, a modular monolith or a hybrid), modules own their data and talk through explicit interfaces, with dependencies pointing one way, so a module can be understood, tested, replaced or split out alone without a rewrite. The style is chosen by need (what must scale, deploy or fail on its own, who owns which part, the quality attributes that matter most) and recorded as a decision. No style is the default, and a project's existing style wins. Boundaries a decision sets are enforced by a check (see the kit's cheap-checks sheet), not by memory.
   - **Twelve-factor habits apply to any shape, even one process on one machine,** because each one keeps the code portable and the environments alike:
     - one codebase in version control, with dependencies declared and isolated, never assumed to be installed;
     - configuration and credentials read from the environment, never written into the code;

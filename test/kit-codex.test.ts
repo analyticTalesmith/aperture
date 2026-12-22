@@ -19,7 +19,7 @@ const files = codexFiles(plugin);
 const skills = [...files.agentsFolder].filter(([path]) => path.endsWith('/SKILL.md'));
 
 test('every skill becomes an aperture- skill, and exactly the user-invoked ones get the explicit-only policy', () => {
-  assert.equal(skills.length, 13);
+  assert.equal(skills.length, 15);
   for (const [path, text] of skills) {
     const name = path.split('/')[1] ?? '';
     assert.match(text, new RegExp(`^---\\nname: ${name}\\ndescription: \\S`));
@@ -27,7 +27,7 @@ test('every skill becomes an aperture- skill, and exactly the user-invoked ones 
   }
   const explicit = [...files.agentsFolder.keys()].filter((path) => path.endsWith('agents/openai.yaml'));
   assert.deepEqual(explicit.map((path) => path.split('/')[1]).sort(), [...files.userInvoked].sort());
-  assert.equal(files.userInvoked.length, 11);
+  assert.equal(files.userInvoked.length, 13);
 });
 
 test('no Claude-only name is left where the agent reads it as an instruction', () => {

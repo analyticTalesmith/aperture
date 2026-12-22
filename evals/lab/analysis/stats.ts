@@ -1,4 +1,4 @@
-// Statistics for small eval runs, as fixed in decision 0009 before any run.
+// Statistics for small eval runs, as fixed in decisions 0009 and 0014 before any run.
 // Pure functions only, so each one is checked against hand-computed values.
 
 const Z95 = 1.959963984540054;
@@ -22,6 +22,11 @@ export function ruleOfThree(trials: number): number {
   return trials === 0 ? 1 : Math.min(1, 3 / trials);
 }
 
+/**
+ * The binomial coefficient C(n, k), rounded to an integer.
+ * Exact while the result stays below 2^53; it loses precision past roughly n = 57,
+ * which the lab's run sizes never reach.
+ */
 export function choose(n: number, k: number): number {
   if (k < 0 || k > n) return 0;
   let result = 1;
@@ -58,6 +63,8 @@ export function clusteredInterval(items: readonly ItemTally[]): Interval & { des
   return { ...interval, designEffect: effect };
 }
 
+// Assumes items have about the same number of runs, which the lab's runs do;
+// with very unequal runs, the adjusted group size m0 would be more exact than the mean.
 function designEffect(items: readonly ItemTally[]): number {
   const groups = items.filter((item) => item.runs > 0);
   if (groups.length < 2) return 1;
@@ -70,8 +77,9 @@ function designEffect(items: readonly ItemTally[]): number {
   return Math.max(1, 1 + (m - 1) * Math.max(0, icc));
 }
 
-// Two-sided exact binomial test of b successes in b + c trials at p = 0.5.
-// Used for paired arms when discordant pairs are few.
+// Two-sided exact binomial test of b successes in b + c trials at p = 0.5: the
+// sign test when b and c count items leaning each way. Needs b + c below about
+// 1,000, where 2^n still fits a double; a story has far fewer items.
 export function exactBinomialP(b: number, c: number): number {
   const n = b + c;
   if (n === 0) return 1;
@@ -81,21 +89,9 @@ export function exactBinomialP(b: number, c: number): number {
   return Math.min(1, (2 * tail) / 2 ** n);
 }
 
-// McNemar's test with continuity correction, for 25 or more discordant pairs.
-export function mcnemarP(b: number, c: number): number {
-  const n = b + c;
-  if (n === 0) return 1;
-  const statistic = (Math.abs(b - c) - 1) ** 2 / n;
-  return chiSquare1Upper(statistic);
-}
-
-// Upper tail of the chi-square distribution with one degree of freedom.
-function chiSquare1Upper(x: number): number {
-  return erfc(Math.sqrt(x / 2));
-}
-
 function erfc(x: number): number {
-  // Abramowitz and Stegun 7.1.26, accurate to about 1e-7.
+  // Abramowitz and Stegun 7.1.26, accurate to about 1e-7: ample for p-values and
+  // quantiles near the usual cutoffs, not for extreme tails. Valid for x >= 0.
   const t = 1 / (1 + 0.3275911 * x);
   const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
   return poly * Math.exp(-x * x);
@@ -104,42 +100,98 @@ function erfc(x: number): number {
 export type Pair = { a: boolean; b: boolean };
 type Verdict = 'different' | 'equivalent' | 'inconclusive';
 
+export type ItemPairs = { item: string; pairs: readonly Pair[] };
+
 export type Comparison = {
+  items: number;
   pairs: number;
+  /** Mean over items of B's pass rate minus A's. */
   difference: number;
-  aOnly: number;
-  bOnly: number;
+  /** Items where A's pass rate is higher. */
+  aBetter: number;
+  /** Items where B's pass rate is higher. */
+  bBetter: number;
   pValue: number;
-  test: 'exact binomial' | 'McNemar';
+  test: 'sign test';
   verdict: Verdict;
 };
 
-// Paired comparison of two arms on the same items and repeats. "Equivalent"
-// needs the 90% interval of the difference inside ±margin (two one-sided
-// tests at 0.05 each); a non-significant difference otherwise is inconclusive.
-export function comparePaired(pairs: readonly Pair[], margin = 0.15, alpha = 0.05): Comparison {
-  const n = pairs.length;
-  const aOnly = pairs.filter((pair) => pair.a && !pair.b).length;
-  const bOnly = pairs.filter((pair) => !pair.a && pair.b).length;
-  const discordant = aOnly + bOnly;
-  const test = discordant >= 25 ? 'McNemar' : 'exact binomial';
-  const pValue = test === 'McNemar' ? mcnemarP(aOnly, bOnly) : exactBinomialP(aOnly, bOnly);
-  const difference = n === 0 ? 0 : (bOnly - aOnly) / n;
+/**
+ * Compares two arms with the item as the unit of evidence (decision 0014), so
+ * repeats of one item count once. "Different" when a sign test on the items
+ * whose rates differ gives a p-value below alpha. "Equivalent" when the
+ * 1 - 2 * alpha interval of the mean per-item difference lies inside ±margin,
+ * which is two one-sided tests at alpha each. Anything else is "inconclusive".
+ * @param items each item's matched outcomes, one pair per repeat
+ * @param margin the equivalence margin, as a proportion
+ * @param alpha the significance level of each test
+ * @returns the counts, the test used, its p-value and the verdict
+ */
+export function compareItems(items: readonly ItemPairs[], margin = 0.15, alpha = 0.05): Comparison {
+  const usable = items.filter((entry) => entry.pairs.length > 0);
+  const n = usable.length;
+  // Each item's share of repeats where only A, or only B, passed.
+  const shares = usable.map(({ pairs }) => ({
+    aOnly: pairs.filter((pair) => pair.a && !pair.b).length / pairs.length,
+    bOnly: pairs.filter((pair) => !pair.a && pair.b).length / pairs.length,
+  }));
+  const aOnly = shares.reduce((sum, share) => sum + share.aOnly, 0);
+  const bOnly = shares.reduce((sum, share) => sum + share.bOnly, 0);
+  const aBetter = shares.filter((share) => share.aOnly > share.bOnly).length;
+  const bBetter = shares.filter((share) => share.bOnly > share.aOnly).length;
+  const pValue = exactBinomialP(aBetter, bBetter);
   let verdict: Verdict = 'inconclusive';
   if (pValue < alpha) verdict = 'different';
   else if (n > 0) {
-    const interval = pairedDifferenceInterval(aOnly, bOnly, n, 1.6448536269514722);
+    const interval = pairedDifferenceInterval(aOnly, bOnly, n, normalQuantile(1 - alpha));
     if (interval.low > -margin && interval.high < margin) verdict = 'equivalent';
   }
-  return { pairs: n, difference, aOnly, bOnly, pValue, test, verdict };
+  const pairs = usable.reduce((sum, entry) => sum + entry.pairs.length, 0);
+  return { items: n, pairs, difference: n === 0 ? 0 : (bOnly - aOnly) / n, aBetter, bBetter, pValue, test: 'sign test', verdict };
 }
 
-// Normal-approximation interval for a paired difference in proportions.
+// Interval for the paired difference in pass rates, B minus A: Tango's score
+// interval (1998), the set of differences a score test at z doesn't reject.
+// Counted per item, so aOnly and bOnly may be fractions and n is the item count.
+// Unlike the normal approximation, its width is set by the sample size even when
+// no pair disagrees, so a handful of agreeing pairs can't show equivalence: with
+// none disagreeing in n pairs, it reaches about z^2 / (n + z^2) either way.
 function pairedDifferenceInterval(aOnly: number, bOnly: number, n: number, z: number): Interval {
-  const difference = (bOnly - aOnly) / n;
-  const variance = (aOnly + bOnly - (bOnly - aOnly) ** 2 / n) / (n * n);
-  const margin = z * Math.sqrt(Math.max(variance, 0));
-  return { low: difference - margin, high: difference + margin };
+  const estimate = (bOnly - aOnly) / n;
+  // The score statistic for a true difference d; it falls as d rises.
+  const score = (d: number) => {
+    // The most likely rate of "only A passes" given the difference d.
+    const linear = -(aOnly + bOnly) + (2 * n - bOnly + aOnly) * d;
+    const constant = -aOnly * d * (1 - d);
+    const rate = (-linear + Math.sqrt(Math.max(linear * linear - 8 * n * constant, 0))) / (4 * n);
+    const variance = n * (2 * rate + d * (1 - d));
+    return variance <= 0 ? Math.sign(bOnly - aOnly - n * d) * Number.POSITIVE_INFINITY : (bOnly - aOnly - n * d) / Math.sqrt(variance);
+  };
+  const solve = (from: number, to: number, target: number) => {
+    let low = from;
+    let high = to;
+    for (let step = 0; step < 100; step++) {
+      const middle = (low + high) / 2;
+      if (score(middle) > target) low = middle;
+      else high = middle;
+    }
+    return (low + high) / 2;
+  };
+  return { low: solve(-1, estimate, z), high: solve(estimate, 1, -z) };
+}
+
+// The standard normal quantile: the z with P(Z <= z) = p, found by bisection
+// on the normal distribution function. Accurate to about 1e-6, the precision of erfc.
+function normalQuantile(p: number): number {
+  const below = (z: number) => (z >= 0 ? 1 - erfc(z / Math.SQRT2) / 2 : erfc(-z / Math.SQRT2) / 2);
+  let low = -10;
+  let high = 10;
+  for (let step = 0; step < 100; step++) {
+    const middle = (low + high) / 2;
+    if (below(middle) < p) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
 }
 
 // Cohen's kappa for two raters' yes or no answers on the same cases: how far

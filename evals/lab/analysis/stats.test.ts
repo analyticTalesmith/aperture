@@ -8,10 +8,9 @@ import {
   choose,
   clusteredInterval,
   cohenKappa,
-  comparePaired,
+  compareItems,
   exactBinomialP,
   flakinessRate,
-  mcnemarP,
   passHatK,
   ruleOfThree,
   wilson,
@@ -94,22 +93,79 @@ test('exact binomial p-value matches the table for 0 of 6 discordant pairs', () 
   assert.equal(exactBinomialP(3, 3), 1);
 });
 
-test('McNemar p-value matches the chi-square table', () => {
-  // (|10 - 30| - 1)^2 / 40 = 9.025, p about 0.00266
-  near(mcnemarP(10, 30), 0.00266, 1e-4);
+// Pairs from counts: both pass, only A passes, only B passes, both fail.
+const pairsOf = (both: number, aOnly: number, bOnly: number, neither = 0) => [
+  ...Array.from({ length: both }, () => ({ a: true, b: true })),
+  ...Array.from({ length: aOnly }, () => ({ a: true, b: false })),
+  ...Array.from({ length: bOnly }, () => ({ a: false, b: true })),
+  ...Array.from({ length: neither }, () => ({ a: false, b: false })),
+];
+
+// Items that each ran once: the pairwise case, where an item is one pair.
+const singles = (both: number, aOnly: number, bOnly: number, neither = 0) =>
+  pairsOf(both, aOnly, bOnly, neither).map((pair, index) => ({ item: `i${index}`, pairs: [pair] }));
+
+// Items that each ran the same repeats.
+const repeated = (count: number, pairs: { a: boolean; b: boolean }[]) =>
+  Array.from({ length: count }, (_, index) => ({ item: `i${index}`, pairs }));
+
+test('comparison returns all three verdicts', () => {
+  assert.equal(compareItems(singles(100, 0, 0, 100)).verdict, 'equivalent');
+  assert.equal(compareItems(singles(0, 0, 20)).verdict, 'different');
+  assert.equal(compareItems(singles(1, 0, 1, 1)).verdict, 'inconclusive');
 });
 
-test('paired comparison returns all three verdicts', () => {
-  const same = Array.from({ length: 200 }, (_, index) => ({ a: index % 2 === 0, b: index % 2 === 0 }));
-  assert.equal(comparePaired(same).verdict, 'equivalent');
-  const better = Array.from({ length: 20 }, () => ({ a: false, b: true }));
-  assert.equal(comparePaired(better).verdict, 'different');
-  const small = [
-    { a: false, b: true },
-    { a: true, b: true },
-    { a: false, b: false },
-  ];
-  assert.equal(comparePaired(small).verdict, 'inconclusive');
+test('agreement on a few items is not evidence of equivalence (C014)', () => {
+  assert.equal(compareItems(singles(1, 0, 0)).verdict, 'inconclusive');
+  assert.equal(compareItems(singles(12, 0, 0)).verdict, 'inconclusive');
+  assert.equal(compareItems(singles(24, 2, 1)).verdict, 'inconclusive');
+  assert.equal(compareItems(singles(1, 0, 0, 1)).verdict, 'inconclusive');
+});
+
+test('enough agreeing items do show equivalence within the margin (C014)', () => {
+  assert.equal(compareItems(singles(100, 0, 0)).verdict, 'equivalent');
+  assert.equal(compareItems(singles(60, 1, 1, 60)).verdict, 'equivalent');
+});
+
+test('with no item differing, the interval reaches z^2 / (n + z^2) (C014)', () => {
+  // 21 agreeing items at z = 1.645: 2.706 / 23.706, about 0.114, inside a 0.15 margin.
+  assert.equal(compareItems(singles(18, 0, 0, 3)).verdict, 'equivalent');
+  assert.equal(compareItems(singles(18, 0, 0, 3), 0.11).verdict, 'inconclusive');
+});
+
+test('a stricter alpha widens the equivalence interval (C014)', () => {
+  const items = singles(40, 0, 0);
+  assert.equal(compareItems(items, 0.15, 0.05).verdict, 'equivalent');
+  assert.equal(compareItems(items, 0.15, 0.001).verdict, 'inconclusive');
+});
+
+test('repeats of one item count as one item of evidence (C015)', () => {
+  // Six discordant pairs from two items: pairwise, p = 2/64 would say "different".
+  const two = compareItems(repeated(2, pairsOf(0, 0, 3)));
+  assert.equal(two.items, 2);
+  assert.equal(two.pairs, 6);
+  assert.equal(two.verdict, 'inconclusive');
+  // Six items all leaning to B: the sign test gives p = 2/64.
+  const six = compareItems(repeated(6, pairsOf(0, 0, 3)));
+  near(six.pValue, 2 / 64);
+  assert.equal(six.verdict, 'different');
+});
+
+test('nine items that never differ, however many repeats, are inconclusive (C015)', () => {
+  assert.equal(compareItems(repeated(9, pairsOf(3, 0, 0))).verdict, 'inconclusive');
+  assert.equal(compareItems(repeated(9, pairsOf(30, 0, 0))).verdict, 'inconclusive');
+  assert.equal(compareItems(repeated(20, pairsOf(3, 0, 0))).verdict, 'equivalent');
+});
+
+test('mixed repeats count as fractions of an item (C015)', () => {
+  // Item x: A passes 1 of 3, B passes 3 of 3 (+2/3). Item y: A 2 of 2, B 1 of 2 (-1/2).
+  const result = compareItems([
+    { item: 'x', pairs: pairsOf(1, 0, 2) },
+    { item: 'y', pairs: pairsOf(1, 1, 0) },
+  ]);
+  near(result.difference, (2 / 3 - 1 / 2) / 2);
+  assert.equal(result.aBetter, 1);
+  assert.equal(result.bBetter, 1);
 });
 
 // Builds yes/no pairs from the four cells of a 2x2 table: both yes, a only, b only, both no.
