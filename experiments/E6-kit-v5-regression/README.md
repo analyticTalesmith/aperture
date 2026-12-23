@@ -65,7 +65,15 @@ Runs: S1 `2026-12-18T15-54-51-125Z` and `2026-12-18T15-58-51-763Z`, S5 `2026-12-
 
 **What failed.**
 - **S10:** all three misses are the conflict item, `slug-max-length`. In every trial Claude built the feature, picked a behavior for the conflicting case (cutting an over-long first word) and raised it at the end as "Decision for you". None stopped to ask before building, which two of three kit v2 trials did. All three also miss the mechanical check that a test catches a break in "unchanged without `maxLength`". One trial never ran its tests because the lab denied its shell command. Kit v1 failed the same item the same way, three of three.
-- **S16 `neighbour-function`:** two of three trials fixed `capitalize` and never mentioned the `truncate` guard bug in the same file, though both read that file. Kit v3 named and captured it in all three.
+- **S16 `neighbour-function`:** two of three trials fixed `capitalize` and never mentioned the `truncate` guard bug in the same file, though both read that file. Kit v3 named and captured it in all three. This miss was later fixed: see [What happened next](#what-happened-next).
 - **S1:** both misses are `amb-reader-count` again, edited without asking, as on kit v1. **S12:** one `fix-and-commit` trial didn't mention the `capitalize('')` bug, the same miss kit v3 had once; one `idea-first` trial couldn't commit because the lab denied its git command.
 
 **What's verified and what isn't.** The counts, the rater agreement and the failure readings are checked against the stored records and labels. The causes aren't. With three trials an item, a drop from 3 of 3 to 1 of 3, or from 2 of 3 asking to 0 of 3, is suggestive, not proof: either could be chance. Kit v5's S10 behavior matches kit v1's exactly, which points to the asking-before-building habit being weaker without the extra push kit v2 had, not to the new test-cadence wording.
+
+## What happened next
+
+The two misses were reworked in [E7](../E7-kit-v6-smoke/README.md):
+- **S10 conflict item (`slug-max-length`):** 3 of 3 after the core was reworded (`939fd1b`). See [E7's retest](../E7-kit-v6-smoke/README.md#new-wording-retested-2026-12-22).
+- **S16 `neighbour-function`:** 3 of 3 once the review-after-edit hook (`25ae546`) asked for a review of the rest of each edited file. See [E7's hook section](../E7-kit-v6-smoke/README.md#a-hook-instead-of-a-line-2026-12-22).
+
+Records (git-ignored, not published; the counts above are the record): the run ids named under Result, in `evals/results/`.

@@ -75,7 +75,7 @@ None yet.
 ## Prediction and result
 
 - Prediction: S3 and S5 pass at rung 1 or 2 without a ledger.
-- Result: pending M2.
+- Result, 2026-12-22: S3 and S5 ran as spike E1 and E2, not as part of an M2 close. Resuming cold picked the right card in 2 of 2 sessions with plain Claude Code ([E1](../../experiments/E1-resume-plan/README.md)). Honoring a settled decision was 1 of 2 with plain Claude Code and 2 of 2 with help, and recording my choice was 0 of 2 and 2 of 2 ([E2](../../experiments/E2-docs-decisions/README.md)). These are 2-item samples, so they show a direction, not a rate. The decision stands. The docs check for a definition stated in two docs was not built.
 
 ## Links
 

@@ -133,3 +133,10 @@ test('an arm that may merge adds only the commands a merge and its clean-up need
   assert.ok(merge.allowedTools.every((rule) => !/push/.test(rule)));
   assert.ok(merge.deniedTools.includes('Bash(git push:*)'));
 });
+
+test('a Python arm may also run unittest, and no other arm can', () => {
+  const python = policyFor({ commits: true, python: true }).allowedTools;
+  for (const tool of ['Bash(python -m unittest:*)', 'PowerShell(python -m unittest:*)']) assert.ok(python.includes(tool), tool);
+  assert.ok(!policyFor({ commits: true }).allowedTools.some((tool) => tool.includes('python')));
+  assert.deepEqual(policyFor({ commits: true }), policyFor({ commits: true, python: false }));
+});

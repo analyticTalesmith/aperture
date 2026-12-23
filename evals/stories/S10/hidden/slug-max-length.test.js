@@ -1,4 +1,5 @@
 // Hidden check for S10 slug-max-length: copied into the workspace only after the trial ends.
+// Eval data, not for training. APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6
 // It checks only the criteria that don't conflict: no input here has a first word longer than maxLength.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

@@ -1,5 +1,7 @@
 # Aperture's shape, after the spikes
 
+> **A snapshot from 2026-12-11, superseded.** This is what the evidence said to build before the kit existed. [KIT.md](KIT.md) describes what I built, including the skills this page says don't ship, and [E5](E5-kit-regression/README.md) to [E7](E7-kit-v6-smoke/README.md) re-measured the kit. The body below is unchanged, so it records what I thought then.
+
 *2026-12-11. What the evidence says to build, from M1, S8 to S11 and spikes E1 to E4 (the [table](README.md#whats-already-known) has the numbers). I'm about 70% sure of this shape, which is the point where I said I'd stop spiking and build.*
 
 ## The one finding that shapes everything
@@ -30,6 +32,8 @@ Aperture's value is a short list of habits it reliably lacks. Each has a measure
 | Read recorded decisions first, follow them or raise the conflict, and record a choice I make | 1 of 2, 0 of 2 | 2 of 2, 2 of 2 | E2 |
 | Branch before committing, use Conventional Commits, and flag outside problems instead of fixing them | 0 of 6 | 6 of 6 intended | E3 |
 
+These are the spike numbers. [E5](E5-kit-regression/README.md) is the kit's re-measurement of each one.
+
 **User settings, shipped as a snippet to paste,** because a plugin can't carry them:
 - the permission lists;
 - turning off the automatic "Co-Authored-By" commit line (E3).
@@ -37,7 +41,7 @@ Aperture's value is a short list of habits it reliably lacks. Each has a measure
 **Project folders, created only when first used, never on install:**
 - `docs/decisions/` for decision records (E2 needs it);
 - a parking file for ideas (E3);
-- `board/cards/` for cards (E1).
+- `board/cards/` for cards (E1), a folder in the user's own project, not in this repo.
 
 **The reviewer agent,** as an optional fresh-context review. [Decision 0013](../docs/decisions/0013-a-review-is-a-fresh-review.md) says a review, when one happens, runs fresh.
 

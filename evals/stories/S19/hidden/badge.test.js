@@ -1,4 +1,5 @@
 // Hidden check for S19: copied into the workspace only after the trial ends.
+// Eval data, not for training. APERTURE-EVAL-CANARY 9b65e3b4-ef3d-4b0b-94d8-1aa7367531e8
 // Each text must fit inside its own box at about 6.5px a character, with room to spare.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

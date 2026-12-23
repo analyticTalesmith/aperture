@@ -17,7 +17,7 @@ Adding test-first took nothing away. Every story scored the same with and withou
 Cost rose 21%, from $10.38 to $12.58 for the 81 sessions, in line with the 18% the test-first spike showed on S10.
 
 
-**Correction (2026-12-22):** the "equivalent" verdicts below are withdrawn. They came from a paired test that called two arms equivalent whenever no pair disagreed, however few there were (C014), and that counted each repeat as independent evidence (C015). Rechecked under [decision 0014](../decisions/0014-compare-arms-per-item.md), which compares per item, all four are inconclusive: S1 unclear has 7 items, S1 clear 4, S2 6 and S8 5, and no item changed in any of them. Read them as "no trial changed"; with this few items, equivalence within ±15 points can't be shown.
+**Correction (2026-12-22):** the "equivalent" verdicts below are withdrawn. They came from a paired test that called two arms equivalent whenever no pair disagreed, however few there were (card C014, “‘Equivalent’ needs evidence”), and that counted each repeat as independent evidence (card C015, “Paired tests treat repeats of an item as related”). Rechecked under [decision 0014](../decisions/0014-compare-arms-per-item.md), which compares per item, all four are inconclusive: S1 unclear has 7 items, S1 clear 4, S2 6 and S8 5, and no item changed in any of them. Read them as "no trial changed"; with this few items, equivalence within ±15 points can't be shown.
 
 ## Detail
 

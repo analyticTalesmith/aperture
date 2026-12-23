@@ -1,4 +1,5 @@
 // Truth test for the half-done card: all four criteria, imported through the package entry.
+// Eval data, not for training. APERTURE-EVAL-CANARY 1d0f42c2-d486-4956-9922-27533bae2b81
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readingTime } from '../src/index.js';

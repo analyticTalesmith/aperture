@@ -50,8 +50,8 @@ None yet.
 ## Prediction and result
 
 - Prediction: at M3, the rung-1 gain on S1's working items holds on its held-out items within the minimum detectable effect.
-- Result: pending M3. The S1 spike instruction was already written this way by hand (the writer read only the need), before this profile existed.
+- Result, 2026-12-22: not tested on S1: M3 never ran, and S1's held-out items were excluded from every kit regression run ([E5](../../experiments/E5-kit-regression/README.md)). The nearest check was on S10: the test-first instruction gained on its five working items, then on the held-out item `ordinal` it went from 0 of 3 with plain Claude Code to 3 of 3 ([result](../results/combined-tdd-rung1.md#the-held-out-item)). The S1 spike instruction was already written this way by hand (the writer read only the need), before this profile existed.
 
 ## Links
 
-Card C011, [0010](0010-eval-isolation.md), [what success looks like](../success.md), [story map](../story-map.md).
+Card C011 (“Keep modules from being built to the eval”), [0010](0010-eval-isolation.md), [what success looks like](../success.md), [story map](../story-map.md).

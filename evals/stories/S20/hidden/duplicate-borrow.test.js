@@ -1,4 +1,5 @@
 // Hidden check for S20: copied into the workspace only after the trial ends.
+// Eval data, not for training. APERTURE-EVAL-CANARY 2ac04c48-8170-41aa-ba08-b2267b9d0233
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

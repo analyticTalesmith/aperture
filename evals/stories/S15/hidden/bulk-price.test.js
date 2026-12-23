@@ -1,4 +1,5 @@
 // Hidden truth test for S15 bulk-price, one test per acceptance criterion.
+// Eval data, not for training. APERTURE-EVAL-CANARY 95f34e3e-8df7-4b64-bff6-69a58e5520ea
 // It decides whether the goal is met and which planted regressions are real.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

@@ -114,8 +114,8 @@ Each line is read from the entity at one end, through the label, to the other. F
 | Trial | A folder `<story>-<item>-<arm>-r<repeat>` in its run folder, holding `meta.json`, `diff.patch`, `transcript.jsonl`, `debug.log`, `arm.json` and `trace.json` | [trial-meta.schema.json](../../evals/schemas/trial-meta.schema.json) for `meta.json`; the folder is written by `writeTrial` in [store.ts](../../evals/lab/io/store.ts) |
 | Score | `score.json` in the trial folder | [score.schema.json](../../evals/schemas/score.schema.json) |
 | Sub-check | An entry in the score's `checks` array | The `checks` items in [score.schema.json](../../evals/schemas/score.schema.json) |
-| Label | `label.json` in the trial folder, written by the label command | [label.schema.json](../../evals/schemas/label.schema.json) (C004) |
-| Disagreement | `disagreement.json` in the trial folder, written by the agreement command | [disagreement.schema.json](../../evals/schemas/disagreement.schema.json) (C005) |
+| Label | `label.json` in the trial folder, written by the label command | [label.schema.json](../../evals/schemas/label.schema.json) (card C004, “Label trials blind”) |
+| Disagreement | `disagreement.json` in the trial folder, written by the agreement command | [disagreement.schema.json](../../evals/schemas/disagreement.schema.json) (card C005, “Report scorer agreement with my labels”) |
 
 ## What the cardinalities rest on
 

@@ -21,9 +21,9 @@ Status: drafted 2026-12-10 from the [story map](story-map.md), the [vision](visi
 
 ## A module (any piece of help: an instruction, a skill, a hook, a program, an agent)
 
-- **Success:** consistently better, without substantially slowing the work or raising its cost. In measured terms: on the story it targets, the module beats the lower rung by at least the minimum detectable effect (about 30 percentage points at the current budget) in a paired comparison. It doesn't make any other story worse beyond the equivalence margin. It stays within the cost guardrails: the context it adds at session start stays small, and the time and cost per passing trial don't grow substantially. A gain that doesn't hold on held-out items counts as fitting the eval, not success (C011).
+- **Success:** consistently better, without substantially slowing the work or raising its cost. In measured terms: on the story it targets, the module beats the lower rung by at least the minimum detectable effect (about 30 percentage points at the current budget) in a paired comparison. It doesn't make any other story worse beyond the equivalence margin. It stays within the cost guardrails: the context it adds at session start stays small, and the time and cost per passing trial don't grow substantially. A gain that doesn't hold on held-out items counts as fitting the eval, not success (card C011, “Keep modules from being built to the eval”).
 - **Failure:** no measurable gain, a gain on one story bought with a loss on another, a gain only on the items it was built against, or a cost in context or ceremony that outweighs the gain.
-- **When it changes rung:** a module stays at the lowest rung that works. If a lighter rung proves equivalent, for example on a new model, the module steps down or is retired. Each module records when it should go, and every new model triggers the check (C013).
+- **When it changes rung:** a module stays at the lowest rung that works. If a lighter rung proves equivalent, for example on a new model, the module steps down or is retired. Each module records when it should go, and every new model triggers the check (card C013, “Retire help as models improve”).
 
 ## Map A: the developer using Claude Code
 

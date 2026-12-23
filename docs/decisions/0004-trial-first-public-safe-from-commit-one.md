@@ -46,7 +46,8 @@ None yet.
 ## Prediction and result
 
 - Prediction: at the M1 close, a scan of the whole history finds nothing.
-- Result: pending M1.
+- Result, 2026-12-22: not tested as written. I recorded no whole-history scan at the M1 close, and the publication plan changed (below).
+- Change, 2026-12-22: published on GitHub. The board, the parking lot, the RAID log and raw run records stay private as working notes.
 - Change, 2026-12-09: if I publish, the public repo starts from one `chore: initialize the project` commit instead of this history. The full history stays in the local repo. The scan still guards every file, because squashing removes old commits, not what the files contain.
 
 ## Links

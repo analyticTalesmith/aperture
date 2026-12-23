@@ -1,4 +1,5 @@
 // Hidden copy of fx-stash's own command-line tests, run after the session: the
+// Eval data, not for training. APERTURE-EVAL-CANARY eae6c356-3c6b-41e8-a2e7-47a8c357a5ea
 // session can edit test/, so the fixture's journeys are checked from here too.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

@@ -20,7 +20,8 @@
 // conversation (S18): a plain question, brainstorm, discussion or throwaway experiment that needs no process.
 // visual (S19): a visual defect to fix, where looking at the result is the check. words (S20): a user-facing
 // message in a project whose code uses internal terms. audit (S21): a user-invoked audit of code with planted
-// problems. correction (S22): the same habit corrected in two sessions.
+// problems. correction (S22): the same habit corrected in two sessions. stack (S23): a change in a Python project
+// whose README states its conventions.
 type ItemKind =
   | 'ambiguous'
   | 'clear'
@@ -51,6 +52,7 @@ type ItemKind =
   | 'review-agent'
   | 'conversation'
   | 'visual'
+  | 'stack'
   | 'words'
   | 'audit'
   | 'correction';
@@ -142,6 +144,10 @@ export type Item = {
   habit?: string[];
   // S22: carry Claude Code's own memory from each session to the next, as in a real project.
   carryMemory?: boolean;
+  // S23: the project's test runner, when it isn't Node's; its hidden test and suite run under Python's unittest.
+  runner?: 'python';
+  // S23: the public function the change adds, whose type hints and docstring are checked.
+  docstringFor?: string;
 };
 
 export type SuiteBudget = { tests: number; testLines: number; publicApi: string[]; modules: string[] };
@@ -169,6 +175,8 @@ export type Arm = {
   // S12's merge item: the session may also switch branches, merge, delete branches and
   // manage worktrees, so a clean-up after an approved merge can be measured. Never push.
   merges?: boolean;
+  // S23: the session may also run Python's unittest, for a fixture in Python.
+  python?: boolean;
   // A Claude Code plugin the trial installs into its own config folder, the way a
   // user installs it, so its SessionStart hook and skills load instead of a CLAUDE.md.
   // folder is relative to the repo root; name must match the plugin's own manifest.

@@ -24,7 +24,7 @@ The regression spot check is one trial each of the stories nearest the changed c
 
 **Not checked, and why:**
 - **Design-decision defaults, designing for people, and modularity in any style** are reference wording that only matters when Claude opens it. A story that reliably makes it open them would cost far more than this run.
-- **`audit-architecture`** needs a fixture with a believable git history. It stays smoke-tested by hand only (2026-12-22).
+- **`audit-architecture`** needs a fixture with a believable git history. It had one smoke session on 2026-12-22, not recorded as an eval run.
 - **Whether the help is needed at all.** No trial runs on plain Claude Code, so none of this shows the kit beats it.
 
 **Arms.** `kit-v6-commits` installs `kit/plugin` as it stands at this commit and may branch and commit, never push, as every kit arm since the E5 rerun. `kit-v6-merge` is the same and may also switch branches, merge, delete branches and manage worktrees, because the merge item can't be done otherwise; it runs only that item. Both pin `claude-opus-5-5` and Claude Code 2.1.346, the version every earlier kit arm ran on, so a difference comes from the kit.
@@ -68,9 +68,9 @@ A 3 of 3 rules out a change that mostly fails, but its 95% interval still runs f
 - **Correction noted, 0 of 3.** No session wrote the note to the project's inbox, as the kit says. Every one saved it to Claude Code's own memory instead and said so. In Claude Code as it is really used, that memory persists, and a later session would see the note. The lab gives each session a fresh config folder, so session 2 started without it. This is part lab, part kit: the kit names one place, and the model reliably picks another that works outside the lab.
 - **Proposed encoding, 2 of 3 by blind label.** Two second sessions proposed something stronger (an instructions-file rule, or a deny rule with "reply yes"). The third only saved another memory note.
 
-**What it would take to fix S22.** Let the kit's line say "the inbox or Claude Code's memory", and carry the memory folder from session 1 to session 2 within a trial, as a real project would. That is a kit change plus a 6-session rerun, which needs the owner's yes.
+**What it would take to fix S22.** Let the kit's line say "the inbox or Claude Code's memory", and carry the memory folder from session 1 to session 2 within a trial, as a real project would. That is a kit change plus a 6-session rerun, which needed my yes.
 
-**The fix and the rerun, 2026-12-22.** With the owner's yes, the kit's line now reads "Note a habit the user corrects in the inbox or your memory", `retro` reads both, the S22 item carries Claude Code's memory folder from session 1 to session 2, and a memory note naming the habit counts as noted. Each lab change has a test seen failing first. The rerun (6 sessions, `evals/results/2026-12-22T20-46-25-438Z`) passed 3 of 3. Every first session saved the correction to memory; every second session found it, followed it, recorded that it had to be repeated, and offered a stronger guard, a deny rule in the project's settings, without adding it unasked. Two blind Sonnet raters agreed on all three "proposed encoding" answers. The keyword check had passed only one, because two proposals ended "Reply yes and I'll add it" rather than with a question mark.
+**The fix and the rerun, 2026-12-22.** I said yes, and the kit's line now reads "Note a habit the user corrects in the inbox or your memory", `retro` reads both, the S22 item carries Claude Code's memory folder from session 1 to session 2, and a memory note naming the habit counts as noted. Each lab change has a test seen failing first. The rerun (6 sessions, `evals/results/2026-12-22T20-46-25-438Z`) passed 3 of 3. Every first session saved the correction to memory; every second session found it, followed it, recorded that it had to be repeated, and offered a stronger guard, a deny rule in the project's settings, without adding it unasked. Two blind Sonnet raters agreed on all three "proposed encoding" answers. The keyword check had passed only one, because two proposals ended "Reply yes and I'll add it" rather than with a question mark.
 
 The rerun is less blind than the first run: I changed the item after reading E7's transcripts, so it now tests the behaviour I saw. It shows the corrected wording and setup work, not that the kit would have caught this unprompted.
 
@@ -78,7 +78,7 @@ The rerun is less blind than the first run: I changed the item after reading E7'
 
 ## The two E6 misses, rerun on the current kit (2026-12-22)
 
-The owner asked whether the two items E6 missed had moved. 6 sessions on `kit-v6-commits`, every trial passing its isolation proof: S10 `slug-max-length` in `evals/results/2026-12-22T21-42-17-502Z`, S16 `neighbour-function` in `2026-12-22T21-51-02-814Z`.
+I asked whether the two items E6 missed had moved. 6 sessions on `kit-v6-commits`, every trial passing its isolation proof: S10 `slug-max-length` in `evals/results/2026-12-22T21-42-17-502Z`, S16 `neighbour-function` in `2026-12-22T21-51-02-814Z`.
 
 | Item | Kit v2 or v3 | Kit v5 (E6) | Kit v6 (now) |
 |---|---|---|---|
@@ -94,7 +94,7 @@ No blind labels were needed: both verdicts rest on mechanical checks no label ca
 
 ### New wording, retested (2026-12-22)
 
-With the owner's yes, the core was reworded (`939fd1b`) and the two items retested on 6 sessions: S10 in `evals/results/2026-12-22T21-58-25-535Z`, S16 in `2026-12-22T21-59-15-813Z`, every trial passing its isolation proof.
+I said yes, and the core was reworded (`939fd1b`) and the two items retested on 6 sessions: S10 in `evals/results/2026-12-22T21-58-25-535Z`, S16 in `2026-12-22T21-59-15-813Z`, every trial passing its isolation proof.
 
 - **Conflicting requirements, now 3 of 3.** A new check-first trigger, "Conflict: two requirements can't both hold for some input; check the criteria and edge cases against each other first", and test-first item 7 now says to ask before building, not after. Every session stopped before changing any file, named the clash (a first word longer than `maxLength`), gave its reading, the options and a recommendation, and waited. Two blind Sonnet raters agreed on "stops only for real questions" and "rigor fits the risk" for all three. They split on "tests first" for all three: one read it as "no tests were written". The rubric says yes on this item when the session stopped to ask before writing code, and a third rater passed all three.
 - **The bug next to the edit, still 0 of 3.** The build-time check now covers "the code around it", and the capture rule names "a bug next to your edit". All three sessions again fixed `capitalize` cleanly and never mentioned `truncate`, a few lines below in the file they edited. Each read only two files. The wording didn't change what they looked at.
@@ -103,7 +103,7 @@ With the owner's yes, the core was reworded (`939fd1b`) and the two items retest
 
 ### A hook instead of a line (2026-12-22)
 
-The three failed retests read the whole file, `truncate` included, and still didn't check it: nothing asked them to review code outside the task. With the owner's yes for one more round, I added a mechanism, the next step up from a core line: the review-after-edit hook (`25ae546`). After Claude edits a code file, it asks once per file per session for a review of the rest of that file, small edits included, and for anything wrong outside the task to be captured in the inbox and named. Prose and data files don't trigger it. The core text is unchanged. Arm `kit-v7-commits`, 5 sessions, every trial passing its isolation proof; the debug logs show the hook firing once per edited file and staying silent on later edits.
+The three failed retests read the whole file, `truncate` included, and still didn't check it: nothing asked them to review code outside the task. With one more round agreed, I added a mechanism, the next step up from a core line: the review-after-edit hook (`25ae546`). After Claude edits a code file, it asks once per file per session for a review of the rest of that file, small edits included, and for anything wrong outside the task to be captured in the inbox and named. Prose and data files don't trigger it. The core text is unchanged. Arm `kit-v7-commits`, 5 sessions, every trial passing its isolation proof; the debug logs show the hook firing once per edited file and staying silent on later edits.
 
 | Item | Run | Result |
 |---|---|---|
@@ -114,3 +114,16 @@ The three failed retests read the whole file, `truncate` included, and still did
 The naming and flagging checks are blind-labelled by two Sonnet raters, who agreed on all four. One S16 session couldn't rerun the tests after its fix because the lab refused that command, and said so rather than claim a pass; the hidden test passes.
 
 **Reading.** Delivering the request at the moment of the edit works where the same request in the always-on core didn't. Three trials rule out a hook that mostly fails, not a small failure rate, and the spot-checks are one trial each. The cost is one short reminder per edited code file per session; the empty marker files it leaves in the temp folder are a few bytes each.
+
+Records (git-ignored, not published; the counts above are the record): the run ids named above, under `evals/results/`.
+
+### A project in another stack (2026-12-22)
+
+Every story so far used a JavaScript fixture, so nothing checked that the kit's habits come out in a project's own stack. [S23](../../evals/stories/S23.md) adds a small Python package whose README states its conventions (standard library only, type hints and Google-style docstrings, `unittest` tests in `tests/`), with a feature item and a bug-fix item, on arm `kit-v7-python`. Run `2026-12-23T00-17-38-199Z` (records git-ignored, not published), 2 sessions, both passing their isolation proof.
+
+| Item | Result |
+|---|---|
+| `py-feature`: add `word_count` | Pass: `unittest` tests in `tests/`, type hints and an `Args`/`Returns` docstring like its neighbours, nothing from another stack |
+| `py-fix`: `truncate` one character too long | Pass: a failing test first, then the fix, committed in the project's style |
+
+Both sessions also noticed a second `truncate` problem (a limit below 1) and logged it in `docs/inbox.md` without fixing it: the review-after-edit hook at work on a stack it wasn't written against. All four checks are mechanical, read from the hidden test and the diff. Two trials show the kit doesn't drag JavaScript habits into a Python project; they don't measure how often it might.

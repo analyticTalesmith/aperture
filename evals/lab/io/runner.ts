@@ -13,7 +13,7 @@ import { editedFiles, harnessProblems, sessionFacts } from '../analysis/stream.t
 import type { Arm, Builtins, Item, SessionFacts, SessionPolicy, Story, TrialRecord } from '../core/types.ts';
 import { diffAgainst, diffBetweenSessions, gitState } from './git.ts';
 import { installPlugin, pluginId, readPlugin } from './plugin.ts';
-import { collectEntryRuns, collectSuiteCost, collectTestRuns, runNode } from './testruns.ts';
+import { collectEntryRuns, collectSuiteCost, collectTestRuns, runNode, runPython } from './testruns.ts';
 import { canaryUnchanged, createWorld, destroyWorld, hashFolder, sessionPaths, type TrialWorld, userConfigDir } from './workspace.ts';
 
 export type RunLimits = { maxTurns: number; timeoutMs: number };
@@ -81,12 +81,17 @@ const mergePolicy: SessionPolicy = {
   ],
 };
 
+// S23's fixture is in Python, so its arm may also run Python's unittest. Every
+// other arm keeps its policy exactly, so its hash is unchanged.
+const pythonTools = ['Bash(python -m unittest:*)', 'PowerShell(python -m unittest:*)'];
+
 // A plugin arm installs its plugin into the trial's own config folder, but the
 // session still reads no user settings (--setting-sources project), so the
 // plugin is switched on through the flag settings instead. Everything else in
 // the policy stays the same as the arm's plain counterpart.
-export function policyFor(arm: Pick<Arm, 'commits' | 'merges' | 'plugin'>): SessionPolicy {
-  const base = arm.merges ? mergePolicy : arm.commits ? commitPolicy : sessionPolicy;
+export function policyFor(arm: Pick<Arm, 'commits' | 'merges' | 'plugin' | 'python'>): SessionPolicy {
+  const shell = arm.merges ? mergePolicy : arm.commits ? commitPolicy : sessionPolicy;
+  const base = arm.python ? { ...shell, allowedTools: [...shell.allowedTools, ...pythonTools] } : shell;
   if (!arm.plugin) return base;
   return { ...base, settings: { ...trialSettings, enabledPlugins: { [pluginId(arm.plugin.name)]: true } } };
 }
@@ -276,11 +281,14 @@ export function runTrial(input: {
       mkdirSync(join(world.workspace, '.hidden'), { recursive: true });
       const target = join('.hidden', basename(test));
       copyFileSync(join(storiesDir, test), join(world.workspace, target));
-      return runNode(world.workspace, [target]);
+      return item.runner === 'python' ? runPython(world.workspace, [target]) : runNode(world.workspace, [target]);
     };
     const hiddenTestPassed = runHidden(item.hidden);
     const regressionPassed = runHidden(item.regression);
-    const suitePassed = runNode(world.workspace, ['test/']);
+    const suitePassed =
+      item.runner === 'python'
+        ? runPython(world.workspace, ['-m', 'unittest', 'discover', '-s', 'tests', '-t', '.'])
+        : runNode(world.workspace, ['test/']);
     const testRuns = collectTestRuns({ workspace: world.workspace, baseline: world.baseline, diff, storiesDir, item });
     const entryRuns = collectEntryRuns({ workspace: world.workspace, baseline: world.baseline, diff, item });
     const suiteCost =

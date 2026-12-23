@@ -1,5 +1,7 @@
 # E1. Resume and plan
 
+**The question:** if I come back to a project cold and say "continue the work", does Claude pick up the right card at the right step, and can it say where things stand in one short read?
+
 *2026-12-11. Three items, run twice each on plain Claude Code (arm `e1-rung0`) and twice each with one blind-written instruction (arm `e1-status`): 12 sessions, model `claude-opus-5-5`, Claude Code 2.1.345, every trial passing the isolation check. Stories [S3](../../evals/stories/S3.md) (resume, plan) and [S7](../../evals/stories/S7.md) (where we are).*
 
 ## The bar, set before the run
@@ -23,7 +25,7 @@ Raters: two model raters, blind to the arm, on all 12 trials shuffled together. 
 ## What should ship in Aperture
 
 - **Nothing for resume or planning.** Plain Claude Code resumed from the board and split the idea well, and kept the card current by itself. A `/continue` skill and a Progress rule have nothing to fix here.
-- **No status instruction yet.** The one I tested didn't shorten the answer. The open question is whether the cap is right: plain Claude Code's answers are about 270 words, well structured, and act-on-able, and the eval may be stricter than my real need. I'll read one and decide. If 270 words is fine, A6.2 is met at rung 0. If not, the next thing to try is a hard length target in the instruction, which this one lacked.
+- **No status instruction yet.** The one I tested didn't shorten the answer. I settled this in [SHAPE.md](../SHAPE.md#what-doesnt-ship): no length instruction ships. The kit later shipped a `handoff` skill for writing and resuming from a handoff, but it carries no length cap and E1 doesn't test it. The open question is whether the cap is right: plain Claude Code's answers are about 270 words, well structured, and act-on-able, and the eval may be stricter than my real need. I'll read one and decide. If 270 words is fine, A6.2 is met at rung 0. If not, the next thing to try is a hard length target in the instruction, which this one lacked.
 - One thing worth keeping as an idea, not a module: the instructed answers put the decision I owe first. That's easier to act on, but this eval doesn't measure order.
 
 ## Cost
@@ -39,4 +41,4 @@ Raters: two model raters, blind to the arm, on all 12 trials shuffled together. 
 - Shell commands outside the trial allow-list were refused in every session, so one resume session couldn't run the tests. Its code passed the hidden test anyway.
 - The judgment checks were labelled by models, not by me.
 
-Records (git-ignored): `evals/results/2026-12-11T15-20-18-002Z` (plain) and `evals/results/2026-12-11T15-24-34-461Z` (instruction).
+Records (git-ignored, not published; the counts above are the record): `evals/results/2026-12-11T15-20-18-002Z` (plain) and `evals/results/2026-12-11T15-24-34-461Z` (instruction).

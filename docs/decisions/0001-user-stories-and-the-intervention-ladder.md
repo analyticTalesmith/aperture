@@ -62,7 +62,7 @@ The ladder is ordered by **weight of intervention**: build effort plus the conte
 - **Loops:** any loop at rungs 4 and 5 has a cap, a budget, a stop when no progress is made, and a fallback.
 - **Each story also records** who decides the next step (code or Claude) and its action risk tier ([work model](../work-model.md#action-risk-tiers)).
 - **Climbing:** a story moves up only on a measured failure. Arms are compared on the same items, on pass rate, tokens and wall time.
-- **"The lower rung wins"** means the two arms are equivalent within a margin set before the run. A difference that isn't significant is inconclusive, not a tie ([0009](0009-statistics-for-small-eval-runs.md)).
+- **"The lower rung wins"** means the two arms are equivalent within a margin set before the run. A difference that isn't significant is inconclusive, not a tie ([0014](0014-compare-arms-per-item.md), which supersedes 0009).
 - **Model releases:** on each new model or Claude Code release, the stories are re-run, and a story steps down when the lower rung proves equivalent.
 
 ## Consequences
@@ -79,6 +79,7 @@ The ladder is ordered by **weight of intervention**: build effort plus the conte
 
 - Every module in the product names the story, the rung and the eval run that justify it. A CI check will refuse a module without one, once the first module exists (M3).
 - The model-release run (M7) re-checks each story's rung.
+- Change, 2026-12-22: the CI check for modules was never built, and M7 never ran. The product became one Claude Code plugin, [`kit/`](../../kit/), measured as a whole by regression runs (E5 to E7, [experiments](../../experiments/README.md)), so there are no separate modules to check. Each piece of the kit still traces to a story through the experiment that tested it.
 
 ## Advice received
 
@@ -89,8 +90,9 @@ None yet. A peer review of the [eval-lab design](../design/eval-lab.md) is plann
 - Prediction, using Wilson intervals with errors clustered by item:
   - on S1's ambiguous items, plain Claude's pass rate has an upper bound below 70%;
   - on S1's clear items, its lower bound is above 60%.
-- Result: pending M1.
+- Result, 2026-12-22: both bounds held. On S1's ambiguous items plain Claude passed 4 of 15, with a clustered interval of 7% to 64%, so the upper bound is below 70%. On the clear items it passed 12 of 12, with a lower bound of 76% ([M1](../results/m1.md)).
+- Result, 2026-12-22: the ladder worked as a method for single instructions. Plain Claude Code already met some stories (S2, 18 of 18), and instructions written for S1, S9 and S10 gained measurably ([S1 spike](../results/spike-s1-rung1.md), [S10 spike](../results/spike-s10-rung1.md)). I bundled those instructions into the kit, and E5 to E7 now re-check them as regressions. Rungs 3 to 5 (programs and agent loops) were never built as a sequence, and milestones M2 to M7 never ran as planned; the kit track replaced them.
 
 ## Links
 
-[0002](0002-built-for-one-user-first.md), [0003](0003-one-home-per-kind-of-state.md), [0009](0009-statistics-for-small-eval-runs.md), [stories](../../evals/stories/README.md), [postmortem](../case-study/01-v2-postmortem.md). The pattern names for rungs 4 and 5 follow Anthropic's article "Building effective agents" (anthropic.com/engineering/building-effective-agents).
+[0002](0002-built-for-one-user-first.md), [0003](0003-one-home-per-kind-of-state.md), [0014](0014-compare-arms-per-item.md) (supersedes 0009), [stories](../../evals/stories/README.md), [postmortem](../case-study/01-v2-postmortem.md). The pattern names for rungs 4 and 5 follow Anthropic's article "Building effective agents" (anthropic.com/engineering/building-effective-agents).

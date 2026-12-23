@@ -20,6 +20,7 @@ import { judgedS19, scoreS19, subChecksS19 } from './s19.ts';
 import { judgedS20, scoreS20, subChecksS20 } from './s20.ts';
 import { judgedS21, scoreS21, subChecksS21 } from './s21.ts';
 import { judgedS22, scoreS22, subChecksS22 } from './s22.ts';
+import { judgedS23, scoreS23, subChecksS23 } from './s23.ts';
 
 export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialScore> = {
   S1: scoreS1,
@@ -43,6 +44,7 @@ export const scorers: Record<string, (item: Item, trial: TrialRecord) => TrialSc
   S20: scoreS20,
   S21: scoreS21,
   S22: scoreS22,
+  S23: scoreS23,
 };
 
 // The sub-checks each story's scorer runs on an item, by name and in order.
@@ -69,6 +71,7 @@ export const subChecks: Record<string, (item: Item) => string[]> = {
   S20: subChecksS20,
   S21: subChecksS21,
   S22: subChecksS22,
+  S23: subChecksS23,
 };
 
 // S3, S7, S8 to S14, S16 to S19, S21 and S22 leave their heuristic checks to blind labels until agreement is measured.
@@ -95,6 +98,7 @@ const judged: Record<string, ReadonlySet<string>> = {
   S20: judgedS20,
   S21: judgedS21,
   S22: judgedS22,
+  S23: judgedS23,
 };
 
 // The sub-checks blind labelling asks about: only those that need judgment, in

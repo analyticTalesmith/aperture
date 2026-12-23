@@ -10,7 +10,7 @@ I compare two arms with the item as the unit of evidence. Each item's repeats ar
 
 ## The problem
 
-0009 said repeats of an item are related, but its comparison paired every item and repeat as if each were independent. Three repeats of one item that behave the same way then count as three pieces of evidence instead of one, which makes p-values too small and equivalence too easy. A fresh audit found this on 2026-12-22 (C015), after C014 fixed a related flaw in the equivalence interval.
+0009 said repeats of an item are related, but its comparison paired every item and repeat as if each were independent. Three repeats of one item that behave the same way then count as three pieces of evidence instead of one, which makes p-values too small and equivalence too easy. A fresh audit found this on 2026-12-22 (card C015, “Paired tests treat repeats of an item as related”), after card C014, “‘Equivalent’ needs evidence” fixed a related flaw in the equivalence interval.
 
 ## What mattered
 
@@ -62,9 +62,10 @@ Changed:
 
 ## Prediction and result
 
-- Prediction: rechecked under this rule, the two comparisons that were still "equivalent" after C014 (S1 unclear and S2 in the combined test-first run) become inconclusive.
+- Prediction: rechecked under this rule, the two comparisons that were still "equivalent" after card C014, “‘Equivalent’ needs evidence” (S1 unclear and S2 in the combined test-first run) become inconclusive.
 - Result (2026-12-22): confirmed. Both became inconclusive, as did S1 clear, S8 and the S1 spike's clear row; no item changed in any of them. See the corrections on [combined test-first, rung 1](../results/combined-tdd-rung1.md) and [the S1 spike](../results/spike-s1-rung1.md).
+- Change, 2026-12-22: the minimum detectable effect is stated only on the [M1 results page](../results/m1.md). The later kit checks (E5 to E7) instead set a fixed bar per story before each run, which says plainly what a run can and can't show; the report command doesn't print the effect.
 
 ## Links
 
-[0009](0009-statistics-for-small-eval-runs.md) (superseded), [0001](0001-user-stories-and-the-intervention-ladder.md), C014, C015, the stats module (`evals/lab/analysis/stats.ts`). Sign test: J. Arbuthnot, 1710, as formalised by W. J. Dixon and A. M. Mood, 1946. Tango's interval: T. Tango, 1998. Cluster-level analysis with few clusters: R. J. Hayes and L. H. Moulton, *Cluster Randomised Trials*, 2009.
+[0009](0009-statistics-for-small-eval-runs.md) (superseded), [0001](0001-user-stories-and-the-intervention-ladder.md), card C014, “‘Equivalent’ needs evidence”, card C015, “Paired tests treat repeats of an item as related”, the stats module (`evals/lab/analysis/stats.ts`). Sign test: J. Arbuthnot, 1710, as formalised by W. J. Dixon and A. M. Mood, 1946. Tango's interval: T. Tango, 1998. Cluster-level analysis with few clusters: R. J. Hayes and L. H. Moulton, *Cluster Randomised Trials*, 2009.

@@ -2,6 +2,8 @@
 
 Story A1.1 in [success.md](../../docs/success.md): I point Aperture at any repo, try it, remove it, and `git status` in that repo is clean.
 
+This is a technical check, not a behavioral spike. It has no arms and no plain-Claude-Code comparison: it asks only whether the delivery works.
+
 This is a technical check, not a behavioral one, so it has no eval items or blind labels. The question is whether a Claude Code plugin can carry Aperture's pieces, and whether installing, using and removing it leaves the repo untouched.
 
 ## The bar, set before the run
@@ -66,6 +68,6 @@ The copy-in kit keeps one real advantage: the measured instructions were measure
 ## Honest scope
 
 - Checked on Windows, Claude Code 2.1.345, with `claude -p`. I didn't test the interactive UI, resume or compact, though the docs say the hook fires for those.
-- The marker shows the hook's text reaches Claude and is followed. It does not show that the measured instructions work as well through a hook as through `CLAUDE.md`. Before relying on it, rerun one measured story (test-first, S10) with the text delivered by the hook, paired against the `CLAUDE.md` delivery.
+- The marker shows the hook's text reaches Claude and is followed. It does not show that the measured instructions work as well through a hook as through `CLAUDE.md`. Before relying on it, rerun one measured story (test-first, S10) with the text delivered by the hook, paired against the `CLAUDE.md` delivery. [E5](../E5-kit-regression/README.md) answered this: the kit's S10 result through the plugin's hook is 14 of 15, against 14 of 15 for the `CLAUDE.md` arm.
 - The prototype's skill and agent are copies of the kit's files; its `context.md` is only the marker, not the real instructions.
 - Plugin facts come from the current Claude Code docs (plugins, hooks, settings) and the CLI's own help, read on the day of the run.

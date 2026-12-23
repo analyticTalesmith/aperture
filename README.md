@@ -1,56 +1,90 @@
 # Aperture
 
-**Does anything I add to Claude Code actually help, compared with plain Claude Code?**
+Scaffolding for building software with Claude Code: rapid iteration on requirements that keep changing, sustained over the life of a project.
 
-Aperture is a toolkit for building large projects with Claude Code: instructions, skills, hooks and workflows. This repository builds it evidence first. No piece ships until a measurement shows it beats plain Claude Code on a real task.
+## What it does
 
-## Why it is built this way
+Aperture is a Claude Code plugin that gives every session a set of working standards. Each standard says what it's for and why, and Claude adapts it to the project rather than following a fixed process. Rigor scales with risk: a small edit just gets built, while risky work gets design, review and approval first.
 
-My previous version built a command line, 17 skills and 14 principles, and never compared any of it with plain Claude Code. Its first real trial stalled at the merge step. The [postmortem](docs/case-study/01-v2-postmortem.md) has the details. This version starts from the measurement.
+- **Always-on core:** asks before acting on unclear or hard-to-undo requests, works test-first, writes readable code, follows and records design decisions, keeps git to what the situation needs, and holds a safety floor (no secrets, no forced checks, nothing outside the project).
+- **Skills:** runbooks for shaping work, planning, debugging, recording decisions, keeping docs current, closing out and releasing work, and auditing a codebase.
+- **Reviewer agent:** a fresh-eyes review of one change before it's called done.
+- **Review-after-edit hook:** after Claude edits a code file, it reviews the rest of that file, so problems next to a change get noticed.
+- **Reference sheets:** the full engineering standards, review lenses, cheap checks, which documents to keep, and designing for people.
 
-## The method in three lines
+## Requirements
 
-1. Each need is written as a user story with acceptance criteria a script can check.
-2. Each story is scored on plain Claude Code first: rung 0 of an [intervention ladder](docs/decisions/0001-user-stories-and-the-intervention-ladder.md).
-3. A story gets a heavier intervention (instructions, then skills, then code, then agent workflows) only when the lighter one measurably fails.
+- [Claude Code](https://code.claude.com)
+- Node.js 24.6 or later, for the development tooling only
 
-## Status
+## Install
 
-| Milestone | What it proves | State |
-|---|---|---|
-| M0, skeleton and method | The method, records and eval lab exist and run end to end | Closed 2026-12-09 |
-| M1, calibrate | The tasks and scorers measure what they claim, on plain Claude Code | Next |
+Clone the repository, then try the plugin for one session:
 
-The full plan, with exit criteria, is in the [roadmap](docs/roadmap.md).
+```sh
+claude --plugin-dir kit/plugin
+```
 
-## What this does not show
+To install it for every session:
 
-- **One user.** I build this for myself as a solo developer ([decision 0002](docs/decisions/0002-built-for-one-user-first.md)). It shows the tool works for one person, not that it generalizes.
-- **Small samples.** Runs use my Claude subscription, so only large effects can be detected. Many comparisons will end "inconclusive", and the results say so ([decision 0014](docs/decisions/0014-compare-arms-per-item.md)).
-- **One machine.** Everything runs on one Windows developer machine. There is no hosted service.
+```sh
+claude plugin marketplace add <path to this repository>/kit
+claude plugin install aperture@aperture-kit
+```
 
-## Where things are
+Install at user scope (the default); `--scope project` and `--scope local` write into the repository you're working in.
 
-| Path | What |
+To remove it:
+
+```sh
+claude plugin uninstall aperture@aperture-kit
+claude plugin marketplace remove aperture-kit
+```
+
+For OpenAI Codex, see [kit/codex](kit/codex/README.md).
+
+## Usage
+
+The core and the hook work on their own; talk to Claude as you normally would. Skills run as `/aperture:<name>`:
+
+| Skill | What it does |
 |---|---|
-| [docs/vision.md](docs/vision.md) | Purpose, the one user, the quality attributes that matter |
-| [docs/decisions/](docs/decisions/README.md) | Every significant decision, with options, costs and how it is checked |
-| [docs/design/eval-lab.md](docs/design/eval-lab.md) | Design of the eval lab |
-| [docs/architecture/](docs/architecture/README.md) | Diagrams and the guide for writing records and diagrams |
-| [docs/case-study/](docs/case-study/00-overview.md) | The story of the build, written as it happens |
-| [evals/](evals/stories/README.md) | User stories, fixtures and the lab that scores them |
+| `adopt` | Learn a repository's workflow and docs, and ask where records should live |
+| `card` | Turn a request into a ready piece of work |
+| `cycle` | Plan and close a cycle of work |
+| `board` | Triage the inbox and recommend what to do next |
+| `spike` | Answer "can we?" with a small, time-boxed test |
+| `mvp` | Answer "should we?" and decide whether to continue |
+| `debug` | Reproduce a bug and fix its root cause |
+| `decision` | Record a decision with its options and what would reverse it |
+| `close` | Check finished work against its acceptance criteria, update docs, write the PR summary |
+| `docs` | Keep the project's living docs accurate |
+| `handoff` | Hand work to another session or person |
+| `release` | Plan a risky release with a rollback first |
+| `retro` | Look back at a cycle and propose improvements |
+| `audit-code` | Audit existing code for technical debt, correctness and maintainability |
+| `audit-architecture` | Recover a repository's design and decision history |
 
-## Running it
+[kit/README.md](kit/README.md) covers the settings snippet for approving steps in advance, and what each part is for.
 
-Requires Node 24.6 or later (TypeScript runs directly, with no build step).
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `kit/` | The plugin: core, skills, reviewer agent, hooks, reference sheets, and the Codex adapter |
+| `evals/` | The eval lab that tests the kit against plain Claude Code: stories, fixtures, scorers and runner |
+| `experiments/` | Experiments and regression checks run with the lab |
+| `docs/` | Design, architecture, decision records and results |
+| `scripts/` | The public-safety scan and the docs check |
+
+## Development
 
 ```sh
 npm install
-npm run ci:local    # everything CI runs: scan, types, lint (including unused code), tests, docs check, eval dry run
-npm run eval:dry    # what an eval run would do, without spending any model calls
+npm run ci:local    # scan, type check, lint, tests, docs check and an eval dry run
 ```
 
-A real eval run spends Claude subscription usage, so it refuses to start without `--confirm` and a session count under the cap.
+`npm run eval` runs real Claude Code sessions and uses your Claude usage, so it refuses to start without `--confirm`.
 
 ## License
 

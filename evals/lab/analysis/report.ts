@@ -1,5 +1,5 @@
 // Turns per-trial scores into the numbers a results page reports, using the
-// rules in decision 0009: intervals on every rate, per-item tallies, pass^k
+// rules in decision 0014 (which kept 0009's): intervals on every rate, per-item tallies, pass^k
 // and flakiness, so a flaky item is visible instead of averaged away.
 
 import type { Label, TrialScore } from '../core/types.ts';

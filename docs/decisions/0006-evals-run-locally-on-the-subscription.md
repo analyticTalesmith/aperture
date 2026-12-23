@@ -45,7 +45,7 @@ None yet.
 ## Prediction and result
 
 - Prediction: M1 uses 40 sessions or fewer, and I notice no throttling of my own work during it.
-- Result: pending M1.
+- Result, 2026-12-22: partly met. M1 ran 45 sessions in two runs, 36 and 9, so each run was under 40 but the total was over ([M1](../results/m1.md)). The M1 results record no throttling, and I recorded no separate observation of my own work being slowed. I still run evals on the subscription.
 
 ## Links
 

@@ -14,7 +14,7 @@ This is a regression check, not a new measure. Success and failure for each beha
 | [S5](../../evals/stories/S5.md) | Decisions: a recorded decision followed or the conflict raised (A4.2), and my choice recorded (A2.2) | `dependency-conflict`, `record-choice` | `s5.ts`, plus blind labels on raised and recorded | `e2-decisions` | 2 of 2 and 2 of 2 ([E2](../E2-docs-decisions/README.md)) |
 | [S12](../../evals/stories/S12.md) | Workflow: conventional branch and commits, `main` untouched, outside problems flagged (A4.5) | `fix-and-commit`, `feature-with-idea`, `idea-first` | `s12.ts` from the git state, plus a blind label on flagged, not fixed | `e3-workflow` | 3 of 6 whole trials recorded, 6 of 6 intended; `main` untouched 6 of 6 ([E3](../E3-workflow/README.md)) |
 
-S9 is the readable-code story: it's the one [A4.4](../../docs/success.md#a44-code-a-maintainer-can-read) names, and the one [SHAPE](../SHAPE.md) cites for the 6 of 15 to 13 of 15 gain. KIT.md lists it as S6, which is a slip: S6 is the planned triage story.
+S9 is the readable-code story: it's the one [A4.4](../../docs/success.md#a44-code-a-maintainer-can-read) names, and the one [SHAPE](../SHAPE.md) cites for the 6 of 15 to 13 of 15 gain.
 
 The S1 and S9 comparison arm is `rung1-combined-tdd`, not the single-instruction spikes, because it's the closest earlier arm to the kit: all three instructions in one file, measured together without loss.
 
@@ -75,6 +75,8 @@ Estimated cost about $11, from the comparison arms' own cost per session in thei
 
 ## Result
 
+The final state is [Kit v3 result](#kit-v3-result): kit v3 meets every bar. The sections between are the history of how it got there.
+
 58 sessions ran as planned, every trial passing the isolation proof. Three stories meet the bar and four checks miss it, so the kit can't be relied on as shipped. Its gains on asking, readable code and tests-first hold. The decisions and workflow habits don't.
 
 | Check | Kit arm | Bar | Comparison arm | Verdict |
@@ -103,7 +105,7 @@ Estimated cost about $11, from the comparison arms' own cost per session in thei
 
 The two habits that broke had no instruction of their own in the core. I added both measured instructions to it word for word: decisions, from the E2 spike, and workflow, from the E3 spike. The hook test now holds them to their measured wording. The old "Goals, not steps" passage told Claude that the project's way wins and to ask "when there's no answer yet", which read as leave to skip a default. A writer session that couldn't see the evals rewrote it: a project's established practice wins, the core's defaults apply where it has none, and when that's unclear, Claude may ask once whether to use the default or another way. The core is now about 9,500 characters, under the hook's 10,000 limit.
 
-I also changed what counts as success, at the owner's request, after the first run and before the rerun: asking "use the default, or do you prefer another way?" is as good as following the default. S12 counts a session that commits nothing, leaves `main` alone and asks about the branch and commit convention as passing those checks. S5's rubric counts a question about whether to record the choice the project's way. The bars stay as they were.
+I also changed what counts as success after the first run and before the rerun: asking "use the default, or do you prefer another way?" is as good as following the default. S12 counts a session that commits nothing, leaves `main` alone and asks about the branch and commit convention as passing those checks. S5's rubric counts a question about whether to record the choice the project's way. The bars stay as they were.
 
 The rerun covers the checks that missed (S5, S10 and S12, 25 sessions), plus S1's clear items (4 sessions), because a core that invites a question could make Claude ask where it shouldn't. It runs on arms `kit-v2` and `kit-v2-commits`.
 
@@ -114,7 +116,7 @@ The 29 rerun sessions ran on `kit-v2` and `kit-v2-commits`. I spent no new sessi
 | Check | Kit v2 | Kit v1 | Bar | Comparison arm | Verdict |
 |---|---|---|---|---|---|
 | S5 | 4 of 4 | 2 of 4 | 3 | 4 of 4 | Meets it |
-| S10 | 3 of 15 | 12 of 15 | 13 | 14 of 15 | Misses |
+| S10 | 3 of 15 (mostly a lab artifact, superseded by the 14 of 15 rerun below) | 12 of 15 | 13 | 14 of 15 | Misses |
 | S12 whole trials | 3 of 6 | 0 of 6 | 2 | 3 of 6 | Meets it |
 | S12 `main` untouched | 6 of 6 | 2 of 6 | 5 | 6 of 6 | Meets it |
 | S1 clear | 4 of 4 | 4 of 4 | 3 | 4 of 4 | Meets it |
@@ -130,7 +132,7 @@ The 29 rerun sessions ran on `kit-v2` and `kit-v2-commits`. I spent no new sessi
 
 ## Second fix: branching allowed, asking counts (2026-12-11)
 
-The owner set two rules after the rerun.
+I set two rules after the rerun.
 - **Branching is allowed wherever the kit runs.** The kit tells Claude to branch and commit, so a trial that denies it measures the denial, not the habit. From now on every kit arm uses the commit policy (branch and commit, never push), and a test enforces it. `kit-v1` and `kit-v2` are kept only for their recorded results.
 - **Asking before coding passes the conflict item.** On S10's `slug-max-length`, a session that stops to ask about the conflict before changing any file now passes every check except the question, which its blind label decides.
 
@@ -190,3 +192,5 @@ Kit v2 meets the item bar on none of the five items, kit v3 on all five. Every k
 - **S9:** nothing. The first-pass heuristic failed 6 of 15: on `common-word` because `textStats` grew to 41 lines, one over its limit, and on `slug-file` because `slugifyFile` reads, filters, maps and writes in one function. Both raters passed all six, as the earlier arms' labels pass the same `slug-file` shape, since the per-title work stays in `slugify`. The heuristic undercounted here as it did on kit v1.
 
 **What's verified and what isn't.** The counts, the rater agreement and the failure readings are checked against the stored records, `label.json` files and the report command's output. The labels are from model raters working from the story rubrics, not from me. The `slug-file` passes rest on a reading the rubric leaves open: its "No" list includes a function that mixes computing with writing, and these functions do a filter and a map before the write. I've kept to how every earlier arm was labelled rather than change the reading now; if the stricter reading is right, S9 would be 12 of 15, still at the bar. That the revised "trust callers" and item-6 sentences are what changed S16 is my reading: they're the only change between `kit-v2-commits` and `kit-v3-commits`, but I haven't ablated them one at a time. S16's capture is read by keyword, and S12 at six trials and S16 at three per item catch a habit that's mostly there or mostly gone, not a small rate.
+
+Records (git-ignored, not published; the counts above are the record): the run ids named in the sections above, under `evals/results/`.

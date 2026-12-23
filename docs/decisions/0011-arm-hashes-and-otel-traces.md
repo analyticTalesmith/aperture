@@ -52,8 +52,9 @@ None yet.
 ## Prediction and result
 
 - Prediction: in M1, no trial is refused for drift, and at least one failure is diagnosed from its trace alone, without opening the transcript.
-- Result: pending M1. Format check, 2026-12-09: Jaeger 2.23 accepted the traces of all four stored trials over OTLP/HTTP with no rejected spans; its query API returned every span, attribute and error intact, with no content; its GenAI view recognised the agent, model-call and tool-call spans by type.
+- Result, 2026-12-22: not tested. All 45 M1 trials passed the isolation proof ([M1](../results/m1.md)), but I did not record a drift refusal or a failure diagnosed from its trace alone. The trace format check below still stands.
+- Format check, 2026-12-09: Jaeger 2.23 accepted the traces of all four stored trials over OTLP/HTTP with no rejected spans; its query API returned every span, attribute and error intact, with no content; its GenAI view recognised the agent, model-call and tool-call spans by type.
 
 ## Links
 
-[0009](0009-statistics-for-small-eval-runs.md), [0010](0010-eval-isolation.md), [eval-lab design](../design/eval-lab.md). OpenTelemetry GenAI semantic conventions: github.com/open-telemetry/semantic-conventions-genai.
+[0014](0014-compare-arms-per-item.md), [0010](0010-eval-isolation.md), [eval-lab design](../design/eval-lab.md). OpenTelemetry GenAI semantic conventions: github.com/open-telemetry/semantic-conventions-genai.

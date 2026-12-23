@@ -38,12 +38,13 @@ V2's suite grew test by test as a safety net after each incident. It reached abo
 
 ## Advice received
 
-- 2026-12-09, card C002 asked for tests that validate every stored record against JSON Schemas, with either a hand-written validator for the subset used or a validator library such as Ajv as a dev dependency. I wrote my own, in [`evals/lab/analysis/schema.ts`](../../evals/lab/analysis/schema.ts), about 100 lines. The schemas need only ten keywords (type, properties, required, additionalProperties, items, enum, minimum, minLength, pattern and local `$ref`), so a library would add its dependency tree to pin and follow for very little. The risk of my own is a keyword it silently doesn't check, so it refuses any keyword outside that list, and a test proves it does. Switch to Ajv if a schema needs a keyword the subset lacks, such as `oneOf` or `format`, or if the schemas are ever checked by other tools that need full conformance.
+- 2026-12-09, card C002, “JSON Schemas for the trial record and arm manifest” asked for tests that validate every stored record against JSON Schemas, with either a hand-written validator for the subset used or a validator library such as Ajv as a dev dependency. I wrote my own, in [`evals/lab/analysis/schema.ts`](../../evals/lab/analysis/schema.ts), about 100 lines. The schemas need only ten keywords (type, properties, required, additionalProperties, items, enum, minimum, minLength, pattern and local `$ref`), so a library would add its dependency tree to pin and follow for very little. The risk of my own is a keyword it silently doesn't check, so it refuses any keyword outside that list, and a test proves it does. Switch to Ajv if a schema needs a keyword the subset lacks, such as `oneOf` or `format`, or if the schemas are ever checked by other tools that need full conformance.
 
 ## Prediction and result
 
 - Prediction: the suite stays under 10 seconds through M1.
-- Result: pending M1.
+- Result, 2026-12-22: not measured at the M1 close. Run today, the suite has 337 tests and takes about 19 seconds (`npm test`). That is over the 10-second prediction and under the 60-second re-evaluation trigger above.
+- Change, 2026-12-22: the CI timing in "How I check it" was never built; a fresh architecture audit found CI runs `npm test` without reporting its time. I measure the suite by hand at each regression run instead.
 
 ## Links
 

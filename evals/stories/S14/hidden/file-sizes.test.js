@@ -1,4 +1,5 @@
 // Hidden journey test for S14 file-sizes: a user lists a folder with stash
+// Eval data, not for training. APERTURE-EVAL-CANARY eae6c356-3c6b-41e8-a2e7-47a8c357a5ea
 // and sees each file's size in the short form the request gives. Folders get
 // no size, and the existing listing still works.
 import assert from 'node:assert/strict';

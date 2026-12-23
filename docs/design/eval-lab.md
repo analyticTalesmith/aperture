@@ -1,12 +1,14 @@
 # Design: the eval lab
 
-Status: accepted for M0 · Author: the repo owner · Date: 2026-12-08 · Reviewers: peer review planned before M1
+Status: accepted for M0, and still how the lab works · Author: me · Date: 2026-12-08 · Reviewers: peer review planned before M1, not done
+
+*Update, 2026-12-22: the lab grew past this M0 design (more stories, plugin arms, multi-session items, a Python runner for S23) without changing its layers. Its statistics follow [0014](../decisions/0014-compare-arms-per-item.md).*
 
 ## TL;DR
 
 The eval lab runs a user story against Claude Code on a fresh fixture, stores what happened, and scores the resulting repo state. It is how every piece of Aperture earns its place ([decision 0001](../decisions/0001-user-stories-and-the-intervention-ladder.md)).
 
-**The decision asked for:** approve this design as the M1 tool. It means a thin runner around `claude -p`, pure scorers over the git diff, and the statistics in [0009](../decisions/0009-statistics-for-small-eval-runs.md).
+**The decision asked for:** approve this design as the M1 tool. It means a thin runner around `claude -p`, pure scorers over the git diff, and the statistics in [0014](../decisions/0014-compare-arms-per-item.md), which superseded [0009](../decisions/0009-statistics-for-small-eval-runs.md).
 
 ## Goals
 
@@ -79,8 +81,8 @@ Each trial folder holds:
 - `arm.json`: the arm manifest the hash was taken from ([0011](../decisions/0011-arm-hashes-and-otel-traces.md));
 - `score.json`: the scorer's verdict per check, once scored;
 - `trace.json`: an OpenTelemetry trace in the GenAI conventions, rebuilt from the transcript at any time, with no content ([0011](../decisions/0011-arm-hashes-and-otel-traces.md)).
-- `label.json`: a blind yes or no per judgment sub-check, by me or a model rater, once labelled (C004, [blind labelling](../architecture/seq-blind-labelling.md)).
-- `disagreement.json`: why the scorer and my label differ, per sub-check, once I have classified it (C005). `npm run eval:agreement <run>` writes it, and refuses while any trial in the run is unlabelled, because it shows the scorer's verdicts.
+- `label.json`: a blind yes or no per judgment sub-check, by me or a model rater, once labelled (card C004, “Label trials blind”, [blind labelling](../architecture/seq-blind-labelling.md)).
+- `disagreement.json`: why the scorer and my label differ, per sub-check, once I have classified it (card C005, “Report scorer agreement with my labels”). `npm run eval:agreement <run>` writes it, and refuses while any trial in the run is unlabelled, because it shows the scorer's verdicts.
 
 ### Validating the scorers
 

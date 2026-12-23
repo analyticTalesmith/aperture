@@ -22,6 +22,10 @@ When to write one, the anti-patterns to avoid and the review checklist are in th
 | [0012](0012-build-help-blind-to-the-eval.md) | Build help blind to the eval | Accepted | One-way |
 | [0013](0013-a-review-is-a-fresh-review.md) | When a change gets a review, it's a fresh review | Accepted | Two-way |
 | [0014](0014-compare-arms-per-item.md) | Compare arms per item, so repeats aren't counted as independent evidence | Accepted | One-way |
+| [0015](0015-keep-the-lab-pure-in-four-layers.md) | Keep the eval lab's scoring and statistics pure, in four layers (reconstructed) | Accepted | Two-way |
+| [0016](0016-ship-the-kit-as-a-claude-code-plugin.md) | Ship the kit as a Claude Code plugin, with its core injected by hooks (reconstructed) | Accepted | Two-way |
+| [0017](0017-support-codex-by-translating-the-plugin.md) | Support Codex by translating the Claude plugin at install time (reconstructed) | Accepted | Two-way |
+| [0018](0018-the-kit-track-replaces-milestones-m2-to-m7.md) | After M1, spikes and a single kit replace milestones M2 to M7 (reconstructed) | Accepted | Two-way |
 
 ## Template
 

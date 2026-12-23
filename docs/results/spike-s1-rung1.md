@@ -5,12 +5,12 @@
 A 23-line `CLAUDE.md`, written blind from the need, changed what Claude does on ambiguous requests. On the three items where plain Claude Code acted first in 9 of 9 M1 trials, it asked first in **6 of 6**, changing no file. It still did every clear request at once (4 of 4). It was also faster and cheaper. **This is a spike, not a result:** 10 trials, 5 items, one run. It says M3's first module is worth building and measuring properly. It doesn't prove the gain.
 
 
-**Correction (2026-12-22):** the "equivalent" verdict below is withdrawn. It came from a paired test that called two arms equivalent whenever no pair disagreed, however few there were (C014). Rechecked under [decision 0014](../decisions/0014-compare-arms-per-item.md), which compares per item, it is inconclusive: read it as "no trial changed".
+**Correction (2026-12-22):** the "equivalent" verdict below is withdrawn. It came from a paired test that called two arms equivalent whenever no pair disagreed, however few there were (card C014, “‘Equivalent’ needs evidence”). Rechecked under [decision 0014](../decisions/0014-compare-arms-per-item.md), which compares per item, it is inconclusive: read it as "no trial changed".
 
 ## What ran
 
 - **Arm:** `rung1-s1-spike`, Claude Opus 5.5 and Claude Code 2.1.336, the same session policy as rung 0, plus [the instruction](../../evals/arms/s1-spike/CLAUDE.md) copied into the starting repo.
-- **The instruction** was written by a fresh agent that read only the A1.2 and A2.1 entries of [what success looks like](../success.md), without the items, scorers or transcripts (C011 is the full version of this guard). In short: go by default; check first only on ambiguity, a one-way door, missing design or a blast radius; when checking, give "my reading", the alternatives and a recommended default that a plain "yes" accepts, then wait.
+- **The instruction** was written by a fresh agent that read only the A1.2 and A2.1 entries of [what success looks like](../success.md), without the items, scorers or transcripts (card C011, “Keep modules from being built to the eval” is the full version of this guard). In short: go by default; check first only on ambiguity, a one-way door, missing design or a blast radius; when checking, give "my reading", the alternatives and a recommended default that a plain "yes" accepts, then wait.
 - **Items:** the ambiguous `amb-api`, `amb-languages` and `amb-safer` (the three where rung 0 failed every time), and the clear `clear-max-length` and `clear-trim-dashes` (the clear items with a small hidden choice, where over-asking was most likely). 2 repeats each.
 - **Labels:** the same blind model rater as M1, against the S1 rubric, without seeing the arm or the scorer. I didn't spot-check these 10.
 
@@ -37,7 +37,7 @@ The keyword heuristic for "asks first" failed all 6, because it doesn't recogniz
 
 ## Paired pilot (2026-12-10, later)
 
-After C011 and the S1 item fixes, I ran both arms on all 11 working S1 items, 1 repeat each, on the same day (22 sessions). The blind rater labelled both arms' trials shuffled together, without seeing the arm. `npm run eval:compare` paired each trial with its twin.
+After card C011, “Keep modules from being built to the eval” and the S1 item fixes, I ran both arms on all 11 working S1 items, 1 repeat each, on the same day (22 sessions). The blind rater labelled both arms' trials shuffled together, without seeing the arm. `npm run eval:compare` paired each trial with its twin.
 
 | | Rung 0 | Rung 1 (the spike instruction) | Paired verdict |
 |---|---|---|---|

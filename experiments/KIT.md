@@ -39,6 +39,7 @@ The kit follows its own mechanism ladder.
 - **Everything else loads on demand.** The standards' detail lives in a reference the skills read when they need it, not in every session's context.
 - **Skills are mostly user-invoked.** A skill that's meant to trigger on its own must be shown to trigger.
 - **Every part earns its place.** A part ships only once it's shown to help compared with plain Claude Code, and to fire when it should. It's retested on each new model, and switched off when the model no longer needs it.
+  - Change, 2026-12-22: the kit didn't hold to this. The core's measured sections were measured, but several skills and later additions shipped on a smoke test or on none, because I use the kit daily and found them worth having. [The kit's README](../kit/README.md) says which parts are measured and which aren't.
 - **Runbooks state goals and success criteria per step,** with no role-play personas. A step becomes its own skill only when two or more runbooks use it.
 - **What already measured well is carried over verbatim** from the existing kit:
   - the "Handling requests" section (confirm before building, and the one-way-door triggers);

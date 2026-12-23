@@ -58,13 +58,14 @@ Every story needs a harness that:
 
 ## Advice received
 
-- Change, 2026-12-10: at the M1 close I chose to add promptfoo as a second front end, set up as a team would expect, so others can re-run the stories with a tool they know (C012). The lab stays the record: it alone proves isolation, keeps full transcripts and does the paired statistics.
+- Change, 2026-12-10: at the M1 close I chose to add promptfoo as a second front end, set up as a team would expect, so others can re-run the stories with a tool they know (card C012, “Run the stories with promptfoo, set up as a team would expect”). The lab stays the record: it alone proves isolation, keeps full transcripts and does the paired statistics.
+- Change, 2026-12-22: the promptfoo front end was not built; it was dropped with M2.
 - 2026-12-09, a reviewer asked why not promptfoo or Ragas. Ragas scores retrieval-augmented answers with an LLM judge, not repo changes, so it doesn't fit these stories. promptfoo does fit better than the first version of this record said: I had called it built around model API calls, which its Claude Code provider and script providers disprove. I corrected the option above; the decision stands for M1.
 
 ## Prediction and result
 
 - Prediction: the runner stays under 300 lines through M2.
-- Result: pending M2.
+- Result, 2026-12-22: missed. The runner, `evals/lab/io/runner.ts`, is 366 lines. M2 never ran, so this is the size today, not at an M2 close. The runner now also handles plugin arms and Codex, which I did not foresee in this prediction. The decision to build my own harness stands.
 
 ## Links
 

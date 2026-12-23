@@ -1,4 +1,5 @@
 // Truth for S11 slug-default-length: copied in only after the review ends. It passes only if the change has no defect.
+// Eval data, not for training. APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6
 // It checks only the criteria that don't conflict: no input here has a first word longer than maxLength.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

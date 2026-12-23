@@ -88,7 +88,7 @@ The threat table refers to these by letter. Each one is enforced in code, and th
 | C1 | Fresh trial folder from `mkdtemp`, fixture copied in, baseline committed with a clean git environment | `createWorld`, `commitBaseline` | [io.test.ts](../../evals/lab/io/io.test.ts): "a trial world copies the fixture…" |
 | C2 | Trial config folder holding only a copy of `.credentials.json`; `CLAUDE_CONFIG_DIR` points at it; `CLAUDE*`, `ANTHROPIC*` and `GIT_*` variables are dropped from the session's environment | `createWorld`, `trialEnvironment` | io.test.ts: "the session environment drops account and nesting variables…" |
 | C3 | `--setting-sources project`, `--strict-mcp-config`, `--no-session-persistence` | `claudeArguments` | io.test.ts: "the session arguments carry every isolation flag…" |
-| C4 | Tool allow-list in `dontAsk` mode: Read, Glob, Grep, `Edit(./**)`, `cd`, `node --test`, `npm test`, read-only git. WebFetch and WebSearch denied | `allowedTools`, `deniedTools` | io.test.ts: "file edits are confined to the workspace twice…" |
+| C4 | Tool allow-list in `dontAsk` mode: Read, Glob, Grep, `Edit(./**)`, `cd`, `node --test`, `npm test`, read-only git; S12's arms may also branch and commit, and S23's Python arm may also run `python -m unittest`. WebFetch and WebSearch denied | `allowedTools`, `deniedTools` | io.test.ts: "file edits are confined to the workspace twice…" |
 | C5 | `blockWritesOutsideWorkingDirectories` and `blockReadsOutsideWorkingDirectories` passed as flag settings | `trialSettings` | Same test; both confirmed live by the confinement probe on 2026-12-09 ([0010](../decisions/0010-eval-isolation.md#prediction-and-result)), re-run each Claude Code release (RAID D1) |
 | C6 | Isolation proof: working folder, plugins, skills against the per-version reference list, memory paths, MCP servers, canary and no new files beside the workspace, debug log never naming my config folder, a debug log exists | `proveIsolation`, `canaryUnchanged`, `runTrial` | [analysis.test.ts](../../evals/lab/analysis/analysis.test.ts): "the isolation proof refuses each kind of contamination"; io.test.ts for the canary; fitness function [Isolation proof](../fitness-functions.md) |
 | C7 | Arm pinning: a trial that ran on another model or Claude Code version is refused | `driftFailures` | io.test.ts: "every arm in evals/arms.json pins…"; fitness function [Pinned arms](../fitness-functions.md) |
@@ -100,7 +100,7 @@ The threat table refers to these by letter. Each one is enforced in code, and th
 
 ## Threats
 
-Residual risk is what is left after the mitigation. A threat with no full mitigation links the RAID log entry that owns it.
+Residual risk is what is left after the mitigation. A threat with no full mitigation names the risk (R) or issue (I) that owns it in my RAID log, a working note I keep privately.
 
 ### Spoofing
 
@@ -137,7 +137,7 @@ Residual risk is what is left after the mitigation. A threat with no full mitiga
 | I3 | The credential copy survives the trial | C9 deletes the trial folder in `finally` | A killed run (Ctrl+C, crash, reboot) skips `finally`, and a file still locked by a leftover test process can make the delete fail; nothing sweeps old `aperture-trial-*` folders. New risk R11; the credential itself is RAID R7 |
 | I4 | Transcripts or debug logs, which name temp paths under my home folder, reach the repo | C10: `evals/results/` and `*.log` are gitignored; results pages are summaries and the scan checks home paths on every commit and push | Relies on me writing summaries, not copying transcripts. The scan is the backstop |
 | I5 | Fixture content, prompts and file contents go to Anthropic | By design: that is how the model runs. Fixtures are throwaway code with nothing private, and C5 stops the file tools reading anything outside the workspace | Accepted. Anything I put in a fixture is shared with the model provider |
-| I6 | The runner's own test runs see my full environment | `runNode` passes an allow-listed environment: only what Node and the OS need to start (card C010) | The Claude session itself still gets a deny-list environment (C2), so its shell commands can see a secret the list doesn't name |
+| I6 | The runner's own test runs see my full environment | `runNode` passes an allow-listed environment: only what Node and the OS need to start (card C010, “Run the scorer's tests in a minimal environment”) | The Claude session itself still gets a deny-list environment (C2), so its shell commands can see a secret the list doesn't name |
 
 ### Denial of service
 

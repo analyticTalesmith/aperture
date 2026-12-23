@@ -1,6 +1,6 @@
 # Work model
 
-How work is planned and tracked, both for this repo and for the skills Aperture will offer. Each part is a hypothesis: it stays in the product only if the evals show it helps ([decision 0001](decisions/0001-user-stories-and-the-intervention-ladder.md)). The life cycle is drawn in [state-card.md](architecture/state-card.md).
+How work is planned and tracked, both for this repo and for the kit's skills. This repo's own board was a private working tool, and it is not published. The product form of these ideas is the kit's `board` and `card` skills ([kit/](../kit/README.md)), which adapt to each project. The board columns, the work-in-progress limit, the handoff packet and the adapters below describe my working model, not a shipped feature. Each part is a hypothesis: it stays in the product only if the evals show it helps ([decision 0001](decisions/0001-user-stories-and-the-intervention-ladder.md)). The life cycle is drawn in [state-card.md](architecture/state-card.md).
 
 ## Intake and triage
 
@@ -49,7 +49,7 @@ When Claude notices a bug or debt in the middle of a task, it writes a ticket an
   - **Spike:** time-boxed; its output is a decision.
   - **Audit** (security, debt, refactor or red team): its output is tickets.
 - The Definitions of Ready and Done are short checklists in the templates, not program gates.
-- **Review** is done by someone other than the builder, against criteria written before the build. The reviewer sees only the diff and the acceptance criteria, not the builder's reasoning, so it judges the result rather than being persuaded by the story of how it was made.
+- **Review**, when a change gets one, is a fresh review ([decision 0013](decisions/0013-a-review-is-a-fresh-review.md)): a new session with no memory of the build, given the card and the change, never the builder's conversation. It judges the result rather than being persuaded by the story of how it was made. It is optional and chosen by risk; I haven't made it mandatory at any level.
 
 ## Limits
 
@@ -69,6 +69,6 @@ I watch how often I approve and how long each approval takes, so prompts don't t
 
 ## Storage
 
-Cards are local Markdown files by default, reached through one board interface, so a tracker such as GitHub Issues can be added later as an adapter ([decision 0002](decisions/0002-built-for-one-user-first.md)). Where short-lived records live is an open question in the parking lot.
+Cards are local Markdown files by default, reached through one board interface, so a tracker such as GitHub Issues can be added later as an adapter ([decision 0002](decisions/0002-built-for-one-user-first.md)). Where short-lived records live is decided per project: the kit's `adopt` skill asks the user which records stay private and which are committed.
 
-This repo's own work is tracked on a Markdown board from M1 onward, using the card template and the runbook [from epic to cards](runbooks/splitting-work.md). Planning starts from the [story map](story-map.md).
+This repo's own work was tracked on a Markdown board from M1 onward, using the card template and the runbook [from epic to cards](runbooks/splitting-work.md). Planning starts from the [story map](story-map.md). The board, its cards, the card template, the parking lot and the RAID log were working notes, so they aren't in the public repo; where a doc cites a card, such as card C011, its title says what the card covered.

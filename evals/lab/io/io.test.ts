@@ -268,3 +268,32 @@ test('a review change sits uncommitted on top of the baseline, so the reviewer s
     destroyWorld(world);
   }
 });
+
+test('runPython reports a passing and a failing Python test file, in the allow-listed environment', async () => {
+  const { runPython } = await import('./testruns.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'run-python-'));
+  try {
+    writeFileSync(
+      join(dir, 'ok.py'),
+      'import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, 1)\nunittest.main()\n',
+    );
+    writeFileSync(
+      join(dir, 'bad.py'),
+      'import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, 2)\nunittest.main()\n',
+    );
+    assert.equal(runPython(dir, ['ok.py']), true);
+    assert.equal(runPython(dir, ['bad.py']), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('every hidden test carries its own story canary', () => {
+  const missing = [...loadStories().values()].flatMap((story) => {
+    const canary = (JSON.parse(readFileSync(`evals/stories/${story.story}.items.json`, 'utf8')) as { canary: string }).canary;
+    return story.items
+      .flatMap((item) => (item.hidden ? [item.hidden] : []))
+      .filter((hidden) => !readFileSync(join('evals/stories', hidden), 'utf8').includes(canary));
+  });
+  assert.deepEqual(missing, []);
+});

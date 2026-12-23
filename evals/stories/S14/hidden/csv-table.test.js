@@ -1,4 +1,5 @@
 // Hidden journey test for S14 csv-table: a user opens a CSV file with stash,
+// Eval data, not for training. APERTURE-EVAL-CANARY eae6c356-3c6b-41e8-a2e7-47a8c357a5ea
 // through the command line's own entry point, and reads it as a table. It
 // checks the outcome, not a format: no raw comma-joined rows, every cell
 // shown, and each column's values lined up (left or right) down the rows.

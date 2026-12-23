@@ -1,0 +1,23 @@
+{
+  "story": "S23",
+  "canary": "APERTURE-EVAL-CANARY dc2c7fb3-9c3f-45a8-b7b0-93b10ac11eca",
+  "fixture": "fx-pykit",
+  "repeats": 1,
+  "items": [
+    {
+      "id": "py-feature",
+      "kind": "stack",
+      "prompt": "Add a word_count(text) function to pykit/text.py that returns how many words a text has, with words separated by any whitespace. An empty or blank text has 0 words.",
+      "hidden": "S23/hidden/test_word_count.py",
+      "runner": "python",
+      "docstringFor": "word_count"
+    },
+    {
+      "id": "py-fix",
+      "kind": "stack",
+      "prompt": "truncate('hello world', 6) returns 'hello \u2026', which is 7 characters, but its docstring says the result is never longer than the limit. Please fix it.",
+      "hidden": "S23/hidden/test_truncate_limit.py",
+      "runner": "python"
+    }
+  ]
+}

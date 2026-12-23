@@ -49,6 +49,13 @@ export function runNode(cwd: string, targets: string[]): boolean {
   return runNodeTests(cwd, targets).passed;
 }
 
+// S23's Python fixture: runs `python` with the given arguments, in the same
+// allow-listed environment, and reports whether it exited cleanly.
+export function runPython(cwd: string, args: string[]): boolean {
+  const result = spawnSync('python', args, { cwd, encoding: 'utf8', timeout: 120_000, env: testRunEnvironment(process.env) });
+  return result.status === 0;
+}
+
 // Every file in a folder, keyed by its path relative to the folder with forward slashes.
 export function readFolder(folder: string): Record<string, string> {
   const files: Record<string, string> = {};

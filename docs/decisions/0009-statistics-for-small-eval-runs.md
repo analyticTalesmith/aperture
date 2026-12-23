@@ -1,6 +1,8 @@
 # 0009. Fix the statistics before any eval runs
 
 Status: superseded by 0014
+
+> Superseded by [0014](0014-compare-arms-per-item.md), which compares arms per item. The body below is kept unchanged for history.
 Date: 2026-12-08 · Revisit when: M1 closes, with its flakiness and per-item results · Confidence: medium
 Door: one-way
 
@@ -57,7 +59,7 @@ None yet.
 ## Prediction and result
 
 - Prediction: in M1, at least one S1 item is flaky (mixed results across its three runs).
-- Result: pending M1.
+- Result, 2026-12-22: met. On S1's ambiguous items, "make slugify faster" passed 1 of 3, a mixed result, so at least one item was flaky ([M1](../results/m1.md)).
 
 ## Links
 

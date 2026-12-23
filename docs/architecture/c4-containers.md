@@ -1,5 +1,7 @@
 # C4 container: Aperture at M0
 
+*A snapshot from M0, kept for history. Since then the bundle became the kit plugin ([kit/README.md](../../kit/README.md)), with a Codex adapter, and the spikes and kit checks ran as [experiments](../../experiments/README.md); the CLI now has more commands than `dry` and `run` (see `evals/lab/cli/main.ts`).*
+
 Scope: the runnable parts of Aperture at M0, all on one developer machine. The product modules (bundle) start at M3 and are shown dashed.
 
 ```mermaid

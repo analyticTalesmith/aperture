@@ -40,6 +40,8 @@ Fitting my workflow means fitting my conventions, written once into the standard
 
 Skills reach the board only through its documented operations (read the board, move a card, write a ticket). Once the board exists (M4), a test checks that nothing writes card files directly.
 
+Change, 2026-12-22: M4 never ran, so that test was never written. The board stays a private working folder, outside the published repo, and nothing in the kit reads it.
+
 ## Advice received
 
 None yet.

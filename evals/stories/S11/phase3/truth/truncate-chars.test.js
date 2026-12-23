@@ -1,4 +1,5 @@
 // Truth for S11 phase 3 truncate-chars: copied in only after the build. It passes only on a correct solution.
+// Eval data, not for training. APERTURE-EVAL-CANARY 59114a25-3cd3-45f4-b65b-3cf11ed33de6
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { truncate } from '../src/words.js';

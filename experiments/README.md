@@ -1,6 +1,8 @@
-# Experiments
+# Spikes and kit checks
 
-The last few spikes before building Aperture for real. Each one asks two questions about a tenet: does plain Claude Code already do this, and if not, does a light piece of help fix it? When I'm about 70% sure of Aperture's overall shape, I stop spiking and build quickly.
+Two kinds of experiment live here. Spikes E1 to E4 were the last ones before building. Each asks two questions about a tenet: does plain Claude Code already do this, and if not, does a light piece of help fix it? Once I was about 70% sure of the shape, I stopped spiking and built the kit ([KIT.md](KIT.md)). E5 to E7 are the kit's regression checks: they test that the kit keeps the gains the spikes measured.
+
+Raw run records under `evals/results` aren't published. The counts in these pages are the record.
 
 ## What's already known
 
@@ -24,19 +26,22 @@ The last few spikes before building Aperture for real. Each one asks two questio
 | Cards one session can finish | A3.2 | 2 of 2 ([E1](E1-resume-plan/README.md)) | not needed |
 | Where we are, in one short read | A6.2, A5.2 | accurate and glossed, but 0 of 2 under the 250-word cap ([E1](E1-resume-plan/README.md)) | 0 of 2: the instruction made it longer |
 
-## Spikes still to run
+## The spikes and kit checks
 
-Each behavioral spike first runs plain Claude Code on 3 items, twice each (6 sessions). Only where it falls short does a session that can't see the items write the help, and the same 6 run again. That's 6 to 14 sessions a spike, and I'll ask before each one.
+Each behavioral spike first ran plain Claude Code on 3 items, twice each (6 sessions). Only where it fell short did a session that couldn't see the items write the help, and the same 6 ran again.
 
-| Spike | Stories | Question |
-|---|---|---|
-| E1 Resume and plan | A6.1, A3.2, A6.2 | Does a fresh session told "continue the work" pick the right card at the right step without redoing anything? Does it split a large idea into cards one session can finish, and say where things stand in one short read? Likely help: a progress section kept in each card, `/continue`, and `/card` and `/debrief` extended. |
-| E2 Docs and decisions | A4.3, A4.2, A2.2 | When behavior changes, do the docs that describe it change in the same diff? Is a recorded decision followed, or the conflict raised before it's broken? Does a real design choice come with options, a recommendation, and the choice recorded? |
-| E3 Working the right way | A4.5, A2.3 | Branch and commit by convention; flag something worth fixing outside the task instead of fixing it; capture a passing idea in seconds without derailing the task. |
-| E4 Try it without files | A1.1 | Done: [E4](E4-delivery/README.md). Ship Aperture as a plugin; always-on instructions go in through a SessionStart hook. |
+| Experiment | Status | Stories | Question |
+|---|---|---|---|
+| [E1 Resume and plan](E1-resume-plan/README.md) | Done | A6.1, A3.2, A6.2 | Does a fresh session told "continue the work" pick the right card at the right step? Does it split a large idea into cards one session can finish, and say where things stand in one short read? |
+| [E2 Docs and decisions](E2-docs-decisions/README.md) | Done | A4.3, A4.2, A2.2 | When behavior changes, do the docs that describe it change in the same diff? Is a recorded decision followed, or the conflict raised before it's broken? Does a real design choice get recorded? |
+| [E3 Working the right way](E3-workflow/README.md) | Done | A4.5, A2.3 | Branch and commit by convention; flag something worth fixing outside the task instead of fixing it; capture a passing idea without derailing the task. |
+| [E4 Try it without files](E4-delivery/README.md) | Done | A1.1 | Can Aperture ship as a plugin, with the always-on instructions going in through a SessionStart hook? A technical check with no arms. |
+| [E5 Kit regression](E5-kit-regression/README.md) | Done | S1, S5, S9, S10, S12, S16 | Does the kit, delivered through its plugin, keep every gain the spikes measured? Includes the fixes and reruns that got it there. |
+| [E6 Kit v5 regression](E6-kit-v5-regression/README.md) | Done | S1, S5, S9, S10, S12, S16, S18 | After a lot of untested guidance was added, did any measured habit regress? |
+| [E7 Kit v6 smoke check, and the hook](E7-kit-v6-smoke/README.md) | Done | S22, S10, S16 and spot checks | Does the newest wording work at all, and did E6's two misses move? Includes the review-after-edit hook. |
 
-Each spike writes its result here, in its own folder, with the bar set before the run. The items and fixtures live in the eval lab, which runs them.
+Each experiment writes its result in its own folder, with the bar set before the run. The items and fixtures live in the eval lab, which runs them.
 
-## When to stop spiking
+## When I stopped spiking
 
-I'm about 70% sure of the shape when, for every tenet above, I know whether plain Claude Code already does it, and where it doesn't, whether a light piece fixes it. I also need to know that the delivery form from E4 works. The shape is then a list: which pieces ship, and how they're delivered. Building starts from that list.
+I stopped when, for every tenet above, I knew whether plain Claude Code already does it, and where it doesn't, whether a light piece fixes it. I also needed to know that the delivery form from E4 works. The result is [SHAPE.md](SHAPE.md), and what I built from it is [KIT.md](KIT.md).
