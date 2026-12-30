@@ -22,6 +22,9 @@ Name the question a document answers before writing it. No question, no document
 | Something has states and illegal moves | State diagram | Living | No life cycle |
 | Data is first stored | Data model, and each field's sensitivity | Living | Nothing persists |
 | A first public endpoint, or money, personal data or a security boundary | Threat model: what crosses trust boundaries and who can call what | Living | Nothing is exposed |
+| Real users' personal data is first held | What's kept, why, how long, who sees it, and how it's deleted everywhere ([duties that come with data](systems.md)) | Living, beside the data model | No personal data |
+| Others start relying on a running service | Service level objectives, and a runbook for each alert | Living | A local tool |
+| An incident is over | Blameless postmortem: what happened, what let it happen, actions with an owner | The record is kept; its actions go on the board | Nothing reached a user and nothing was learned |
 | A decision is costly to reverse | Decision record (template below) | Living | A routine or easily undone choice; mention it in one line |
 | Visual or UI design options are explored | Proposals, directions, mockups, feedback notes | Ephemeral until one is accepted; keep why the others lost | One obvious small change |
 | A design direction or system is accepted | The system, its tokens and component docs, with each choice's reasons | Living, where the design tool or the project keeps them | A one-screen tweak |

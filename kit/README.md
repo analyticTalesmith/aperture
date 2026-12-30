@@ -19,6 +19,8 @@ A Claude Code plugin that helps Claude and you work well on long-lived software 
 - `reference/standards.md`: the full standards, read on demand.
 - `reference/lenses.md`: the audit lenses (code and architecture), each with what it guards, what to look for, industry terms and the cheapest check.
 - `reference/people.md`: designing for people (audience, a day of use, nouns and verbs in their words, cognitive load, first use to power use).
+- `reference/systems.md`: patterns by the problem they solve and what they cost, the duties that come with people's data, and running a service.
+- `reference/ai-features.md`: building features that use a model (design, safety, evals, running them).
 - `skills/<name>/SKILL.md`: one per skill.
 - `agents/reviewer.md`: the reviewer, available as `aperture:reviewer`.
 
@@ -112,5 +114,6 @@ Since then the kit has changed in the steps below. "Blind writer" means a sessio
 | 2026-12-22 | A conflict between requirements is a check-first trigger | By hand | [S10](../evals/stories/S10.md) conflict item 3 of 3 (smoke), up from 0 of 3 |
 | 2026-12-22 | `plugin/hooks/review-after-edit.mjs`: after an edit to a code file, review the rest of the file once | By hand | [S16](../evals/stories/S16.md) neighbour-function 3 of 3 (smoke), up from 0 of 3 |
 | 2026-12-22 | The kit follows a project's own stack | Not a change: a check | [S23](../evals/stories/S23.md), Python, 2 of 2 (smoke) |
+| 2026-12-30 | `plugin/reference/systems.md` and `plugin/reference/ai-features.md`, linked from the standards, the other sheets and the card, decision and mvp skills | By hand | Unmeasured |
 
 A local marketplace is read in place, so add it from a stable checkout, not a worktree that will be deleted.

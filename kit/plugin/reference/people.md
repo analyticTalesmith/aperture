@@ -10,9 +10,9 @@ Defaults for any user-facing work: a product, a feature, a view or a label. The 
 
 ## Nouns and verbs, then views and flows
 
-- **Forage for the nouns and verbs.** From the problems, the day of use and how people describe their work, list the things they deal with (nouns: an invoice, a client, a shift) and what they do with them (verbs: send, approve, reschedule). This is object-oriented UX: the nouns become the objects and views people move between, the verbs become their actions, and the relationships between nouns become navigation.
+- **Forage for the nouns and verbs.** From the problems, the day of use and how people describe their work, list the things they deal with (nouns: an invoice, a client, a shift) and what they do with them (verbs: send, approve, reschedule). This is object-oriented UX: the nouns become the objects and views people move between, the verbs become their actions, and the relationships between nouns become navigation. Note each noun's relationships (one or many), its actions and the details people look for. The same map feeds the domain model, the API's resources and commands, and any tools an agent is given, so the interface and the code describe one world.
 - **Use the audience's words.** The nouns and verbs are the words people already use, not the project's internal terms. A project's glossary is precise for the people building it (standard 3); the interface speaks the audience's language. Test each label: would someone from the audience, with no project context, know what it means and what happens when they press it? An engineer's canon on a button is a bug.
-- **Views and flows.** Decide the views the nouns need, what each shows first, and the flows that carry people through the verbs, including the empty state, errors and the way back. The story map holds these: under each activity, the stories, and with them the views, objects and flows they need.
+- **Views and flows.** Decide the views the nouns need, what each shows first, and the flows that carry people through the verbs, including the states beyond the usual one (empty, loading, error, not permitted, and offline or still syncing where that can happen) and the way back. The story map holds these: under each activity, the stories, and with them the views, objects and flows they need.
 
 ## Cognitive load
 

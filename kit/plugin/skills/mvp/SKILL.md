@@ -35,7 +35,7 @@ An MVP (minimum viable product) answers "should we?": whether real users get eno
 
 *Goal:* the least that can produce real evidence of value.
 *Thinking:* divergent options, from conversation and a mock-up to a hand-run service to a thin working slice; converge on the cheapest that yields the evidence. Walking skeleton only if the risk is in how parts connect.
-*Figure out:* what's built, what's faked, who tries it and how we'll observe, and what must still hold even in an MVP: the floor (standard 18), real user data handled safely, and honest labels on what's unverified.
+*Figure out:* what's built, what's faked, who tries it and how we'll observe, and what must still hold even in an MVP: the floor (standard 18), real user data handled safely ([its duties](../../reference/systems.md)), and honest labels on what's unverified.
 *Branches:* if the smallest test needs real data, money or security, treat that part as high risk (standard 17) and stop for the user's approval.
 
 ### 4. Run and read the result

@@ -2,7 +2,7 @@
 
 The lenses the two audit skills use: `audit-code` (lenses 1 to 20, technical correctness and hygiene) and `audit-architecture` (lenses 21 to 30, plus the pattern inventory, for recovering how the repo is designed and why). Each lens names what it guards, what to look for, the industry terms to search and teach by, and the cheapest way to check it. They apply to any stack, style or language: translate each into the project's own idioms, and let the project's standards and recorded decisions win where they differ.
 
-A finding is worth reporting only if it costs something real: a bug, a leak, a slowdown, a change made harder, or a reader misled. Style a formatter settles isn't a finding. Free checks come first ([cheap checks](checks.md)); the model reviews what tools can't judge.
+A finding is worth reporting only if it costs something real: a bug, a leak, a slowdown, a change made harder, or a reader misled. Style a formatter settles isn't a finding. Free checks come first ([cheap checks](checks.md)); the model reviews what tools can't judge. If the product itself calls a model, also hold it to [building features that use a model](ai-features.md): untrusted text reaching tools, output used unchecked, loops with no limit, retrieval that ignores permissions, and prompts changed with no evals.
 
 ## Part A: code (audit-code)
 
@@ -15,7 +15,7 @@ A finding is worth reporting only if it costs something real: a bug, a leak, a s
 ### 2. Coupling, cohesion, connascence and the Law of Demeter
 - **Guards:** a change in one place doesn't ripple through many.
 - **Look for:** reaching through chains of objects (`a.b().c().d`); modules reaching into each other's internals; two places that must change together with nothing linking them; circular dependencies; concrete dependencies created inside the code that uses them.
-- **Terms:** Law of Demeter ("tell, don't ask"); connascence (strength, locality, degree); afferent and efferent coupling; dependency inversion; inversion of control; acyclic and stable dependencies principles; feature envy; shotgun surgery; divergent change.
+- **Terms:** Law of Demeter ("tell, don't ask"); connascence (strength, locality, degree; static kinds such as name and type are cheaper than dynamic ones such as execution order and timing); afferent and efferent coupling; dependency inversion; inversion of control; acyclic and stable dependencies principles; feature envy; shotgun surgery; divergent change.
 - **Cheap check:** a dependency-graph tool for cycles and boundary rules; change coupling from git history (see 21).
 
 ### 3. Configuration and hard-coding
@@ -56,13 +56,13 @@ A finding is worth reporting only if it costs something real: a bug, a leak, a s
 
 ### 9. Error handling, validation, idempotency and resilience
 - **Guards:** failures are loud, contained and recoverable.
-- **Look for:** swallowed exceptions; errors that lose their cause; messages that don't say what failed and what to do; input trusted past a boundary; operations that double-apply when retried; network calls with no timeout; retry loops with no backoff.
-- **Terms:** fail fast; parse, don't validate; validation at trust boundaries; idempotency keys; exponential backoff with jitter; timeouts; circuit breaker; bulkhead; graceful degradation; dead-letter queue.
+- **Look for:** a save and its event that can happen one without the other; webhooks accepted without checking their signature; swallowed exceptions; errors that lose their cause; messages that don't say what failed and what to do; input trusted past a boundary; operations that double-apply when retried; network calls with no timeout; retry loops with no backoff.
+- **Terms:** fail fast; parse, don't validate; validation at trust boundaries; idempotency keys; exponential backoff with jitter; timeouts; circuit breaker; bulkhead; graceful degradation; dead-letter queue; transactional outbox; saga.
 - **Cheap check:** lint rules for empty catches and floating promises; a search for network calls without a timeout.
 
 ### 10. Security and privacy
 - **Guards:** no injection, no data reachable by the wrong person, nothing sensitive leaked.
-- **Look for:** injection (queries, shell, templates); missing authorization on a read or write, including row-level and tenant isolation; checks done only on the client; secrets or personal data in code, logs or errors; unsafe deserialization; outdated or vulnerable dependencies; personal data kept without a reason.
+- **Look for:** injection (queries, shell, templates); missing authorization on a read or write, including row-level and tenant isolation; checks done only on the client; secrets or personal data in code, logs or errors; unsafe deserialization; outdated or vulnerable dependencies; personal data kept without a reason, or left in indexes, caches and logs after deletion.
 - **Terms:** OWASP Top 10 and ASVS; least privilege; defence in depth; secure by default; threat modelling (STRIDE); output encoding; privacy by design; data minimization; data classification.
 - **Cheap check:** static security analysis, a secret scanner and a dependency audit ([cheap checks](checks.md)).
 
@@ -81,7 +81,7 @@ A finding is worth reporting only if it costs something real: a bug, a leak, a s
 ### 13. Data modelling, contracts and the data layer
 - **Guards:** each entity has one true shape, and storage details stay behind a boundary.
 - **Look for:** several hand-written versions of one entity drifting apart; database rows, ORM models or API payloads used directly in business logic or UI; system fields (ids, timestamps, owners) that callers can set; a data shape or interface changed in place, breaking its users.
-- **Terms:** Repository; Data Mapper; DTO; entity, value object and aggregate; anti-corruption layer; expand-and-contract migrations; schema evolution.
+- **Terms:** Repository; Data Mapper; DTO; entity, value object and aggregate; anti-corruption layer; Unit of Work; expand-and-contract migrations; schema evolution.
 - **Cheap check:** search for the entity's name across type definitions; a dependency rule that only the data layer imports the store.
 
 ### 14. DRY and single source of truth
@@ -136,7 +136,7 @@ A finding is worth reporting only if it costs something real: a bug, a leak, a s
 
 ### 22. Decisions and their history
 - **Guards:** every significant choice has a findable reason, and changed choices are marked.
-- **Look for:** patterns and choices with no record; records the code no longer follows (architecture erosion); when each choice arrived and changed, from history.
+- **Look for:** patterns with no problem behind them ([designing and running systems](systems.md)); patterns and choices with no record; records the code no longer follows (architecture erosion); when each choice arrived and changed, from history.
 - **Terms:** architecture decision records; backfilled (retroactive) ADRs; design rationale recovery; decision log; last responsible moment.
 - **Cheap check:** compare the decisions index with the patterns found.
 
@@ -184,4 +184,4 @@ A finding is worth reporting only if it costs something real: a bug, a leak, a s
 
 ## Pattern inventory (audit-architecture)
 
-For each design pattern the repo uses, record: the pattern by its standard name, where it appears, when it arrived and changed (from history), why (from records, commit messages or PRs, or marked inferred), and whether the code still follows it. Common ones to look for: Repository and Data Mapper; dependency injection; ports and adapters; Strategy, Factory, Adapter, Facade, Observer and Decorator; middleware or pipeline; publish-subscribe; command; state machine; CQRS; event sourcing; feature flags; backend for frontend.
+For each design pattern the repo uses, record: the pattern by its standard name, where it appears, when it arrived and changed (from history), why (from records, commit messages or PRs, or marked inferred), and whether the code still follows it. Common ones to look for: Repository and Data Mapper; dependency injection; ports and adapters; Strategy, Factory, Adapter, Facade, Observer and Decorator; middleware or pipeline; publish-subscribe; command; state machine; CQRS; event sourcing; transactional outbox; saga; Unit of Work; anti-corruption layer; strangler fig; feature flags; backend for frontend.
